@@ -28,3 +28,17 @@ python3 stand/run.py --root /home/claude/MCC_TASKS ...
 - Коммит по году: `git add 2022 && git commit -m "Track 1, 2022"` и пуш.
 - Если пуш большой и обрывается — пушить по одному году.
 - После заливки — список с контрольными суммами: `find . -name '*.cnf.xz' | sort | xargs sha256sum > SHA256SUMS`.
+
+## Модели признаков (fm/)
+
+`fm/configs/` — 127 промышленных моделей конфигураций из открытого набора
+Sundermann et al., «Evaluating state-of-the-art #SAT solvers on industrial configuration spaces»
+(EMSE 2023; репозиторий SoftVarE-Group/emse-evaluation-sharpsat, папка `cnf/`). Файлы — исходные
+DIMACS без изменений, только сжаты в `.xz`. Automotive03–05 авторы не публикуют.
+
+Список для стенда — `fm/FM_configs.csv` (те же колонки, что у разметки, плюс `source` и `mcc_dup`).
+`mcc_dup` — задача Track 1 с тем же набором клауз: 20 из 127 моделей уже были в конкурсе.
+
+```
+python3 stand/run.py --cmd "..." --tasks путь/к/MCC_TASKS/fm/FM_configs.csv --root путь/к/MCC_TASKS ...
+```
