@@ -21,6 +21,9 @@ on:
       timeout:
         description: "Секунд на задачу"
         default: "30"
+      extra:
+        description: "Доп. флаги наших счётчиков (например --no-sup), пусто — без флагов"
+        default: ""
 
 permissions:
   contents: write
@@ -74,8 +77,8 @@ jobs:
           print(len(rows),'задач в части')
           PY
           case "${{ matrix.solver }}" in
-            lisa)  CMD="mcc/build/lisa27 {file}" ;;
-            integ) CMD="mcc/build/integration27 {file}" ;;
+            lisa)  CMD="mcc/build/lisa27 ${{ inputs.extra }} {file}" ;;
+            integ) CMD="mcc/build/integration27 ${{ inputs.extra }} {file}" ;;
             ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
             d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
           esac
@@ -105,8 +108,8 @@ jobs:
             f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
           done
-          printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nлимит %s с, 2.5 ГиБ, по 2 задачи на машине\n' \
-            "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.timeout }}" > RUN.txt
+          printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nфлаги %s\nлимит %s с, 2.5 ГиБ, по 2 задачи на машине\n' \
+            "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.extra }}" "${{ inputs.timeout }}" > RUN.txt
           wc -l *.csv >> RUN.txt
           git init -q -b results/stand-${{ inputs.label }}
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
