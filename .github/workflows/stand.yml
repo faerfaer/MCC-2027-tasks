@@ -77,8 +77,8 @@ jobs:
           print(len(rows),'задач в части')
           PY
           case "${{ matrix.solver }}" in
-            lisa)  CMD="mcc/build/lisa27 ${{ inputs.extra }} {file}" ;;
-            integ) CMD="mcc/build/integration27 ${{ inputs.extra }} {file}" ;;
+            lisa)  CMD="mcc/build/lisa27 {file} ${{ inputs.extra }}" ;;
+            integ) CMD="mcc/build/integration27 {file} ${{ inputs.extra }}" ;;
             ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
             d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
           esac
