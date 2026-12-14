@@ -1,0 +1,5 @@
+прогон 49282245338, MCC-2027 dev/L27-WA, 60 с
+   88 qc_ganak.csv
+   88 qc_integ.csv
+   88 qc_lisa.csv
+  264 total
