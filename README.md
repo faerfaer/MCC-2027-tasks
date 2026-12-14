@@ -42,3 +42,10 @@ DIMACS без изменений, только сжаты в `.xz`. Automotive03
 ```
 python3 stand/run.py --cmd "..." --tasks путь/к/MCC_TASKS/fm/FM_configs.csv --root путь/к/MCC_TASKS ...
 ```
+
+## Прогоны в Actions
+
+`QC` (Actions → QC → Run workflow) — квантовые схемы из `qc/` нашими счётчиками и Ganak.
+Репозиторий публичный, поэтому минуты Actions здесь бесплатны. Код счётчиков берётся из приватного
+MCC-2027 по токену только для чтения (секрет `MCC_READ`); наружу выкладываются только CSV с ответами,
+в ветку `results/qc`.
