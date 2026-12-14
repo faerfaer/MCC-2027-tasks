@@ -1,0 +1,114 @@
+name: Stand
+
+# Полный прогон стенда (stand/run.py) по уникальным задачам Track 1 (разметка v2.1, без 2024),
+# здесь, в публичном репозитории: минуты Actions бесплатны.
+# Код счётчиков и стенда — из приватного faerfaer/MCC-2027 по токену MCC_READ (только чтение).
+# Наружу — только CSV с ответами, в ветку results/stand-<label>.
+# Запуск: Actions → Stand → Run workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Ветка или коммит MCC-2027"
+        default: "main"
+      label:
+        description: "Имя прогона (ветка results/stand-<label>)"
+        default: "run02"
+      solvers:
+        description: "Счётчики через запятую: lisa, integ, ganak, d4"
+        default: "lisa,integ"
+      timeout:
+        description: "Секунд на задачу"
+        default: "30"
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        solver: [lisa, integ, ganak, d4]
+        part: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+    steps:
+      - name: Нужен ли этот счётчик
+        id: need
+        run: |
+          case ",${{ inputs.solvers }}," in *",${{ matrix.solver }},"*) echo "go=1" >> $GITHUB_OUTPUT ;; *) echo "go=0" >> $GITHUB_OUTPUT ;; esac
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1' && (matrix.solver == 'ganak' || matrix.solver == 'd4')
+        with:
+          repository: faerfaer/MCC-2027
+          ref: bin/${{ matrix.solver }}
+          token: ${{ secrets.MCC_READ }}
+          path: bin
+      - name: Сборка
+        if: steps.need.outputs.go == '1' && (matrix.solver == 'lisa' || matrix.solver == 'integ')
+        working-directory: mcc
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
+          bash kernel/build_counters.sh
+      - name: Прогон
+        if: steps.need.outputs.go == '1'
+        run: |
+          python3 - <<'PY'
+          import csv
+          rows=[r for r in csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv')) if r['id']==r.get('canonical',r['id'])]
+          rows=[r for i,r in enumerate(rows) if i % 10 == ${{ matrix.part }}]
+          w=csv.DictWriter(open('shard.csv','w',newline=''),fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+          print(len(rows),'задач в части')
+          PY
+          case "${{ matrix.solver }}" in
+            lisa)  CMD="mcc/build/lisa27 {file}" ;;
+            integ) CMD="mcc/build/integration27 {file}" ;;
+            ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
+            d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
+          esac
+          python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
+            --mem-gib 2.5 --jobs 2 --out ${{ matrix.solver }}_${{ matrix.part }}.csv 2> log.txt || true
+          tail -3 log.txt
+      - uses: actions/upload-artifact@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          name: stand-${{ matrix.solver }}-${{ matrix.part }}
+          path: ${{ matrix.solver }}_${{ matrix.part }}.csv
+
+  collect:
+    needs: run
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          merge-multiple: true
+      - name: Ветка results/stand-<label>
+        run: |
+          mkdir out && cd out
+          for s in lisa integ ganak d4; do
+            ls ../parts/${s}_*.csv >/dev/null 2>&1 || continue
+            f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
+            for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
+          done
+          printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nлимит %s с, 2.5 ГиБ, по 2 задачи на машине\n' \
+            "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.timeout }}" > RUN.txt
+          wc -l *.csv >> RUN.txt
+          git init -q -b results/stand-${{ inputs.label }}
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          git add . && git commit -qm "Стенд ${{ inputs.label }}: ${{ inputs.ref }}, ${{ inputs.timeout }} с, прогон ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/stand-${{ inputs.label }}

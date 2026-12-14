@@ -45,6 +45,9 @@ python3 stand/run.py --cmd "..." --tasks путь/к/MCC_TASKS/fm/FM_configs.csv
 
 ## Прогоны в Actions
 
+`Stand` (Actions → Stand → Run workflow) — полный прогон стенда по всем уникальным задачам Track 1
+нашими счётчиками (и при желании Ganak, d4); результаты — в ветку `results/stand-<label>`.
+
 `QC` (Actions → QC → Run workflow) — квантовые схемы из `qc/` нашими счётчиками и Ganak.
 Репозиторий публичный, поэтому минуты Actions здесь бесплатны. Код счётчиков берётся из приватного
 MCC-2027 по токену только для чтения (секрет `MCC_READ`); наружу выкладываются только CSV с ответами,
