@@ -24,6 +24,12 @@ on:
       extra:
         description: "Доп. флаги наших счётчиков (например --no-sup), пусто — без флагов"
         default: ""
+      ids:
+        description: "Только эти задачи (id через запятую, как в разметке), пусто — все"
+        default: ""
+      mem:
+        description: "Лимит памяти на задачу, ГиБ"
+        default: "2.5"
 
 permissions:
   contents: write
@@ -71,9 +77,12 @@ jobs:
         run: |
           python3 - <<'PY'
           import csv
-          rows=[r for r in csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv')) if r['id']==r.get('canonical',r['id'])]
-          rows=[r for i,r in enumerate(rows) if i % 10 == ${{ matrix.part }}]
-          w=csv.DictWriter(open('shard.csv','w',newline=''),fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+          allrows=[r for r in csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv')) if r['id']==r.get('canonical',r['id'])]
+          ids=[x.strip() for x in "${{ inputs.ids }}".split(',') if x.strip()]
+          if ids: allrows=[r for r in allrows if r['id'] in ids]
+          rows=[r for i,r in enumerate(allrows) if i % 10 == ${{ matrix.part }}]
+          fields=list(csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv')).fieldnames)
+          w=csv.DictWriter(open('shard.csv','w',newline=''),fieldnames=fields); w.writeheader(); w.writerows(rows)
           print(len(rows),'задач в части')
           PY
           case "${{ matrix.solver }}" in
@@ -83,7 +92,7 @@ jobs:
             d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
           esac
           python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
-            --mem-gib 2.5 --jobs 2 --out ${{ matrix.solver }}_${{ matrix.part }}.csv 2> log.txt || true
+            --mem-gib ${{ inputs.mem }} --jobs 2 --out ${{ matrix.solver }}_${{ matrix.part }}.csv 2> log.txt || true
           tail -3 log.txt
       - uses: actions/upload-artifact@v4
         if: steps.need.outputs.go == '1'
@@ -108,8 +117,8 @@ jobs:
             f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
           done
-          printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nфлаги %s\nлимит %s с, 2.5 ГиБ, по 2 задачи на машине\n' \
-            "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.extra }}" "${{ inputs.timeout }}" > RUN.txt
+          printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nфлаги %s\nлимит %s с, %s ГиБ, по 2 задачи на машине, задачи: %s\n' \
+            "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.extra }}" "${{ inputs.timeout }}" "${{ inputs.mem }}" "${{ inputs.ids }}" > RUN.txt
           wc -l *.csv >> RUN.txt
           git init -q -b results/stand-${{ inputs.label }}
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
