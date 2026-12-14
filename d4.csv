@@ -1,0 +1,5 @@
+id,family,result,status,count,log10,time_s,rc,stderr_tail
+2021/track1/mc2021_track1_039,F11,SOLVED,SAT,2317300,,491.36,0,
+2021/track1/mc2021_track1_145,F11,CRASH/MEM,,,,895.00,134,terminate called after throwing an instance of 'std::bad_alloc' |   what():  std::bad_alloc | Aborted (core dumped)
+2021/track1/mc2021_track1_166,F11,NO_ANSWER,,,,2156.13,134,terminate called after throwing an instance of 'Glucose::OutOfMemoryException' | Aborted (core dumped)
+2021/track1/mc2021_track1_175,F11,CRASH/MEM,,,,3319.70,134,terminate called after throwing an instance of 'std::bad_alloc' |   what():  std::bad_alloc | Aborted (core dumped)
