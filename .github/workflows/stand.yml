@@ -105,14 +105,19 @@ jobs:
             supcert) CMD='W=$(mktemp -d); mcc/build/sup {file} -o $W/o.cnf --budget 10 --cert $W/c.cert && mcc/build/sup-check {file} $W/o.cnf $W/c.cert >&2; r=$?; rm -rf $W; exit $r' ;;
             supd4) chmod +x bin/d4 bin/lib/d4.bin; CMD='W=$(mktemp -d); mcc/build/sup {file} -o $W/o.cnf --budget 10 --stats && bin/d4 -i $W/o.cnf --cache-size-first-page 1073741824 --cache-size-additional-page 268435456; r=$?; rm -rf $W; exit $r' ;;
           esac
+          # полный stderr по задачам (если run.py умеет --stderr-dir) — для разбора «почему не решено» (tools/infoparse.py)
+          ERRARG=""; if python3 mcc/stand/run.py --help 2>/dev/null | grep -q -- --stderr-dir; then ERRARG="--stderr-dir err/${{ matrix.solver }}"; fi
           python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
-            --mem-gib ${{ inputs.mem }} --jobs 2 --out ${{ matrix.solver }}_${{ matrix.part }}.csv 2> log.txt || true
+            --mem-gib ${{ inputs.mem }} --jobs 2 --out ${{ matrix.solver }}_${{ matrix.part }}.csv $ERRARG 2> log.txt || true
+          [ -d err ] && tar -cf err_${{ matrix.solver }}_${{ matrix.part }}.tar err || true
           tail -3 log.txt
       - uses: actions/upload-artifact@v4
         if: steps.need.outputs.go == '1'
         with:
           name: stand-${{ matrix.solver }}-${{ matrix.part }}
-          path: ${{ matrix.solver }}_${{ matrix.part }}.csv
+          path: |
+            ${{ matrix.solver }}_${{ matrix.part }}.csv
+            err_${{ matrix.solver }}_${{ matrix.part }}.tar
 
   collect:
     needs: run
@@ -131,6 +136,7 @@ jobs:
             f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
           done
+          for t in ../parts/err_*.tar; do [ -f "$t" ] && tar -xf "$t"; done; true
           printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nфлаги %s\nлимит %s с, %s ГиБ, по 2 задачи на машине, задачи: %s\n' \
             "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.extra }}" "${{ inputs.timeout }}" "${{ inputs.mem }}" "${{ inputs.ids }}" > RUN.txt
           wc -l *.csv >> RUN.txt
