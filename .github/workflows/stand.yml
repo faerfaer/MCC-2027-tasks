@@ -71,13 +71,13 @@ jobs:
         working-directory: mcc
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
-          bash kernel/build_counters.sh
+          if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано"; else echo "::error title=Сборка::не собрано (исходники в журнал не выводятся)"; exit 1; fi
       # sup (SUP_PROGRAM.md, этап 1): своя сборка, без внешних библиотек; Ganak / d4 считают его выход
       - name: Сборка sup
         if: steps.need.outputs.go == '1' && (matrix.solver == 'supganak' || matrix.solver == 'supganakshow' || matrix.solver == 'supd4')
         working-directory: mcc
         run: |
-          mkdir -p build && g++ -std=c++17 -O2 -DNDEBUG -static -Isup/vendor sup/sup_cli.cpp -o build/sup && sha256sum build/sup
+          mkdir -p build && g++ -std=c++17 -O2 -DNDEBUG -static -Isup/vendor sup/sup_cli.cpp -o build/sup >/tmp/sup.log 2>&1 && sha256sum build/sup || { echo "::error title=Сборка sup::не собрано"; exit 1; }
       - name: Прогон
         if: steps.need.outputs.go == '1'
         run: |
