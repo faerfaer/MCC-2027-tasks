@@ -1,0 +1,8 @@
+прогон 49425835932
+MCC-2027 int/cp06
+счётчики lisa,integ
+флаги --no-rec-card --no-ie-branch
+лимит 30 с, 2.5 ГиБ, по 2 задачи на машине, задачи: 2025/track1/mc2025_track1_153,2023/track1/mc2023_track1_021,2023/track1/mc2023_track1_058,2023/track1/mc2023_track1_120,2023/track1/mc2023_track1_123,2026/track1/045,2025/track1/mc2025_track1_145
+   8 integ.csv
+   8 lisa.csv
+  16 total
