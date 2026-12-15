@@ -1,0 +1,8 @@
+прогон 49598463538
+MCC-2027 dev/TWOCNF-01
+счётчики lisa,integ
+флаги --no-twocnf
+лимит 30 с, 2.5 ГиБ, по 2 задачи на машине, задачи: 2020/track1/mc2020_track1_046,2021/track1/mc2021_track1_097,2025/track1/mc2025_track1_049,2025/track1/mc2025_track1_171,2026/track1/025,2020/track1/mc2020_track1_071,2021/track1/mc2021_track1_087,2021/track1/mc2021_track1_098,2020/track1/mc2020_track1_042,2026/track1/052
+    11 integ.csv
+    11 lisa.csv
+    22 total
