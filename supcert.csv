@@ -1,0 +1,4 @@
+id,family,result,status,count,log10,time_s,rc,stderr_tail
+2025/track1/mc2025_track1_196,F29,NO_ANSWER,,,,7.00,0,s VERIFIED (count: output identical to input)
+2026/track1/186,F30,CRASH/MEM,,,,13.62,0,"sup: std::bad_alloc, refused (output = input) | s VERIFIED (count: output identical to input)"
+2026/track1/190,F30,CRASH/MEM,,,,15.93,0,"sup: std::bad_alloc, refused (output = input) | s VERIFIED (count: output identical to input)"
