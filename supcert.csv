@@ -1,0 +1,4 @@
+id,family,result,status,count,log10,time_s,rc,stderr_tail
+2025/track1/mc2025_track1_196,F29,CRASH/MEM,,,,29.88,1,s NOT VERIFIED: std::bad_alloc
+2026/track1/186,F30,CRASH/MEM,,,,39.68,1,"sup: std::bad_alloc, refused (output = input) | s NOT VERIFIED: std::bad_alloc"
+2026/track1/190,F30,CRASH/MEM,,,,35.67,1,"sup: std::bad_alloc, refused (output = input) | s NOT VERIFIED: std::bad_alloc"
