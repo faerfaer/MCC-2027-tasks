@@ -16,7 +16,7 @@ on:
         description: "Имя прогона (ветка results/stand-<label>)"
         default: "run02"
       solvers:
-        description: "Счётчики через запятую: lisa, integ, ganak, d4, supganak, supd4 (sup перед Ganak / d4)"
+        description: "Счётчики через запятую: lisa, integ, ganak, d4, supganak, supganakshow, supd4 (sup перед Ganak / d4; supganakshow — Ganak считает проекцию на носитель sup)"
         default: "lisa,integ"
       timeout:
         description: "Секунд на задачу"
@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        solver: [lisa, integ, ganak, d4, supganak, supd4]
+        solver: [lisa, integ, ganak, d4, supganak, supganakshow, supd4]
         part: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
     steps:
       - name: Нужен ли этот счётчик
@@ -63,7 +63,7 @@ jobs:
         if: steps.need.outputs.go == '1' && matrix.solver != 'lisa' && matrix.solver != 'integ'
         with:
           repository: faerfaer/MCC-2027
-          ref: bin/${{ (matrix.solver == 'ganak' || matrix.solver == 'supganak') && 'ganak' || 'd4' }}
+          ref: bin/${{ (matrix.solver == 'ganak' || matrix.solver == 'supganak' || matrix.solver == 'supganakshow') && 'ganak' || 'd4' }}
           token: ${{ secrets.MCC_READ }}
           path: bin
       - name: Сборка
@@ -74,7 +74,7 @@ jobs:
           bash kernel/build_counters.sh
       # sup (SUP_PROGRAM.md, этап 1): своя сборка, без внешних библиотек; Ganak / d4 считают его выход
       - name: Сборка sup
-        if: steps.need.outputs.go == '1' && (matrix.solver == 'supganak' || matrix.solver == 'supd4')
+        if: steps.need.outputs.go == '1' && (matrix.solver == 'supganak' || matrix.solver == 'supganakshow' || matrix.solver == 'supd4')
         working-directory: mcc
         run: |
           mkdir -p build && g++ -std=c++17 -O2 -DNDEBUG -static -Isup/vendor sup/sup_cli.cpp -o build/sup && sha256sum build/sup
@@ -96,8 +96,10 @@ jobs:
             integ) CMD="mcc/build/integration27 {file} ${{ inputs.extra }}" ;;
             ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
             d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
-            # sup пишет сокращённую формулу (или вход без изменений) во временный файл; --show: Ganak считает проекцию на носитель
-            supganak) chmod +x bin/ganak; CMD='W=$(mktemp -d); mcc/build/sup {file} -o $W/o.cnf --budget 10 --show --stats && bin/ganak --prob 0 $W/o.cnf; r=$?; rm -rf $W; exit $r' ;;
+            # sup пишет сокращённую формулу (или вход без изменений) во временный файл
+            supganak) chmod +x bin/ganak; CMD='W=$(mktemp -d); mcc/build/sup {file} -o $W/o.cnf --budget 10 --stats && bin/ganak --prob 0 $W/o.cnf; r=$?; rm -rf $W; exit $r' ;;
+            # --show: строка c p show с носителем sup — Ganak считает проекцию на носитель (проверка носителя; медленнее)
+            supganakshow) chmod +x bin/ganak; CMD='W=$(mktemp -d); mcc/build/sup {file} -o $W/o.cnf --budget 10 --show --stats && bin/ganak --prob 0 $W/o.cnf; r=$?; rm -rf $W; exit $r' ;;
             supd4) chmod +x bin/d4 bin/lib/d4.bin; CMD='W=$(mktemp -d); mcc/build/sup {file} -o $W/o.cnf --budget 10 --stats && bin/d4 -i $W/o.cnf --cache-size-first-page 1073741824 --cache-size-additional-page 268435456; r=$?; rm -rf $W; exit $r' ;;
           esac
           python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
@@ -121,7 +123,7 @@ jobs:
       - name: Ветка results/stand-<label>
         run: |
           mkdir out && cd out
-          for s in lisa integ ganak d4 supganak supd4; do
+          for s in lisa integ ganak d4 supganak supganakshow supd4; do
             ls ../parts/${s}_*.csv >/dev/null 2>&1 || continue
             f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
