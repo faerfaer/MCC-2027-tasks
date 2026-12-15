@@ -59,7 +59,7 @@ jobs:
       - name: Сборка (молча)
         working-directory: mcc
         run: |
-          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev >/dev/null
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev >/dev/null
           echo "MCC-2027 ${{ inputs.ref }} = $(git rev-parse --short HEAD)"
           if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано"; else echo "::error::не собрано"; exit 1; fi
       - name: Проверка

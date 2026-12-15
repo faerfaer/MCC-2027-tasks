@@ -44,7 +44,7 @@ jobs:
         working-directory: mcc
         run: echo "MCC-2027 ${{ inputs.ref }} = $(git rev-parse --short HEAD)"
       - name: Зависимости
-        run: sudo apt-get update -q >/dev/null && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev >/dev/null
+        run: (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev >/dev/null
       - name: Сборка (молча — исходники в журнал не попадают)
         working-directory: mcc
         run: |

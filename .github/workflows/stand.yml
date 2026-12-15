@@ -70,7 +70,7 @@ jobs:
         if: steps.need.outputs.go == '1' && (matrix.solver == 'lisa' || matrix.solver == 'integ')
         working-directory: mcc
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
           if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано"; else echo "::error title=Сборка::не собрано (исходники в журнал не выводятся)"; exit 1; fi
       # sup (SUP_PROGRAM.md, этап 1): своя сборка, без внешних библиотек; Ganak / d4 считают его выход
       - name: Сборка sup
