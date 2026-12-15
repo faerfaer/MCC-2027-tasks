@@ -1,0 +1,8 @@
+прогон 49494186475
+MCC-2027 int/cp07
+счётчики lisa,integ
+флаги --no-sup
+лимит 30 с, 2.5 ГиБ, по 2 задачи на машине, задачи: 2020/track1/mc2020_track1_032,2023/track1/mc2023_track1_039,2023/track1/mc2023_track1_120,2025/track1/mc2025_track1_168,2021/track1/mc2021_track1_081,2026/track1/134,2020/track1/mc2020_track1_024,2023/track1/mc2023_track1_021,2025/track1/mc2025_track1_153,2020/track1/mc2020_track1_083,2023/track1/mc2023_track1_032,2021/track1/mc2021_track1_025,2026/track1/115,2023/track1/mc2023_track1_054,2025/track1/mc2025_track1_190
+  16 integ.csv
+  16 lisa.csv
+  32 total
