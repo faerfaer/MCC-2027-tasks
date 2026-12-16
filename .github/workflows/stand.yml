@@ -41,7 +41,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        solver: [lisa, integ, ganak, d4, supganak, supganakshow, supd4, supcert, supwcert, gptcp09]
+        solver: [lisa, integ, ganak, d4, supganak, supganakshow, supd4, supcert, supwcert, gptcp09, race]
         part: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
     steps:
       - name: Нужен ли этот счётчик
@@ -148,7 +148,7 @@ jobs:
       - name: Ветка results/stand-<label>
         run: |
           mkdir out && cd out
-          for s in lisa integ ganak d4 supganak supganakshow supd4 supcert supwcert gptcp09; do
+          for s in lisa integ ganak d4 supganak supganakshow supd4 supcert supwcert gptcp09 race; do
             ls ../parts/${s}_*.csv >/dev/null 2>&1 || continue
             f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
