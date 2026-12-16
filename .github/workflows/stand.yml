@@ -16,7 +16,7 @@ on:
         description: "Имя прогона (ветка results/stand-<label>)"
         default: "run02"
       solvers:
-        description: "Счётчики через запятую: lisa, integ, ganak, d4, supganak, supganakshow, supd4 (sup перед Ganak / d4; supganakshow — Ganak считает проекцию на носитель sup), supcert (sup --cert + sup-check, итог — в stderr), supwcert (то же с --width, SUP-W), gptcp09 (вычислитель GPT CP09; ref — ветка import/gpt-cp09; бюджет = min(timeout,180))"
+        description: "Счётчики через запятую: lisa, integ, ganak, d4, supganak, supganakshow, supd4 (sup перед Ganak / d4; supganakshow — Ganak считает проекцию на носитель sup), supcert (sup --cert + sup-check, итог — в stderr), supwcert (то же с --width, SUP-W), gptcp09 (вычислитель GPT CP09; ref — ветка import/gpt-cp09; бюджет = min(timeout,180)), race (обёртка race_wrap, Ш-13: O = Лиза без движка, E = Лиза --engine-only, одно ядро, кванты; по 1 задаче на машине, детям по 3 ГиБ)"
         default: "lisa,integ"
       timeout:
         description: "Секунд на задачу"
@@ -75,11 +75,14 @@ jobs:
           sudo apt-get install -y -qq libboost-dev >/dev/null 2>&1
           if (cd gpt_cp09/src && bash BUILD_CP09.sh) >/tmp/gpt.log 2>&1; then sha256sum gpt_cp09/src/UNIFIED/bin/addams; else echo "::error title=Сборка CP09::не собрано (журнал не выводится)"; exit 1; fi
       - name: Сборка
-        if: steps.need.outputs.go == '1' && (matrix.solver == 'lisa' || matrix.solver == 'integ')
+        if: steps.need.outputs.go == '1' && (matrix.solver == 'lisa' || matrix.solver == 'integ' || matrix.solver == 'race')
         working-directory: mcc
         run: |
           (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
           if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано"; else echo "::error title=Сборка::не собрано (исходники в журнал не выводятся)"; exit 1; fi
+          if [ "${{ matrix.solver }}" = race ]; then
+            g++ -std=c++17 -O2 -static kernel/race/race_wrap.cpp -o build/race_wrap >/tmp/race.log 2>&1 && sha256sum build/race_wrap || { echo "::error title=Сборка race_wrap::не собрано"; exit 1; }
+          fi
       # sup (SUP_PROGRAM.md, этап 1): своя сборка, без внешних библиотек; Ganak / d4 считают его выход
       - name: Сборка sup
         if: steps.need.outputs.go == '1' && (matrix.solver == 'supganak' || matrix.solver == 'supganakshow' || matrix.solver == 'supd4' || matrix.solver == 'supcert' || matrix.solver == 'supwcert')
@@ -104,6 +107,9 @@ jobs:
             lisa)  CMD="mcc/build/lisa27 {file} ${{ inputs.extra }}" ;;
             integ) CMD="mcc/build/integration27 {file} ${{ inputs.extra }}" ;;
             ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
+            # Ш-13 (заявка Главкома 17:30): одна обёртка, одно ядро, кванты. O — старый путь без движка,
+            # E — движок через --engine-only (время держит обёртка). Доли 1:1, квант 0,2 с, детям по 3 ГиБ.
+            race)  CMD="mcc/build/race_wrap --cores 1 --quantum 0.2 --share-o 1 --share-e 1 --child-mem-mib 3072 --o mcc/build/lisa27 {file} --no-engine --time-limit ${{ inputs.timeout }} --e mcc/build/lisa27 {file} --engine-only --time-limit ${{ inputs.timeout }}" ;;
             d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
             # sup пишет сокращённую формулу (или вход без изменений) во временный файл
             supganak) chmod +x bin/ganak; CMD='W=$(mktemp -d); mcc/build/sup {file} -o $W/o.cnf --budget 10 --stats && bin/ganak --prob 0 $W/o.cnf; r=$?; rm -rf $W; exit $r' ;;
@@ -117,8 +123,9 @@ jobs:
           esac
           # полный stderr по задачам (если run.py умеет --stderr-dir) — для разбора «почему не решено» (tools/infoparse.py)
           ERRARG=""; if python3 mcc/stand/run.py --help 2>/dev/null | grep -q -- --stderr-dir; then ERRARG="--stderr-dir err/${{ matrix.solver }}"; fi
+          J=2; if [ "${{ matrix.solver }}" = race ]; then J=1; fi
           python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
-            --mem-gib ${{ inputs.mem }} --jobs 2 --out ${{ matrix.solver }}_${{ matrix.part }}.csv $ERRARG 2> log.txt || true
+            --mem-gib ${{ inputs.mem }} --jobs $J --out ${{ matrix.solver }}_${{ matrix.part }}.csv $ERRARG 2> log.txt || true
           [ -d err ] && tar -cf err_${{ matrix.solver }}_${{ matrix.part }}.tar err || true
           tail -3 log.txt
       - uses: actions/upload-artifact@v4
