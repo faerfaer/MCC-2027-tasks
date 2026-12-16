@@ -1,0 +1,6 @@
+прогон 49894680436
+MCC-2027 bb1f5e4e4c59562b27c5d799c8d96415535201b3
+счётчики lisa
+флаги --time-limit 600
+лимит 600 с, 6 ГиБ, по 2 задачи на машине, задачи: 2020/track1/mc2020_track1_018,2020/track1/mc2020_track1_055,2020/track1/mc2020_track1_113,2020/track1/mc2020_track1_136,2021/track1/mc2021_track1_030,2021/track1/mc2021_track1_056,2021/track1/mc2021_track1_127,2022/track1/mc2022_track1_088,2022/track1/mc2022_track1_159,2022/track1/mc2022_track1_169,2023/track1/mc2023_track1_008
+12 lisa.csv
