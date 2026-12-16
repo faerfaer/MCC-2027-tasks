@@ -107,7 +107,7 @@ jobs:
             # зерно считается из содержимого формулы.
             lisa)  CMD='W=$(mktemp -d); python3 tasks/tools/permute_vars.py {file} $W/p.cnf --seed 20261216 && mcc/build/lisa27 $W/p.cnf ${{ inputs.extra }}; r=$?; rm -rf $W; exit $r' ;;
             integ) CMD='W=$(mktemp -d); python3 tasks/tools/permute_vars.py {file} $W/p.cnf --seed 20261216 && mcc/build/integration27 $W/p.cnf ${{ inputs.extra }}; r=$?; rm -rf $W; exit $r' ;;
-            ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
+            ganak) chmod +x bin/ganak; CMD='W=$(mktemp -d); python3 tasks/tools/permute_vars.py {file} $W/p.cnf --seed 20261216 && bin/ganak --prob 0 $W/p.cnf; r=$?; rm -rf $W; exit $r' ;;
             d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
             # sup пишет сокращённую формулу (или вход без изменений) во временный файл
             supganak) chmod +x bin/ganak; CMD='W=$(mktemp -d); mcc/build/sup {file} -o $W/o.cnf --budget 10 --stats && bin/ganak --prob 0 $W/o.cnf; r=$?; rm -rf $W; exit $r' ;;
