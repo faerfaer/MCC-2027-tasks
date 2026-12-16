@@ -123,7 +123,7 @@ jobs:
           esac
           # полный stderr по задачам (если run.py умеет --stderr-dir) — для разбора «почему не решено» (tools/infoparse.py)
           ERRARG=""; if python3 mcc/stand/run.py --help 2>/dev/null | grep -q -- --stderr-dir; then ERRARG="--stderr-dir err/${{ matrix.solver }}"; fi
-          J=2; if [ "${{ matrix.solver }}" = race ]; then J=1; fi
+          J=2  # race: по 2 задачи на машину, как замер А/Б (решение Главкома 16.12 18:00)
           python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
             --mem-gib ${{ inputs.mem }} --jobs $J --out ${{ matrix.solver }}_${{ matrix.part }}.csv $ERRARG 2> log.txt || true
           [ -d err ] && tar -cf err_${{ matrix.solver }}_${{ matrix.part }}.tar err || true
