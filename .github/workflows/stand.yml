@@ -146,7 +146,21 @@ jobs:
             f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
           done
-          for t in ../parts/err_*.tar; do [ -f "$t" ] && tar -xf "$t"; done; true
+          # Репозиторий публичный (решение владельца 16.12: минуты Actions бесплатны только здесь).
+          # Поэтому наружу уходят только ответы и времена. Внутренняя телеметрия счётчиков
+          # (имена маршрутов, их параметры, счётчики узлов и кэша) из публикуемых таблиц срезается,
+          # полные журналы остаются в артефактах прогона. Решение владельца 16.12 20:20.
+          python3 - <<'PY'
+          import csv, glob, os
+          csv.field_size_limit(10**9)
+          for f in glob.glob('*.csv'):
+              rows = list(csv.DictReader(open(f, newline='')))
+              if not rows: continue
+              keep = [c for c in rows[0].keys() if c != 'stderr_tail']
+              w = csv.DictWriter(open(f, 'w', newline=''), fieldnames=keep, extrasaction='ignore')
+              w.writeheader(); w.writerows(rows)
+              print(f, 'телеметрия срезана' if 'stderr_tail' not in keep else '')
+          PY
           printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nфлаги %s\nлимит %s с, %s ГиБ, по 2 задачи на машине, задачи: %s\n' \
             "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.extra }}" "${{ inputs.timeout }}" "${{ inputs.mem }}" "${{ inputs.ids }}" > RUN.txt
           wc -l *.csv >> RUN.txt
