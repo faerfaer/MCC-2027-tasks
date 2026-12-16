@@ -101,8 +101,12 @@ jobs:
           print(len(rows),'задач в части')
           PY
           case "${{ matrix.solver }}" in
-            lisa)  CMD="mcc/build/lisa27 {file} ${{ inputs.extra }}" ;;
-            integ) CMD="mcc/build/integration27 {file} ${{ inputs.extra }}" ;;
+            # Н-30: формула переименовывается перед счётом — перестановка номеров переменных.
+            # Число моделей от этого не меняется, поэтому любое расхождение с cp08 означает,
+            # что маршрут цепляется за запись, а не за структуру. Перестановка воспроизводима:
+            # зерно считается из содержимого формулы.
+            lisa)  CMD='W=$(mktemp -d); python3 tools/permute_vars.py {file} $W/p.cnf --seed 20261216 && mcc/build/lisa27 $W/p.cnf ${{ inputs.extra }}; r=$?; rm -rf $W; exit $r' ;;
+            integ) CMD='W=$(mktemp -d); python3 tools/permute_vars.py {file} $W/p.cnf --seed 20261216 && mcc/build/integration27 $W/p.cnf ${{ inputs.extra }}; r=$?; rm -rf $W; exit $r' ;;
             ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
             d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
             # sup пишет сокращённую формулу (или вход без изменений) во временный файл
