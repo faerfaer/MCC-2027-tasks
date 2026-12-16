@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "Ветка или коммит MCC-2027"
+        description: "Ветка или ПОЛНЫЙ хеш коммита MCC-2027 (короткий хеш checkout не принимает)"
         default: "main"
       ids:
         description: "Задачи (id через запятую). По умолчанию — те, на которых нашли регрессию 1а"
