@@ -1,0 +1,6 @@
+прогон 49739538993
+MCC-2027 import/gpt-cp09
+счётчики gptcp09
+флаги 
+лимит 60 с, 6 ГиБ, по 2 задачи на машине, задачи: 2020/track1/mc2020_track1_051,2020/track1/mc2020_track1_078,2020/track1/mc2020_track1_085,2020/track1/mc2020_track1_090,2020/track1/mc2020_track1_108,2020/track1/mc2020_track1_184,2020/track1/mc2020_track1_185,2020/track1/mc2020_track1_193,2021/track1/mc2021_track1_035,2021/track1/mc2021_track1_051
+11 gptcp09.csv
