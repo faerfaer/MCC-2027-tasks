@@ -86,7 +86,11 @@ jobs:
             echo "=== $y: запись $rid, файл $key"
             ok=0
             for a in 1 2 3 4 5; do
-              if curl -fsS -L --retry 3 --retry-all-errors -o t.tar "https://zenodo.org/records/$rid/files/$key?download=1" && tar -tf t.tar >/dev/null 2>&1; then ok=1; break; fi
+              # первый адрес сработал 17.12 15:13 (прогон 50085444901), второй — запасной
+              for u in "https://zenodo.org/api/records/$rid/files/$key/content" "https://zenodo.org/records/$rid/files/$key?download=1"; do
+                if curl -fsS -L --retry 3 --retry-all-errors -o t.tar "$u" && tar -tf t.tar >/dev/null 2>&1; then ok=1; break; fi
+              done
+              [ $ok = 1 ] && break
               echo "::warning title=Zenodo::$y: попытка $a не удалась, жду $((a*60)) с"; sleep $((a*60))
             done
             [ $ok = 1 ] || { echo "::error title=Zenodo::$y: архив не скачался за 5 попыток"; exit 1; }
