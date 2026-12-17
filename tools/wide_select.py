@@ -41,17 +41,20 @@ for line in open(a.all_tsv):
     if len(f) < 9: skipped['строка не разобрана'] += 1; continue
     year, rid, path, size, h1, h2, nv, nc, status = f[:9]
     if status != 'ok': skipped['не посчитано или противоречие на единицах'] += 1; continue
+    if h1 == 'нет_пары':   # ни одна наша задача не имеет таких n и m — совпадение невозможно
+        rows.append(dict(year=year, record=rid, path=path, bytes=size, h1='', h2='', nvars=nv, nclauses=nc)); continue
     if '2024' in path or '2024' in rid: skipped['2024 — пропущено заслоном'] += 1; continue
     rows.append(dict(year=year, record=rid, path=path, bytes=size, h1=h1, h2=h2, nvars=nv, nclauses=nc))
 
 stage = {'всего формул в наборах': len(rows)}
-rows = [r for r in rows if r['h1'] not in ours1]; stage['после снятия совпадений по набору клауз'] = len(rows)
-rows = [r for r in rows if r['h2'] not in ours2]; stage['после снятия совпадений по единицам'] = len(rows)
+rows = [r for r in rows if not r['h1'] or r['h1'] not in ours1]; stage['после снятия совпадений по набору клауз'] = len(rows)
+rows = [r for r in rows if not r['h2'] or r['h2'] not in ours2]; stage['после снятия совпадений по единицам'] = len(rows)
 
 seen, uniq = set(), []
 for r in sorted(rows, key=lambda x: (x['year'], x['path'])):
-    if r['h1'] in seen: continue
-    seen.add(r['h1']); uniq.append(r)
+    if r['h1'] and r['h1'] in seen: continue
+    if r['h1']: seen.add(r['h1'])
+    uniq.append(r)
 stage['после снятия копий внутри наборов'] = len(uniq)
 
 groups = defaultdict(list)

@@ -86,20 +86,33 @@ jobs:
             echo "md5 по месту: $(md5sum t.tar | cut -d' ' -f1) | ожидалось: $sum"
             rm -rf x && mkdir x && tar -xf t.tar -C x && rm -f t.tar
             find x -name '*2024*' | head -3
-            n=0
+            # Полный отпечаток считается НЕ для всех: две формулы с одинаковым набором клауз
+            # обязаны иметь одинаковые n и m, поэтому сначала читаем только строку «p cnf» (дёшево),
+            # а отпечаток берём лишь у тех, чьи (n, m) встречаются среди наших задач.
+            python3 - <<'PY' > pairs.txt
+          import csv
+          print('\n'.join(sorted({f"{r['nvars']} {r['nclauses']}" for r in csv.DictReader(open('stand/wide/ours_hashes.csv'))})))
+          PY
+            n=0; cand=0
             for f in $(find x -type f \( -name '*.cnf' -o -name '*.cnf.xz' -o -name '*.cnf.gz' -o -name '*.cnf.bz2' \) | sort); do
               case "$f" in *2024*) continue;; esac
               case "$f" in
-                *.xz)  h=$(timeout 120 bash -c "xz -dc '$f'  | ./clause_hash" 2>/dev/null) ;;
-                *.gz)  h=$(timeout 120 bash -c "gzip -dc '$f'| ./clause_hash" 2>/dev/null) ;;
-                *.bz2) h=$(timeout 120 bash -c "bzip2 -dc '$f'|./clause_hash" 2>/dev/null) ;;
-                *)     h=$(timeout 120 ./clause_hash < "$f" 2>/dev/null) ;;
+                *.xz)  CAT="xz -dc" ;; *.gz) CAT="gzip -dc" ;; *.bz2) CAT="bzip2 -dc" ;; *) CAT="cat" ;;
               esac
-              [ -z "$h" ] && h="- - - - долго"
-              # год, запись, путь в архиве, размер, отпечатки
+              hdr=$($CAT "$f" 2>/dev/null | grep -m1 '^p cnf' || true)
+              nv=$(echo "$hdr" | awk '{print $3}'); ncl=$(echo "$hdr" | awk '{print $4}')
+              [ -z "$nv" ] && { n=$((n+1)); continue; }
+              if grep -qxF "$nv $ncl" pairs.txt; then
+                h=$(timeout 180 bash -c "$CAT '$f' | ./clause_hash" 2>/dev/null)
+                [ -z "$h" ] && h="- - $nv $ncl долго"
+                cand=$((cand+1))
+              else
+                h="нет_пары нет_пары $nv $ncl ok"
+              fi
               printf '%s\t%s\t%s\t%s\t%s\n' "$y" "$rid" "${f#x/}" "$(stat -c%s "$f")" "$h" >> wide/all.tsv
               n=$((n+1))
             done
+            echo "кандидатов на совпадение (совпали n и m): $cand"
             echo "посчитано формул за $y: $n"
             # описания наборов — они нужны для расслоения
             for d in $(find x -name '00_description*' -o -name '00_authors*'); do
