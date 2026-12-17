@@ -92,9 +92,18 @@ jobs:
         run: |
           python3 - <<'PY'
           import csv
-          allrows=[r for r in csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv')) if r['id']==r.get('canonical',r['id'])]
+          full=list(csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv')))
           ids=[x.strip() for x in "${{ inputs.ids }}".split(',') if x.strip()]
-          if ids: allrows=[r for r in allrows if r['id'] in ids]
+          if ids:
+              # Явный список: берём ровно названные задачи, в том числе дубли (раньше дубль
+              # молча выпадал — так терялись 2022 №101 и №113 у судьи). Дубль помечаем.
+              byid={r['id']:r for r in full}
+              for x in ids:
+                  if x not in byid: print(f"::error title=Нет задачи::{x} нет в разметке v2.1")
+                  elif byid[x].get('canonical',x)!=x: print(f"::notice title=Дубль::{x} = {byid[x]['canonical']} (та же формула), считаем как названо")
+              allrows=[r for r in full if r['id'] in ids]
+          else:
+              allrows=[r for r in full if r['id']==r.get('canonical',r['id'])]
           rows=[r for i,r in enumerate(allrows) if i % 10 == ${{ matrix.part }}]
           fields=list(csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv')).fieldnames)
           w=csv.DictWriter(open('shard.csv','w',newline=''),fieldnames=fields); w.writeheader(); w.writerows(rows)

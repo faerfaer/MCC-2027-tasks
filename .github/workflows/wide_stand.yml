@@ -162,8 +162,19 @@ jobs:
           python3 - <<'PY'
           import csv
           rows=list(csv.DictReader(open('sel/wide_tasks.csv')))
-          part=int("${{ matrix.part }}"); mine=[r for i,r in enumerate(rows) if i%10==part]
-          w=csv.DictWriter(open('shard.csv','w',newline=''), fieldnames=rows[0].keys()); w.writeheader(); w.writerows(mine)
+          import os
+          part=int("${{ matrix.part }}")
+          # stand/run.py понимает только id вида <год>/<трек>/<имя>; у широкого набора id — длинный
+          # путь из архива. Даём короткий id <год>/wide/wNNNN (ссылка на тот же файл), длинный — в wide_id.
+          mine=[]
+          for i,r in enumerate(rows):
+              if i%10!=part: continue
+              year=r['id'].split('/')[1]
+              short=f"{year}/wide/w{i:04d}"
+              os.makedirs(f"sel/{year}/wide", exist_ok=True)
+              os.symlink(os.path.abspath(f"sel/{r['id']}.cnf.xz"), f"sel/{short}.cnf.xz")
+              mine.append({**r, 'wide_id': r['id'], 'id': short})
+          w=csv.DictWriter(open('shard.csv','w',newline=''), fieldnames=list(rows[0].keys())+['wide_id']); w.writeheader(); w.writerows(mine)
           print('моя доля:', len(mine))
           PY
       - name: Прогон
@@ -177,6 +188,10 @@ jobs:
           python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root sel --timeout ${{ inputs.timeout }} \
             --mem-gib ${{ inputs.mem }} --jobs 2 --out part_${{ matrix.solver }}_${{ matrix.part }}.csv 2> run.log || true
           tail -2 run.log
+          # Падение самого стенда — ошибка задания, а не «0 решено» (17.12 так прошёл пустой прогон 50085444901)
+          if grep -q Traceback run.log || [ ! -s part_${{ matrix.solver }}_${{ matrix.part }}.csv ]; then
+            tail -20 run.log; echo "::error title=Стенд::run.py упал или не дал строк"; exit 1; fi
+          grep -c 'нет файла для' run.log && echo "::warning title=Нет файла::$(grep -c 'нет файла для' run.log) задач не найдено" || true
       - uses: actions/upload-artifact@v4
         if: steps.need.outputs.go == '1'
         with:
@@ -213,6 +228,8 @@ jobs:
               keep=[c for c in rows[0].keys() if c!='stderr_tail']
               w=csv.DictWriter(open(f'out/{s}.csv','w',newline=''), fieldnames=keep, extrasaction='ignore')
               w.writeheader(); w.writerows(rows)
+          if not res or not any(res.values()):
+              print("::error title=Пусто::ни одного результата — прогон не состоялся"); raise SystemExit(1)
           def solved(s): return {k for k,v in res.get(s,{}).items() if v['result']=='SOLVED'}
           L,I,G = solved('lisa'), solved('integ'), solved('ganak')
           ours = L|I
