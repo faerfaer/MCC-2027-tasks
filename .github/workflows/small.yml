@@ -66,7 +66,7 @@ jobs:
         run: |
           B=mcc/build/${{ matrix.counter }}; T=tools/tools/ci/small; P=${{ matrix.part }}
           case $P in
-            edge) python3 $T/edge_cases.py $B --flags "${{ inputs.flags }}" ;;
+            edge) python3 $T/edge_cases.py $B --flags="${{ inputs.flags }}" ;;
             m*)   python3 - <<'PY'
           import csv
           rows=list(csv.DictReader(open('tools/tools/ci/small/meta_tasks.csv')))
@@ -75,6 +75,6 @@ jobs:
           for i,r in enumerate(rows):
               if i%2==k: w.writerow([r['id'],r['family'],r['count']])
           PY
-                  python3 $T/metamorphic.py $B --tasks meta_part.csv --root tasks --timeout 60 --jobs 4 --flags "${{ inputs.flags }}" ;;
-            e*)   python3 $T/small_exhaustive.py $B --shard ${P#e} --shards 20 --jobs 4 --flags "${{ inputs.flags }}" ;;
+                  python3 $T/metamorphic.py $B --tasks meta_part.csv --root tasks --timeout 60 --jobs 4 --flags="${{ inputs.flags }}" ;;
+            e*)   python3 $T/small_exhaustive.py $B --shard ${P#e} --shards 20 --jobs 4 --flags="${{ inputs.flags }}" ;;
           esac
