@@ -14,6 +14,9 @@ on:
       label:
         description: "Какой список брать: stand/wide/wide_<label>.csv из ветки stand/wide-<label>"
         default: "1712"
+      run_label:
+        description: "Имя итога: ветка results/wide-<run_label>. Пусто — <label>-<номер прогона>. Существующую ветку не перезаписывает"
+        default: ""
       solvers:
         description: "Счётчики через запятую: lisa, integ, ganak"
         default: "lisa,integ,ganak"
@@ -273,4 +276,11 @@ jobs:
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
           mkdir -p stand/wide/results && cp out/* stand/wide/results/ 2>/dev/null || true
           git add stand/wide/results && git commit -qm "Н-40: итог прогона по широкому набору ${{ inputs.label }}" || true
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/wide-${{ inputs.label }}
+          RL="${{ inputs.run_label }}"; [ -n "$RL" ] || RL="${{ inputs.label }}-${{ github.run_id }}"
+          B="results/wide-$RL"
+          # 17.12: push -f в results/wide-<label> стирал итог предыдущего прогона с тем же списком
+          if git ls-remote --exit-code --heads origin "$B" >/dev/null 2>&1; then
+            B="$B-${{ github.run_id }}"; echo "::warning title=Ветка занята::results/wide-$RL уже есть — пишу в $B"
+          fi
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B"
+          echo "итог: ветка $B" | tee -a "$GITHUB_STEP_SUMMARY"
