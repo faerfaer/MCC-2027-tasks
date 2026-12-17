@@ -41,8 +41,22 @@ jobs:
           ref: stand/wide-${{ inputs.label }}
       - name: Заслон 2024
         run: |
-          if grep -q '2024' stand/wide/wide_${{ inputs.label }}.csv; then echo "::error title=2024::в списке есть 2024 — стоп"; exit 1; fi
-          echo "в списке 2024 нет: $(wc -l < stand/wide/wide_${{ inputs.label }}.csv) строк"
+          # Проверяем столбцы, а не текст целиком: «2024» встречается внутри имён файлов и в числах
+          # (у одной задачи ровно 2024 переменные) — это не год набора. Год и запись Zenodo решают.
+          python3 - <<'PY'
+          import csv, sys
+          from collections import Counter
+          rows = list(csv.DictReader(open('stand/wide/wide_${{ inputs.label }}.csv')))
+          bad2024 = {'14969231', '14249068'}        # записи MCC 2024 на Zenodo
+          years, recs = Counter(r['year'] for r in rows), Counter(r['record'] for r in rows)
+          wrong = [r for r in rows if r['year'] == '2024' or r['record'] in bad2024
+                   or 'mc2024' in r['path'].lower()]
+          print('строк:', len(rows), '| годы:', dict(years), '| записи:', dict(recs))
+          if wrong:
+              print(f"::error title=2024::в списке {len(wrong)} строк из набора 2024 — стоп")
+              sys.exit(1)
+          print('набора 2024 в списке нет')
+          PY
       - name: Достать отобранные формулы
         run: |
           python3 - <<'PY' > need.tsv
