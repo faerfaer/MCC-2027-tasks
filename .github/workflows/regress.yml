@@ -54,7 +54,7 @@ jobs:
         working-directory: mcc
         run: |
           b=$([ "${{ matrix.counter }}" = lisa ] && echo lisa27 || echo integration27)
-          python3 stand/run.py --cmd "build/$b {file}" --tasks tools/ci/regress.csv --root ../tasks \
+          python3 stand/run.py --cmd "build/$b {file} --time-limit 60" --tasks tools/ci/regress.csv --root ../tasks \
             --timeout 60 --mem-gib 2.5 --jobs 1 --out results_${{ matrix.counter }}.csv 2> run.log
           tail -3 run.log
       - name: Сверка с эталонами
@@ -65,6 +65,6 @@ jobs:
         working-directory: mcc
         run: |
           b=$([ "${{ matrix.counter }}" = lisa ] && echo lisa27 || echo integration27)
-          python3 stand/run.py --cmd "build/$b {file}" --tasks ../tasks/fm/FM_configs.csv --root ../tasks \
+          python3 stand/run.py --cmd "build/$b {file} --time-limit 60" --tasks ../tasks/fm/FM_configs.csv --root ../tasks \
             --timeout 60 --mem-gib 2.5 --jobs 1 --out fm_${{ matrix.counter }}.csv 2> fm.log
           python3 tools/ci/check.py ${{ matrix.counter }} fm_${{ matrix.counter }}.csv tools/ci/regress_fm.csv
