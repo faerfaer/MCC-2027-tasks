@@ -1,0 +1,6 @@
+прогон 50117033994
+MCC-2027 8fede6d54aa2079b67377e7efa35f291d76fee58
+счётчики lisa
+флаги --time-limit 60 --engine-td-dyn 60 --engine-order minfill
+лимит 60 с, 2.5 ГиБ, по 2 задачи на машине, задачи: 2020/track1/mc2020_track1_157,2021/track1/mc2021_track1_028,2021/track1/mc2021_track1_171,2020/track1/mc2020_track1_084,2021/track1/mc2021_track1_019,2025/track1/mc2025_track1_012,2020/track1/mc2020_track1_022,2020/track1/mc2020_track1_075,2026/track1/010,2020/track1/mc2020_track1_056,2020/track1/mc2020_track1_111,2020/track1/mc2020_track1_141,2021/track1/mc2021_track1_103,2023/track1/mc2023_track1_030,2021/track1/mc2021_track1_033,2021/track1/mc2021_track1_054,2021/track1/mc2021_track1_084,2021/track1/mc2021_track1_014,2021/track1/mc2021_track1_177,2020/track1/mc2020_track1_059,2021/track1/mc2021_track1_015,2021/track1/mc2021_track1_178,2020/track1/mc2020_track1_091,2021/track1/mc2021_track1_179,2020/track1/mc2020_track1_061
+26 lisa.csv
