@@ -11,8 +11,11 @@ from collections import defaultdict, Counter
 def set_name(path):
     parts = [p for p in path.split('/') if p]
     for p in parts[:-1]:
-        if not re.fullmatch(r'(track\d|mc\d{4}|cnf|instances?|benchmarks?)', p, re.I):
-            return p
+        if re.fullmatch(r'(track\d|mc\d{4}|cnf|instances?|benchmarks?)', p, re.I):
+            continue
+        # MC2023_Track1_Set4_RoboticPlanning_Vin_2022-08-11 -> RoboticPlanning_Vin
+        m = re.match(r'MC\d{4}[_-]Track\d[_-]Set\d+[_-](.+?)(?:[_-]\d{4}-\d{2}-\d{2})?$', p, re.I)
+        return m.group(1) if m else p
     base = parts[-1]
     base = re.sub(r'\.(cnf|xz|gz|bz2)$', '', base, flags=re.I)
     m = re.match(r'([A-Za-z][A-Za-z_\-]{2,})', base)

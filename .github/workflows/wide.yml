@@ -84,20 +84,26 @@ jobs:
             case "$key" in *mc2024*) echo "::error title=2024::стоп"; exit 1;; esac
             curl -sS -L --retry 3 -o t.tar "$url"
             echo "md5 по месту: $(md5sum t.tar | cut -d' ' -f1) | ожидалось: $sum"
-            echo "--- что внутри архива (первые 20 имён) ---"; tar -tf t.tar | head -20
-            rm -rf x && mkdir x && tar -xf t.tar -C x && rm -f t.tar
-            echo "--- что распаковалось (первые 20 файлов) ---"; find x -type f | head -20
-            echo "--- сколько файлов каких расширений ---"; find x -type f | sed 's/.*\.//' | sort | uniq -c | sort -rn | head -10
-            find x -name '*2024*' | head -3
-            # Полный отпечаток считается НЕ для всех: две формулы с одинаковым набором клауз
-            # обязаны иметь одинаковые n и m, поэтому сначала читаем только строку «p cnf» (дёшево),
-            # а отпечаток берём лишь у тех, чьи (n, m) встречаются среди наших задач.
+            echo "--- внутри архива ---"; tar -tf t.tar 2>/dev/null | grep -v '/\._' | head -5
+            rm -rf x y && mkdir x && tar -xf t.tar -C x 2>/dev/null; rm -f t.tar
+            # Полные наборы устроены в два слоя: внешний архив, внутри — по архиву на каждый
+            # набор задач, и имя этого архива (MC2023_Track1_Set4_RoboticPlanning_Vin_...) и есть
+            # название набора с автором. Распаковываем второй слой, имя архива кладём в путь —
+            # по нему потом идёт расслоение выборки.
+            mkdir -p y
+            for inner in $(find x -name '*.tar*' ! -name '._*' | sort); do
+              base=$(basename "$inner"); base=${base%.tar}; base=${base%.tar.gz}; base=${base%.tar.xz}
+              mkdir -p "y/$base" && tar -xaf "$inner" -C "y/$base" 2>/dev/null || echo "::warning title=Архив::$base не распаковался"
+              rm -f "$inner"
+            done
+            rm -rf x
+            echo "наборов распаковано: $(ls y | wc -l) | файлов: $(find y -type f ! -name '._*' | wc -l)"
             python3 - <<'PY' > pairs.txt
           import csv
           print('\n'.join(sorted({f"{r['nvars']} {r['nclauses']}" for r in csv.DictReader(open('stand/wide/ours_hashes.csv'))})))
           PY
             n=0; cand=0
-            for f in $(find x -type f \( -name '*.cnf' -o -name '*.cnf.xz' -o -name '*.cnf.gz' -o -name '*.cnf.bz2' \) | sort); do
+            for f in $(find y -type f ! -name '._*' \( -name '*.cnf' -o -name '*.cnf.xz' -o -name '*.cnf.gz' -o -name '*.cnf.bz2' -o -name '*.dimacs' \) | sort); do
               case "$f" in *2024*) continue;; esac
               case "$f" in
                 *.xz)  CAT="xz -dc" ;; *.gz) CAT="gzip -dc" ;; *.bz2) CAT="bzip2 -dc" ;; *) CAT="cat" ;;
@@ -112,16 +118,16 @@ jobs:
               else
                 h="нет_пары нет_пары $nv $ncl ok"
               fi
-              printf '%s\t%s\t%s\t%s\t%s\n' "$y" "$rid" "${f#x/}" "$(stat -c%s "$f")" "$h" >> wide/all.tsv
+              printf '%s\t%s\t%s\t%s\t%s\n' "$y" "$rid" "${f#y/}" "$(stat -c%s "$f")" "$h" >> wide/all.tsv
               n=$((n+1))
             done
             echo "кандидатов на совпадение (совпали n и m): $cand"
             echo "посчитано формул за $y: $n"
             # описания наборов — они нужны для расслоения
-            for d in $(find x -name '00_description*' -o -name '00_authors*'); do
-              mkdir -p wide/desc/$y && cp "$d" wide/desc/$y/ || true
+            for d in $(find y -name '00_description*' -o -name '00_authors*'); do
+              mkdir -p wide/desc/$y && cp "$d" wide/desc/$y/ 2>/dev/null || true
             done
-            rm -rf x
+            rm -rf y
           done < records.txt
           wc -l wide/all.tsv
 
