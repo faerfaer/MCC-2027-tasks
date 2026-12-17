@@ -1,0 +1,222 @@
+name: WideStand
+
+# Н-40, второй шаг: прогон по широкому набору (список от потока WideSet).
+# Задачи в репозитории не лежат: готовящее задание качает те же архивы с Zenodo, достаёт из них
+# ровно отобранные формулы и передаёт их остальным заданиям одним свёртком. НАБОР 2024 НЕ БЕРЁТСЯ.
+# Это НЕ метрика зачёта: главная цифра остаётся по нашим 1042. Смысл прогона — проверка на подгонку.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Ветка или полный хеш MCC-2027"
+        default: "main"
+      label:
+        description: "Какой список брать: stand/wide/wide_<label>.csv из ветки stand/wide-<label>"
+        default: "1712"
+      solvers:
+        description: "Счётчики через запятую: lisa, integ, ganak"
+        default: "lisa,integ,ganak"
+      timeout:
+        description: "Лимит на задачу, с"
+        default: "30"
+      mem:
+        description: "Память на задачу, ГиБ"
+        default: "2.5"
+
+concurrency:
+  group: widestand
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: stand/wide-${{ inputs.label }}
+      - name: Заслон 2024
+        run: |
+          if grep -q '2024' stand/wide/wide_${{ inputs.label }}.csv; then echo "::error title=2024::в списке есть 2024 — стоп"; exit 1; fi
+          echo "в списке 2024 нет: $(wc -l < stand/wide/wide_${{ inputs.label }}.csv) строк"
+      - name: Достать отобранные формулы
+        run: |
+          python3 - <<'PY' > need.tsv
+          import csv
+          seen=set()
+          for r in csv.DictReader(open('stand/wide/wide_${{ inputs.label }}.csv')):
+              seen.add((r['year'], r['record']))
+              print('\t'.join([r['year'], r['record'], r['path'], r['id']]))
+          PY
+          mkdir -p sel
+          for pair in $(cut -f1,2 need.tsv | sort -u | tr '\t' ':'); do
+            y=${pair%%:*}; rid=${pair##*:}
+            [ "$y" = 2024 ] && { echo "::error title=2024::стоп"; exit 1; }
+            key=$(curl -sS --retry 3 "https://zenodo.org/api/records/$rid" | python3 -c "import json,sys; d=json.load(sys.stdin); print([f['key'] for f in d['files'] if 'track1' in f['key'] and f['key'].endswith('.tar') and 'mc2024' not in f['key']][0])")
+            echo "=== $y: запись $rid, файл $key"
+            curl -sS -L --retry 3 -o t.tar "https://zenodo.org/api/records/$rid/files/$key/content"
+            rm -rf x y && mkdir x && tar -xf t.tar -C x 2>/dev/null; rm -f t.tar
+            mkdir -p y
+            for inner in $(find x -name '*.tar*' ! -name '._*' | sort); do
+              base=$(basename "$inner"); base=${base%.tar}; base=${base%.tar.gz}; base=${base%.tar.xz}
+              mkdir -p "y/$base" && tar -xaf "$inner" -C "y/$base" 2>/dev/null || true
+            done
+            rm -rf x
+            awk -F'\t' -v Y="$y" -v R="$rid" '$1==Y && $2==R {print $3"\t"$4}' need.tsv | while IFS=$'\t' read -r path id; do
+              src="y/$path"; [ -f "$src" ] || { echo "::warning title=Нет файла::$id"; continue; }
+              dst="sel/$id"; mkdir -p "$(dirname "$dst")"
+              case "$src" in
+                *.xz) xz -dc "$src" | xz -0 > "$dst.cnf.xz" ;;
+                *.gz) gzip -dc "$src" | xz -0 > "$dst.cnf.xz" ;;
+                *.bz2) bzip2 -dc "$src" | xz -0 > "$dst.cnf.xz" ;;
+                *) xz -0 -c "$src" > "$dst.cnf.xz" ;;
+              esac
+            done
+            rm -rf y
+          done
+          echo "достали формул: $(find sel -name '*.cnf.xz' | wc -l) из $(wc -l < need.tsv)"
+          du -sh sel
+      - name: Разметка для стенда
+        run: |
+          python3 - <<'PY'
+          import csv, os
+          rows=[r for r in csv.DictReader(open('stand/wide/wide_${{ inputs.label }}.csv'))]
+          w=csv.writer(open('sel/wide_tasks.csv','w',newline=''))
+          w.writerow(['id','family','nvars','nclauses'])
+          n=0
+          for r in rows:
+              if os.path.exists(os.path.join('sel', r['id']+'.cnf.xz')):
+                  w.writerow([r['id'], r['set'], r['nvars'], r['nclauses']]); n+=1
+          print('в разметке задач:', n)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wide-tasks
+          path: sel
+          retention-days: 3
+
+  run:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        solver: [lisa, integ, ganak]
+        part: ["0","1","2","3","4","5","6","7","8","9"]
+    steps:
+      - name: Нужен ли этот счётчик
+        id: need
+        run: |
+          case ",${{ inputs.solvers }}," in *",${{ matrix.solver }},"*) echo "go=1" >> $GITHUB_OUTPUT ;; *) echo "go=0" >> $GITHUB_OUTPUT ;; esac
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1' && matrix.solver == 'ganak'
+        with:
+          repository: faerfaer/MCC-2027
+          ref: bin/ganak
+          token: ${{ secrets.MCC_READ }}
+          path: bin
+      - uses: actions/download-artifact@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          name: wide-tasks
+          path: sel
+      - name: Сборка
+        if: steps.need.outputs.go == '1' && matrix.solver != 'ganak'
+        working-directory: mcc
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
+          if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано"; else echo "::error title=Сборка::не собрано"; exit 1; fi
+      - name: Своя доля задач
+        if: steps.need.outputs.go == '1'
+        run: |
+          python3 - <<'PY'
+          import csv
+          rows=list(csv.DictReader(open('sel/wide_tasks.csv')))
+          part=int("${{ matrix.part }}"); mine=[r for i,r in enumerate(rows) if i%10==part]
+          w=csv.DictWriter(open('shard.csv','w',newline=''), fieldnames=rows[0].keys()); w.writeheader(); w.writerows(mine)
+          print('моя доля:', len(mine))
+          PY
+      - name: Прогон
+        if: steps.need.outputs.go == '1'
+        run: |
+          case "${{ matrix.solver }}" in
+            lisa)  CMD="mcc/build/lisa27 {file} --time-limit ${{ inputs.timeout }}" ;;
+            integ) CMD="mcc/build/integration27 {file} --time-limit ${{ inputs.timeout }}" ;;
+            ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
+          esac
+          python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root sel --timeout ${{ inputs.timeout }} \
+            --mem-gib ${{ inputs.mem }} --jobs 2 --out part_${{ matrix.solver }}_${{ matrix.part }}.csv 2> run.log || true
+          tail -2 run.log
+      - uses: actions/upload-artifact@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          name: wide-${{ matrix.solver }}-${{ matrix.part }}
+          path: part_${{ matrix.solver }}_${{ matrix.part }}.csv
+
+  collect:
+    needs: run
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: stand/wide-${{ inputs.label }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          pattern: "wide-*-*"
+          merge-multiple: true
+      - name: Свести и сравнить
+        run: |
+          mkdir -p out
+          python3 - <<'PY'
+          import csv, glob, os
+          csv.field_size_limit(10**9)
+          res={}
+          for f in glob.glob('parts/part_*.csv'):
+              s=os.path.basename(f).split('_')[1]
+              for r in csv.DictReader(open(f,newline='')):
+                  res.setdefault(s,{})[r['id']]=r
+          # наружу — без телеметрии (репозиторий публичный)
+          for s,d in res.items():
+              rows=list(d.values())
+              keep=[c for c in rows[0].keys() if c!='stderr_tail']
+              w=csv.DictWriter(open(f'out/{s}.csv','w',newline=''), fieldnames=keep, extrasaction='ignore')
+              w.writeheader(); w.writerows(rows)
+          def solved(s): return {k for k,v in res.get(s,{}).items() if v['result']=='SOLVED'}
+          L,I,G = solved('lisa'), solved('integ'), solved('ganak')
+          ours = L|I
+          bad=[k for k in ours&G if (res['lisa'].get(k) or res['integ'][k])['count'] != res['ganak'][k]['count']]
+          with open('out/report.md','w') as f:
+              f.write("# Н-40: прогон по широкому набору (НЕ метрика зачёта)\n\n")
+              f.write(f"- задач в наборе: **{len(set().union(*[set(d) for d in res.values()]) if res else [])}**\n")
+              f.write(f"- Лиза: **{len(L)}** · Интеграция: **{len(I)}** · вместе: **{len(ours)}** · Ganak: **{len(G)}**\n")
+              f.write(f"- **расхождений с Ganak: {len(bad)}**\n")
+              for k in bad[:20]: f.write(f"  - РАСХОЖДЕНИЕ {k}\n")
+              f.write(f"- берём мы, не берёт Ganak: {len(ours-G)} · берёт Ganak, не берём мы: {len(G-ours)}\n")
+          print(open('out/report.md').read())
+          if bad: print("::error title=Расхождение::числа разошлись с Ganak — стоп и владельцу")
+          PY
+      - name: Ветка с итогом
+        if: always()
+        run: |
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          mkdir -p stand/wide/results && cp out/* stand/wide/results/ 2>/dev/null || true
+          git add stand/wide/results && git commit -qm "Н-40: итог прогона по широкому набору ${{ inputs.label }}" || true
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:results/wide-${{ inputs.label }}
