@@ -41,6 +41,8 @@ for r in csv.DictReader(open(a.ours_csv)):
 rows, skipped = [], Counter()
 for line in open(a.all_tsv):
     f = line.rstrip('\n').split('\t')
+    if len(f) == 5:                      # старый вид: отпечаток одним полем через пробелы
+        f = f[:4] + f[4].split()
     if len(f) < 9: skipped['строка не разобрана'] += 1; continue
     year, rid, path, size, h1, h2, nv, nc, status = f[:9]
     if status != 'ok': skipped['не посчитано или противоречие на единицах'] += 1; continue

@@ -118,7 +118,9 @@ jobs:
               else
                 h="нет_пары нет_пары $nv $ncl ok"
               fi
-              printf '%s\t%s\t%s\t%s\t%s\n' "$y" "$rid" "${f#y/}" "$(stat -c%s "$f")" "$h" >> wide/all.tsv
+              # отпечаток приходит одной строкой через пробелы — разводим по столбцам,
+              # иначе разборщик видит 5 полей вместо 9 и выбрасывает всё
+              printf '%s\t%s\t%s\t%s\t%s\n' "$y" "$rid" "${f#y/}" "$(stat -c%s "$f")" "$(echo $h | tr ' ' '\t')" >> wide/all.tsv
               n=$((n+1))
             done
             echo "кандидатов на совпадение (совпали n и m): $cand"
@@ -130,6 +132,13 @@ jobs:
             rm -rf y
           done < records.txt
           wc -l wide/all.tsv
+
+      - name: Сохранить перепись (чтобы правка отбора не требовала повторной качки)
+        uses: actions/upload-artifact@v4
+        with:
+          name: wide-census-${{ inputs.label }}
+          path: wide/all.tsv
+          retention-days: 14
 
       - name: Убрать совпадения с нашими и отобрать выборку
         run: |
