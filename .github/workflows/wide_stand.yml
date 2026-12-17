@@ -57,7 +57,14 @@ jobs:
               sys.exit(1)
           print('набора 2024 в списке нет')
           PY
+      - name: Кэш отобранных формул (повтор прогона не ходит на Zenodo)
+        id: selcache
+        uses: actions/cache@v4
+        with:
+          path: sel
+          key: wide-sel-${{ inputs.label }}-${{ hashFiles(format('stand/wide/wide_{0}.csv', inputs.label)) }}
       - name: Достать отобранные формулы
+        if: steps.selcache.outputs.cache-hit != 'true'
         run: |
           python3 - <<'PY' > need.tsv
           import csv
@@ -70,9 +77,19 @@ jobs:
           for pair in $(cut -f1,2 need.tsv | sort -u | tr '\t' ':'); do
             y=${pair%%:*}; rid=${pair##*:}
             [ "$y" = 2024 ] && { echo "::error title=2024::стоп"; exit 1; }
-            key=$(curl -sS --retry 3 "https://zenodo.org/api/records/$rid" | python3 -c "import json,sys; d=json.load(sys.stdin); print([f['key'] for f in d['files'] if 'track1' in f['key'] and f['key'].endswith('.tar') and 'mc2024' not in f['key']][0])")
+            # Имена архивов известны по WideSet (перепись 17.12); API записи не спрашиваем — 19:48 Zenodo
+            # отдал на него не-JSON (JSONDecodeError), и весь прогон упал на первом же годе.
+            case "$y" in
+              2020|2021|2022|2023) key="mc${y}-track1-mc_collected.tar" ;;
+              *) echo "::error title=Год::$y — нет известного архива"; exit 1 ;;
+            esac
             echo "=== $y: запись $rid, файл $key"
-            curl -sS -L --retry 3 -o t.tar "https://zenodo.org/api/records/$rid/files/$key/content"
+            ok=0
+            for a in 1 2 3 4 5; do
+              if curl -fsS -L --retry 3 --retry-all-errors -o t.tar "https://zenodo.org/records/$rid/files/$key?download=1" && tar -tf t.tar >/dev/null 2>&1; then ok=1; break; fi
+              echo "::warning title=Zenodo::$y: попытка $a не удалась, жду $((a*60)) с"; sleep $((a*60))
+            done
+            [ $ok = 1 ] || { echo "::error title=Zenodo::$y: архив не скачался за 5 попыток"; exit 1; }
             rm -rf x y && mkdir x && tar -xf t.tar -C x 2>/dev/null; rm -f t.tar
             mkdir -p y
             for inner in $(find x -name '*.tar*' ! -name '._*' | sort); do
@@ -93,6 +110,8 @@ jobs:
             rm -rf y
           done
           echo "достали формул: $(find sel -name '*.cnf.xz' | wc -l) из $(wc -l < need.tsv)"
+          # неполный набор не кэшируем и не гоняем
+          [ "$(find sel -name '*.cnf.xz' | wc -l)" -eq "$(wc -l < need.tsv)" ] || { echo "::error title=Неполно::достали не все формулы"; exit 1; }
           du -sh sel
       - name: Разметка для стенда
         run: |
