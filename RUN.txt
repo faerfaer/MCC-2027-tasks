@@ -1,0 +1,8 @@
+прогон 50187844574
+MCC-2027 fe3a028bf56dc75502641d030ff2d48a86f29f8e
+счётчики lisa,integ
+флаги --time-limit 600
+лимит 600 с, 7 ГиБ, по 2 задачи на машине, задачи: 2020/track1/mc2020_track1_028,2020/track1/mc2020_track1_049,2020/track1/mc2020_track1_053,2020/track1/mc2020_track1_059,2020/track1/mc2020_track1_105,2020/track1/mc2020_track1_111,2020/track1/mc2020_track1_162,2021/track1/mc2021_track1_031,2021/track1/mc2021_track1_040,2021/track1/mc2021_track1_047,2022/track1/mc2022_track1_073,2022/track1/mc2022_track1_083,2023/track1/mc2023_track1_102,2023/track1/mc2023_track1_161,2023/track1/mc2023_track1_171,2025/track1/mc2025_track1_013,2026/track1/012,2020/track1/mc2020_track1_002,2020/track1/mc2020_track1_019,2020/track1/mc2020_track1_035,2020/track1/mc2020_track1_088,2021/track1/mc2021_track1_006,2021/track1/mc2021_track1_032,2021/track1/mc2021_track1_063,2021/track1/mc2021_track1_074,2021/track1/mc2021_track1_081,2022/track1/mc2022_track1_019,2022/track1/mc2022_track1_023,2022/track1/mc2022_track1_026,2022/track1/mc2022_track1_053,2022/track1/mc2022_track1_055,2022/track1/mc2022_track1_056,2022/track1/mc2022_track1_058,2022/track1/mc2022_track1_062,2022/track1/mc2022_track1_097,2022/track1/mc2022_track1_151,2023/track1/mc2023_track1_006,2023/track1/mc2023_track1_037,2023/track1/mc2023_track1_044,2023/track1/mc2023_track1_074,2023/track1/mc2023_track1_107,2023/track1/mc2023_track1_112,2023/track1/mc2023_track1_137,2023/track1/mc2023_track1_146,2023/track1/mc2023_track1_149,2025/track1/mc2025_track1_005,2025/track1/mc2025_track1_155,2026/track1/041,2026/track1/052,2026/track1/055,2026/track1/073,2026/track1/075,2026/track1/079,2026/track1/096,2026/track1/101,2026/track1/106,2026/track1/182
+   58 integ.csv
+   58 lisa.csv
+  116 total
