@@ -1,4 +1,5 @@
 name: WideStand
+run-name: "WideStand · ${{ inputs.run_label }} · ${{ inputs.ref }} · ${{ inputs.solvers }} · T=${{ inputs.timeout }} ${{ inputs.extra }}"
 
 # Н-40, второй шаг: прогон по широкому набору (список от потока WideSet).
 # Задачи в репозитории не лежат: готовящее задание качает те же архивы с Zenodo, достаёт из них

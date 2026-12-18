@@ -1,4 +1,5 @@
 name: RegressLong
+run-name: "RegressLong · ${{ inputs.ref }} · T=${{ inputs.limit }} · ${{ inputs.counter }} ${{ inputs.ids }}"
 
 # Регрессия при БОЛЬШОМ лимите времени. Заведена 16.12 после того, как разрез Интеграции нашёл:
 # при --time-limit 600 main не решает задачи, которые сборка до 1а решает за 25–145 с, а на стенде

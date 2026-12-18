@@ -1,4 +1,5 @@
 name: Stand
+run-name: "Stand · ${{ inputs.label }} · ${{ inputs.ref }} · ${{ inputs.solvers }} · T=${{ inputs.timeout }} ${{ inputs.extra }}"
 
 # Полный прогон стенда (stand/run.py) по уникальным задачам Track 1 (разметка v2.1, без 2024),
 # здесь, в публичном репозитории: минуты Actions бесплатны.
@@ -39,19 +40,48 @@ on:
       jobs:
         description: "Задач одновременно на машине (по умолчанию 2; судья тяжёлых — 1 при mem 14)"
         default: "2"
+      machines:
+        description: "Машин на прогон (20 — все машины аккаунта; днём 12 — 8 машин остаются вливаниям). Частей на счётчик = min(10, machines / счётчиков)"
+        default: "20"
 
 permissions:
   contents: write
 
 jobs:
+  # Матрица по плану: только выбранные счётчики (раньше 10 × 10 = 100 заданий, из них 80 пустых
+  # занимали очередь аккаунта). При machines=20 и двух счётчиках — те же 10 частей, что раньше.
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      parts: ${{ steps.m.outputs.parts }}
+    steps:
+      - id: m
+        env:
+          SOLVERS: ${{ inputs.solvers }}
+          MACHINES: ${{ inputs.machines }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          ok = ['lisa', 'integ', 'ganak', 'd4', 'supganak', 'supganakshow', 'supd4', 'supcert', 'supwcert', 'gptcp09']
+          sv = [s.strip() for s in os.environ['SOLVERS'].split(',') if s.strip()]
+          bad = [s for s in sv if s not in ok]
+          for b in bad: print(f"::error title=Нет счётчика::{b}")
+          if bad or not sv: sys.exit(1)
+          parts = max(1, min(10, int(os.environ['MACHINES'] or 20) // len(sv)))
+          m = [{'solver': s, 'part': str(p)} for s in sv for p in range(parts)]
+          print(len(sv), 'счётчиков ×', parts, 'частей =', len(m), 'машин')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('matrix=' + json.dumps({'include': m}) + '\n'); f.write(f'parts={parts}\n')
+          PY
+
   run:
+    needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      matrix:
-        solver: [lisa, integ, ganak, d4, supganak, supganakshow, supd4, supcert, supwcert, gptcp09]
-        part: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - name: Нужен ли этот счётчик
         id: need
@@ -130,7 +160,7 @@ jobs:
               allrows=[r for r in full if r['id'] in ids]
           else:
               allrows=[r for r in full if r['id']==r.get('canonical',r['id'])]
-          rows=[r for i,r in enumerate(allrows) if i % 10 == ${{ matrix.part }}]
+          rows=[r for i,r in enumerate(allrows) if i % ${{ needs.plan.outputs.parts }} == ${{ matrix.part }}]
           fields=list(csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv')).fieldnames)
           w=csv.DictWriter(open('shard.csv','w',newline=''),fieldnames=fields); w.writeheader(); w.writerows(rows)
           print(len(rows),'задач в части')
@@ -207,8 +237,8 @@ jobs:
               w.writeheader(); w.writerows(rows)
               print(f, 'телеметрия срезана' if 'stderr_tail' not in keep else '')
           PY
-          printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nфлаги %s\nлимит %s с, %s ГиБ, по 2 задачи на машине, задачи: %s\n' \
-            "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.extra }}" "${{ inputs.timeout }}" "${{ inputs.mem }}" "${{ inputs.ids }}" > RUN.txt
+          printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nфлаги %s\nлимит %s с, %s ГиБ, по %s задачи на машине, %s машин, задачи: %s\n' \
+            "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.extra }}" "${{ inputs.timeout }}" "${{ inputs.mem }}" "${{ inputs.jobs }}" "${{ inputs.machines }}" "${{ inputs.ids }} ${{ inputs.ids_file }}" > RUN.txt
           wc -l *.csv >> RUN.txt
           git init -q -b results/stand-${{ inputs.label }}
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
