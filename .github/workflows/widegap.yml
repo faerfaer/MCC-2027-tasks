@@ -58,6 +58,23 @@ jobs:
           name: gap-tasks
           path: g
           retention-days: 2
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - name: Сборка (один раз)
+        working-directory: mcc
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
+          bash kernel/build_counters.sh >/tmp/build.log 2>&1 || { tail -30 /tmp/build.log; exit 1; }
+          mkdir -p ../binp && cp build/lisa27 ../binp/ && cp stand/run.py ../binp/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lisa-bin
+          path: binp
+          retention-days: 2
 
   run:
     needs: prepare
@@ -67,61 +84,63 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {t: "30", part: "0", parts: "6"}
-          - {t: "30", part: "1", parts: "6"}
-          - {t: "30", part: "2", parts: "6"}
-          - {t: "30", part: "3", parts: "6"}
-          - {t: "30", part: "4", parts: "6"}
-          - {t: "30", part: "5", parts: "6"}
-          - {t: "120", part: "0", parts: "4"}
-          - {t: "120", part: "1", parts: "4"}
-          - {t: "120", part: "2", parts: "4"}
-          - {t: "120", part: "3", parts: "4"}
+          - {c: "ts30", t: "30", flags: "", sel: "all", part: "0", parts: "6"}
+          - {c: "ts30", t: "30", flags: "", sel: "all", part: "1", parts: "6"}
+          - {c: "ts30", t: "30", flags: "", sel: "all", part: "2", parts: "6"}
+          - {c: "ts30", t: "30", flags: "", sel: "all", part: "3", parts: "6"}
+          - {c: "ts30", t: "30", flags: "", sel: "all", part: "4", parts: "6"}
+          - {c: "ts30", t: "30", flags: "", sel: "all", part: "5", parts: "6"}
+          - {c: "nosup30", t: "30", flags: "--no-sup", sel: "all", part: "0", parts: "4"}
+          - {c: "nosup30", t: "30", flags: "--no-sup", sel: "all", part: "1", parts: "4"}
+          - {c: "nosup30", t: "30", flags: "--no-sup", sel: "all", part: "2", parts: "4"}
+          - {c: "nosup30", t: "30", flags: "--no-sup", sel: "all", part: "3", parts: "4"}
+          - {c: "noef30", t: "30", flags: "--no-engine-first", sel: "all", part: "0", parts: "4"}
+          - {c: "noef30", t: "30", flags: "--no-engine-first", sel: "all", part: "1", parts: "4"}
+          - {c: "noef30", t: "30", flags: "--no-engine-first", sel: "all", part: "2", parts: "4"}
+          - {c: "noef30", t: "30", flags: "--no-engine-first", sel: "all", part: "3", parts: "4"}
+          - {c: "ts120", t: "120", flags: "", sel: "rest", part: "0", parts: "6"}
+          - {c: "ts120", t: "120", flags: "", sel: "rest", part: "1", parts: "6"}
+          - {c: "ts120", t: "120", flags: "", sel: "rest", part: "2", parts: "6"}
+          - {c: "ts120", t: "120", flags: "", sel: "rest", part: "3", parts: "6"}
+          - {c: "ts120", t: "120", flags: "", sel: "rest", part: "4", parts: "6"}
+          - {c: "ts120", t: "120", flags: "", sel: "rest", part: "5", parts: "6"}
     steps:
       - uses: actions/checkout@v4
         with:
           path: tasks
-      - uses: actions/checkout@v4
-        with:
-          repository: faerfaer/MCC-2027
-          ref: ${{ inputs.ref }}
-          token: ${{ secrets.MCC_READ }}
-          path: mcc
       - uses: actions/download-artifact@v4
         with:
           name: gap-tasks
           path: g
-      - name: Сборка
-        working-directory: mcc
-        run: |
-          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
-          bash kernel/build_counters.sh >/tmp/build.log 2>&1 || { tail -30 /tmp/build.log; exit 1; }
+      - uses: actions/download-artifact@v4
+        with:
+          name: lisa-bin
+          path: binp
       - name: Доля
         run: |
+          chmod +x binp/lisa27
           python3 - <<'PY'
           import csv
           rows=list(csv.DictReader(open('g/tasks.csv')))
-          if "${{ matrix.t }}"=="120":
-              pick=set(l.strip() for l in open('tasks/widegap/pick20.txt') if l.strip())
-              rows=[r for r in rows if r['id'] in pick]
-              assert len(rows)==20, len(rows)
+          pick=set(l.strip() for l in open('tasks/widegap/pick20.txt') if l.strip())
+          if "${{ matrix.sel }}"=="rest": rows=[r for r in rows if r['id'] not in pick]
           k,p=int("${{ matrix.part }}"),int("${{ matrix.parts }}")
           mine=[r for i,r in enumerate(rows) if i%p==k]
           w=csv.DictWriter(open('shard.csv','w',newline=''),fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(mine)
           print('доля', len(mine))
           PY
-      - name: Лиза ${{ matrix.t }} с, полный журнал
+      - name: Лиза ${{ matrix.c }}
         run: |
-          python3 mcc/stand/run.py --cmd "mcc/build/lisa27 {file} --time-limit ${{ matrix.t }}" --tasks shard.csv --root g \
-            --timeout ${{ matrix.t }} --mem-gib 2.5 --jobs 2 --out lisa_t${{ matrix.t }}_${{ matrix.part }}.csv \
-            --stderr-dir err_t${{ matrix.t }} 2> run.log || true
+          python3 binp/run.py --cmd "python3 tasks/widegap/ts.py binp/lisa27 {file} --time-limit ${{ matrix.t }} ${{ matrix.flags }}" --tasks shard.csv --root g \
+            --timeout ${{ matrix.t }} --mem-gib 2.5 --jobs 2 --out lisa_${{ matrix.c }}_${{ matrix.part }}.csv \
+            --stderr-dir err_${{ matrix.c }} 2> run.log || true
           tail -3 run.log
-          [ -s lisa_t${{ matrix.t }}_${{ matrix.part }}.csv ] || { tail -20 run.log; exit 1; }
-          tar -cf part_t${{ matrix.t }}_${{ matrix.part }}.tar lisa_t${{ matrix.t }}_${{ matrix.part }}.csv err_t${{ matrix.t }}
+          [ -s lisa_${{ matrix.c }}_${{ matrix.part }}.csv ] || { tail -20 run.log; exit 1; }
+          tar -cf part_${{ matrix.c }}_${{ matrix.part }}.tar lisa_${{ matrix.c }}_${{ matrix.part }}.csv err_${{ matrix.c }}
       - uses: actions/upload-artifact@v4
         with:
-          name: part-t${{ matrix.t }}-${{ matrix.part }}
-          path: part_t${{ matrix.t }}_${{ matrix.part }}.tar
+          name: part-${{ matrix.c }}-${{ matrix.part }}
+          path: part_${{ matrix.c }}_${{ matrix.part }}.tar
           retention-days: 2
 
   collect:
@@ -141,7 +160,7 @@ jobs:
           path: g
       - name: Шифровать и выложить
         run: |
-          mkdir b && cd b && for f in ../parts/*.tar; do tar -xf "$f"; done && cp -r ../g formulas && cd ..
+          mkdir b && cd b && for f in ../parts/*.tar; do tar -xf "$f"; done && cd ..
           ls b | head; ls b/err_t30 | wc -l
           tar -cJf bundle.tar.xz b && ls -la bundle.tar.xz
           head -c 32 /dev/urandom | base64 > key.txt
@@ -150,7 +169,7 @@ jobs:
           rm -f key.txt bundle.tar.xz
           mkdir out && mv bundle.enc key.enc out/ && cd out
           printf 'WideGap прогон %s, MCC-2027 %s. Шифровка ключом Инфраструктуры.\n' "${{ github.run_id }}" "${{ inputs.ref }}" > RUN.txt
-          git init -q -b results/widegap142-1812
+          git init -q -b results/widegap142-1812b
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
           git add . && git commit -qm "WideGap 142: шифровка, прогон ${{ github.run_id }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/widegap142-1812
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/widegap142-1812b
