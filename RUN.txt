@@ -1,0 +1,8 @@
+прогон 50243808533
+MCC-2027 72490609ef4530ebd8be6dc66d60e236254c5d1a
+счётчики ganak,d4
+флаги 
+лимит 3600 с, 7 ГиБ, по 2 задачи на машине, задачи: 2021/track1/mc2021_track1_056,2021/track1/mc2021_track1_127,2022/track1/mc2022_track1_159,2022/track1/mc2022_track1_169,2021/track1/mc2021_track1_167,2025/track1/mc2025_track1_032,2025/track1/mc2025_track1_188,2021/track1/mc2021_track1_155,2025/track1/mc2025_track1_008,2023/track1/mc2023_track1_157,2023/track1/mc2023_track1_158,2023/track1/mc2023_track1_170,2025/track1/mc2025_track1_118,2025/track1/mc2025_track1_119,2026/track1/121,2026/track1/017,2026/track1/124,2023/track1/mc2023_track1_185,2023/track1/mc2023_track1_171,2023/track1/mc2023_track1_159,2025/track1/mc2025_track1_034
+  22 d4.csv
+  22 ganak.csv
+  44 total
