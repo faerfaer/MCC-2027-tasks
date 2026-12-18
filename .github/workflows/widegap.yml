@@ -14,6 +14,12 @@ on:
       wide_run:
         description: "Прогон WideStand с артефактом wide-tasks"
         default: "50177597697"
+      configs:
+        description: "Какие прогоны: ts30,nosup30,noef30,ts120,add330"
+        default: "ts30,nosup30,noef30,ts120"
+      out:
+        description: "Ветка итога (шифровка)"
+        default: "${{ inputs.out }}"
 
 permissions:
   contents: write
@@ -98,6 +104,12 @@ jobs:
           - {c: "noef30", t: "30", flags: "--no-engine-first", sel: "all", part: "1", parts: "4"}
           - {c: "noef30", t: "30", flags: "--no-engine-first", sel: "all", part: "2", parts: "4"}
           - {c: "noef30", t: "30", flags: "--no-engine-first", sel: "all", part: "3", parts: "4"}
+          - {c: "add330", t: "330", flags: "--force-route add_gc --time-limit 1200", sel: "all", part: "0", parts: "6"}
+          - {c: "add330", t: "330", flags: "--force-route add_gc --time-limit 1200", sel: "all", part: "1", parts: "6"}
+          - {c: "add330", t: "330", flags: "--force-route add_gc --time-limit 1200", sel: "all", part: "2", parts: "6"}
+          - {c: "add330", t: "330", flags: "--force-route add_gc --time-limit 1200", sel: "all", part: "3", parts: "6"}
+          - {c: "add330", t: "330", flags: "--force-route add_gc --time-limit 1200", sel: "all", part: "4", parts: "6"}
+          - {c: "add330", t: "330", flags: "--force-route add_gc --time-limit 1200", sel: "all", part: "5", parts: "6"}
           - {c: "ts120", t: "120", flags: "", sel: "rest", part: "0", parts: "6"}
           - {c: "ts120", t: "120", flags: "", sel: "rest", part: "1", parts: "6"}
           - {c: "ts120", t: "120", flags: "", sel: "rest", part: "2", parts: "6"}
@@ -105,18 +117,25 @@ jobs:
           - {c: "ts120", t: "120", flags: "", sel: "rest", part: "4", parts: "6"}
           - {c: "ts120", t: "120", flags: "", sel: "rest", part: "5", parts: "6"}
     steps:
+      - name: Нужен ли
+        id: need
+        run: case ",${{ inputs.configs }}," in *",${{ matrix.c }},"*) echo go=1 >> $GITHUB_OUTPUT ;; *) echo go=0 >> $GITHUB_OUTPUT ;; esac
       - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1'
         with:
           path: tasks
       - uses: actions/download-artifact@v4
+        if: steps.need.outputs.go == '1'
         with:
           name: gap-tasks
           path: g
       - uses: actions/download-artifact@v4
+        if: steps.need.outputs.go == '1'
         with:
           name: lisa-bin
           path: binp
       - name: Доля
+        if: steps.need.outputs.go == '1'
         run: |
           chmod +x binp/lisa27
           python3 - <<'PY'
@@ -130,6 +149,7 @@ jobs:
           print('доля', len(mine))
           PY
       - name: Лиза ${{ matrix.c }}
+        if: steps.need.outputs.go == '1'
         run: |
           python3 binp/run.py --cmd "python3 tasks/widegap/ts.py binp/lisa27 {file} --time-limit ${{ matrix.t }} ${{ matrix.flags }}" --tasks shard.csv --root g \
             --timeout ${{ matrix.t }} --mem-gib 2.5 --jobs 2 --out lisa_${{ matrix.c }}_${{ matrix.part }}.csv \
@@ -138,6 +158,7 @@ jobs:
           [ -s lisa_${{ matrix.c }}_${{ matrix.part }}.csv ] || { tail -20 run.log; exit 1; }
           tar -cf part_${{ matrix.c }}_${{ matrix.part }}.tar lisa_${{ matrix.c }}_${{ matrix.part }}.csv err_${{ matrix.c }}
       - uses: actions/upload-artifact@v4
+        if: steps.need.outputs.go == '1'
         with:
           name: part-${{ matrix.c }}-${{ matrix.part }}
           path: part_${{ matrix.c }}_${{ matrix.part }}.tar
@@ -169,7 +190,7 @@ jobs:
           rm -f key.txt bundle.tar.xz
           mkdir out && mv bundle.enc key.enc out/ && cd out
           printf 'WideGap прогон %s, MCC-2027 %s. Шифровка ключом Инфраструктуры.\n' "${{ github.run_id }}" "${{ inputs.ref }}" > RUN.txt
-          git init -q -b results/widegap142-1812b
+          git init -q -b ${{ inputs.out }}
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
           git add . && git commit -qm "WideGap 142: шифровка, прогон ${{ github.run_id }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/widegap142-1812b
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ${{ inputs.out }}
