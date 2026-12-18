@@ -14,7 +14,7 @@ from collections import Counter, defaultdict
 csv.field_size_limit(10**9)
 ap = argparse.ArgumentParser()
 ap.add_argument('--a', nargs=2, required=True); ap.add_argument('--b', nargs=2)
-ap.add_argument('--refs', nargs='*', default=[]); ap.add_argument('--ganak', nargs=2, default=['-', '-'])
+ap.add_argument('--refs', nargs='*', default=[]); ap.add_argument('--hyp', default=''); ap.add_argument('--ganak', nargs=2, default=['-', '-'])
 ap.add_argument('--ganak-limit', default='?'); ap.add_argument('--proj', default=None)  # --ganak-limit: число или auto (по самому долгому времени в файлах Ganak)
 ap.add_argument('--names', nargs=2, default=['A', 'B'])
 ap.add_argument('--regress', default=None)  # R.csv (regress_all.py): потери / граница / замедления против ранее решённого
@@ -61,6 +61,13 @@ refs = {}
 for p in o.refs:
     for r in csv.DictReader(open(p)):
         if r.get('count', '').strip() and r.get('result', 'SOLVED') == 'SOLVED': refs.setdefault(r['id'], set()).add(r['count'].strip())
+# эталоны и кандидаты «Гипотез» (ids/hyp_refs.csv, приказ 18.12 13:35): эталон — как эталон;
+# кандидат — расхождение с нашим ответом = стоп и разбор (как неверный, своей строкой)
+cands = {}
+if o.hyp and os.path.exists(o.hyp):
+    for r in csv.DictReader(open(o.hyp)):
+        if r['status'].strip() == 'эталон': refs.setdefault(r['id'], set()).add(r['count'].strip())
+        else: cands[r['id']] = r['count'].strip()
 G = {}; gmax = 0.0
 for p in o.ganak:
     if p != '-':
@@ -95,11 +102,13 @@ for name, _ in parts:
         for k, c in s.items():
             if k in refs and c not in refs[k]: wrong.append((k, lab, 'эталон'))
             elif k in G and k not in proj and G[k][0] != c: wrong.append((k, lab, 'Ganak'))
+            if k in cands and c != cands[k]: wrong.append((k, lab, f'≠ кандидату Гипотез {cands[k]} — стоп и разбор'))
     both = [k for k in set(sa) & set(sb) if sa[k] != sb[k]]
     wrong += [(k, f'{na}≠{nb}', '') for k in both] + [(k, na, 'Лиза≠Интеграция') for k in lia] + [(k, nb, 'Лиза≠Интеграция') for k in lib]
     wrong_all += wrong
     g = {k for k in G if k in ids and k not in proj}
-    unver = [k for k in set(sa) | set(sb) if k not in refs and k not in G]
+    hc = [k for k in set(sa) | set(sb) if k in cands]
+    unver = [k for k in set(sa) | set(sb) if k not in refs and k not in G and k not in cands]
     print(f"## {name}: задач {len(ids)}")
     row = f"- **{na}: {len(sa)}**"
     if B and B[name]:
@@ -108,6 +117,7 @@ for name, _ in parts:
     print(f"- Ganak@{o.ganak_limit}: {len(g)} · {na} сверх Ganak: {len(set(sa) - g)} · Ganak сверх {na}: {len(g - set(sa) - proj)}"
           + (f" · {nb} сверх Ganak: {len(set(sb) - g)} · Ganak сверх {nb}: {len(g - set(sb) - proj)}" if sb else ""))
     print(f"- **неверных/расхождений: {len(wrong)}** · без сверки (нет эталона и Ganak): {len(unver)}")
+    if hc: print(f"- кандидаты «Гипотез»: решено нами {len(hc)}, совпало {sum(1 for k in hc if sa.get(k, sb.get(k)) == cands[k])}")
     # «Быстрый коридор» (решение 18.12): задачи, которые Ganak решает за ≤ 30 / ≤ 120 с — решаем ли мы и не медленнее ли ×2
     ta = stime(ra); tb = stime(B[name]) if B and B[name] else {}
     for L in (30, 120):

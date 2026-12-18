@@ -51,7 +51,6 @@ jobs:
           path: mcc
           sparse-checkout: stand
       - uses: actions/checkout@v4
-        if: inputs.regress != ''
         with:
           repository: faerfaer/MCC-2027
           ref: stand/glavkom-1712
@@ -80,7 +79,7 @@ jobs:
           set +e
           python3 tasks/.github/ci/measure_report.py --a $(d a1042) $(d awide) $B \
             --refs mcc/stand/references_v2.csv $(ls judges/*/ganak.csv judges/*/d4.csv 2>/dev/null) \
-            --ganak $G1 $GW --ganak-limit ${{ inputs.ganak_limit }} ${PROJ:+--proj $PROJ} --names ${{ inputs.names }} ${{ inputs.regress && format('--regress lists/ids/{0} --limit {1}', inputs.regress, inputs.limit) || '' }} > out/report.md
+            --hyp lists/ids/hyp_refs.csv --ganak $G1 $GW --ganak-limit ${{ inputs.ganak_limit }} ${PROJ:+--proj $PROJ} --names ${{ inputs.names }} ${{ inputs.regress && format('--regress lists/ids/{0} --limit {1}', inputs.regress, inputs.limit) || '' }} > out/report.md
           rc=$?; set -e
           cat out/report.md | tee -a $GITHUB_STEP_SUMMARY
           echo "rc=$rc" > out/rc.txt
