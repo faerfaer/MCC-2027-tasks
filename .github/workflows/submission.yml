@@ -1,0 +1,197 @@
+name: Submission
+run-name: "Submission · ${{ inputs.label }} · ${{ inputs.ref }}"
+
+# Конкурсная сдача (Инфраструктура, 18.12; ADDAMS/SUBMISSION_1812.md):
+#   кандидат (хеш MCC-2027) → статическая сборка дважды (хеши равны) → проверки → архив подачи (шифровка).
+# Каждая контрольная точка проходит этот поток. Правила MCC 2027 ещё не вышли; основа — MC 2026
+# (3600 с, 32 ГБ, 1F — 120 с; подача — приватный репозиторий, откуда организаторы забирают решатель)
+# и отчёт 2021–2023 (runsolver, узел целиком, «статический ELF64 без зависимостей, включая libc»).
+# Бинарники наружу не публикуются: в ветку submission/<label> уходят только шифровка (ключ Инфраструктуры),
+# CHECKS.txt и BUILD_INFO.txt. Архив всегда можно пересобрать из того же хеша (сборка воспроизводима).
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Полный хеш (или ветка) MCC-2027 — кандидат"
+        default: "main"
+      label:
+        description: "Имя подачи (ветка submission/<label>)"
+        default: "cp-test"
+      tools_ref:
+        description: "Ветка MCC-2027 с tools/ci/small"
+        default: "tools/small-tests"
+      sde:
+        description: "1 — прогон под Intel SDE -snb (старый процессор, ~20–40 мин)"
+        default: "1"
+
+permissions:
+  contents: write
+
+jobs:
+  submit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.tools_ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: tools
+          sparse-checkout: tools/ci/small
+      - name: 1. Сборка дважды — хеши должны совпасть
+        working-directory: mcc
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true)
+          sudo apt-get install -y -q libboost-dev liblzma-dev zlib1g-dev >/dev/null
+          for k in 1 2; do
+            if OUT=build/c$k bash kernel/build_competition.sh >/tmp/build$k.log 2>&1; then echo "сборка $k: готова"; else grep ОШИБКА /tmp/build$k.log | head -3; echo "::error title=Сборка::не собрано"; exit 1; fi
+          done
+          SHA=$(git rev-parse HEAD); echo "SHA=$SHA" >> $GITHUB_ENV
+          for b in lisa27 integration27; do
+            a=$(sha256sum build/c1/$b | cut -d' ' -f1); c=$(sha256sum build/c2/$b | cut -d' ' -f1)
+            [ "$a" = "$c" ] || { echo "::error title=Воспроизводимость::$b — две сборки разные"; exit 1; }
+            echo "$b $a" | tee -a ../CHECKS.txt
+          done
+          echo "1. воспроизводимость: две сборки побайтно равны" >> ../CHECKS.txt
+          mkdir -p ../pkg/bin && cp build/c1/lisa27 build/c1/integration27 ../pkg/bin/
+      - name: 2. Инструкции новее Sandy Bridge
+        run: |
+          for b in lisa27 integration27; do echo "== $b"; python3 tasks/.github/ci/isa_scan.py pkg/bin/$b || { echo "::error title=ISA::$b"; exit 1; }; done | tee -a CHECKS.txt
+          file pkg/bin/* | cut -d, -f1-5 | tee -a CHECKS.txt
+      - name: Обёртки запуска (3600 с и 1F — 120 с)
+        run: |
+          cd pkg
+          for n in lisa27 integration27; do
+            for v in "3600:" "120:_1f"; do T=${v%%:*}; S=${v#*:}
+              printf '%s\n' '#!/bin/sh' "# MCC: $n, лимит из MCC_TIME_LIMIT, иначе $T с. Вход — путь к .cnf; вывод — формат MCC." \
+                'f="$1"; [ $# -gt 0 ] && shift' \
+                'exec "$(dirname "$0")/bin/'"$n"'" "$f" --time-limit "${MCC_TIME_LIMIT:-'"$T"'}" "$@"' > "$n$S.sh"
+              chmod +x "$n$S.sh"
+            done
+          done
+          ls -la
+      - name: Задачи с эталонами (выборка Regress)
+        run: |
+          python3 - <<'PY'
+          import csv, lzma, os, random
+          rows = [r for r in csv.DictReader(open('mcc/tools/ci/regress.csv'))]
+          random.Random(1812).shuffle(rows)
+          os.makedirs('t', exist_ok=True); out = []
+          for r in rows:
+              f = f"tasks/{r['id']}.cnf.xz"
+              if not os.path.exists(f): continue
+              n = os.path.basename(r['id']); open(f"t/{n}.cnf", 'wb').write(lzma.open(f).read()); out.append((n, r['count']))
+              if len(out) == 30: break
+          open('t/refs.txt', 'w').write(''.join(f"{n} {c}\n" for n, c in out))
+          open('t/refs8.txt', 'w').write(''.join(f"{n} {c}\n" for n, c in out[:8]))
+          print(len(out), 'задач')
+          PY
+          cp tasks/.github/ci/mcc_out_check.py t/
+          cp -r pkg t/pkg
+          cat > t/check.sh <<'SH'
+          # sh check.sh <список> — оба счётчика через обёртки, строгий формат MCC и число
+          cd "$(dirname "$0")"; bad=0; L=${1:-refs.txt}; P=python3; command -v python3 >/dev/null || P=""
+          while read n c; do for b in lisa27 integration27; do
+            MCC_TIME_LIMIT=60 timeout 120 ./pkg/$b.sh $n.cnf > /tmp/o.txt 2>/dev/null
+            if [ -n "$P" ]; then r=$($P mcc_out_check.py /tmp/o.txt "$c"); else got=$(sed -n 's/^c s exact arb int //p' /tmp/o.txt); [ "$got" = "$c" ] && r=ok || r="'$got' ≠ $c"; fi
+            [ "$r" = ok ] || { echo "BAD $b $n: $r"; bad=1; }
+          done; done < "$L"
+          [ $bad = 0 ] && echo "ok: все задачи $L" ; exit $bad
+          SH
+      - name: 3. Края формата (Small) и строгий вывод на 30 задачах
+        run: |
+          for b in lisa27 integration27; do python3 tools/tools/ci/small/edge_cases.py pkg/bin/$b | tail -1; done | tee -a CHECKS.txt
+          sh t/check.sh refs.txt | tee -a CHECKS.txt; test ${PIPESTATUS[0]} -eq 0
+      - name: 4. Пять дистрибутивов
+        run: |
+          set -o pipefail
+          for img in ubuntu:20.04 debian:11 rockylinux:8 alpine:3.19; do
+            echo "== $img"; docker run --rm -v "$PWD/t:/t" $img sh /t/check.sh refs8.txt || { echo "::error title=Перенос::$img"; exit 1; }
+          done | tee -a CHECKS.txt
+      - name: 5. Тесная среда — без /dev/shm, корень только для чтения, без сети, 4 ГБ
+        run: |
+          set -o pipefail
+          docker run --rm --ipc=none --read-only --tmpfs /tmp --network none --memory 4g -v "$PWD/t:/t:ro" ubuntu:20.04 \
+            sh -c 'cp -r /t /tmp/w && sh /tmp/w/check.sh refs8.txt' | tee -a CHECKS.txt
+      - name: 6. SIGTERM — молча выйти, процессов не оставить
+        run: |
+          xz -dc tasks/2023/track1/mc2023_track1_157.cnf.xz > hard.cnf
+          for b in lisa27 integration27; do
+            pkg/$b.sh hard.cnf > term_$b.txt 2>/dev/null & p=$!
+            sleep 8; pkill -TERM -P $p 2>/dev/null; kill -TERM $p 2>/dev/null; sleep 3
+            left=$(pgrep -f "bin/$b" | wc -l)
+            r=$(python3 tasks/.github/ci/mcc_out_check.py term_$b.txt)
+            echo "$b: вывод после SIGTERM — $r; осталось процессов $left" | tee -a CHECKS.txt
+            [ "$r" = ok ] && [ "$left" = 0 ] || { echo "::error title=SIGTERM::$b"; pkill -KILL -f "bin/$b"; exit 1; }
+          done
+      - name: 7. runsolver (как на конкурсе 2021–2023) — время и память по дереву
+        run: |
+          if sudo apt-get install -y -q runsolver >/dev/null 2>&1; then
+            for n in $(head -3 t/refs.txt | cut -d' ' -f1); do
+              c=$(grep "^$n " t/refs.txt | cut -d' ' -f2)
+              runsolver -C 120 -W 150 -V 32000 -v rs.var -w rs.watch -o rs.out pkg/lisa27.sh t/$n.cnf >/dev/null 2>&1 || true
+              r=$(python3 tasks/.github/ci/mcc_out_check.py rs.out "$c"); echo "runsolver $n: $r; $(grep -E '^(CPUTIME|MAXVM)=' rs.var | tr '\n' ' ')" | tee -a CHECKS.txt
+              [ "$r" = ok ] || exit 1
+            done
+          else echo "7. runsolver: пакета нет — не проверено" | tee -a CHECKS.txt; fi
+      - name: 8. Старый процессор — Intel SDE -snb (семантика Sandy Bridge, в т. ч. tzcnt = bsf)
+        if: inputs.sde == '1'
+        run: |
+          U=https://downloadmirror.intel.com/934942/sde-external-10.17.0-2026-12-02-lin.tar.xz
+          H=c40737e352de1d62a466965b0960d7a6a4a9932cf6bca32e78e41a462c37ba6a7f2a6977346bf8573e31b103d63cebff3080b9d02e5aa78b86807279fafa5855
+          if curl -fsSL "$U" -o sde.tar.xz && echo "$H  sde.tar.xz" | sha512sum -c - >/dev/null; then
+            mkdir sde && tar -xJf sde.tar.xz -C sde --strip-components=1
+            echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope >/dev/null
+            # только задачи, которые без эмуляции решаются быстрее 1 с (под SDE в 5–50 раз медленнее)
+            : > fast.txt
+            while read n c; do
+              s0=$(date +%s.%N); timeout 5 pkg/bin/lisa27 t/$n.cnf --time-limit 120 >/dev/null 2>&1; e=$(echo "$(date +%s.%N) - $s0" | bc)
+              [ "$(echo "$e < 1.0" | bc)" = 1 ] && echo "$n $c" >> fast.txt
+            done < t/refs.txt
+            head -12 fast.txt > sde12.txt; echo "задач для SDE: $(wc -l < sde12.txt)"
+            bad=0; uns=0
+            while read n c; do for b in lisa27 integration27; do
+              timeout 600 sde/sde64 -snb -- pkg/bin/$b t/$n.cnf --time-limit 120 > sde.out 2>/dev/null
+              got=$(sed -n 's/^c s exact arb int //p' sde.out)
+              r=$(python3 tasks/.github/ci/mcc_out_check.py sde.out)
+              if [ "$r" != ok ]; then echo "SDE BAD формат $b $n: $r"; bad=1
+              elif [ -z "$got" ]; then uns=$((uns+1))
+              elif [ "$got" != "$c" ]; then echo "SDE НЕВЕРНО $b $n: $got ≠ $c"; bad=1; fi
+            done; done < sde12.txt
+            echo "8. SDE -snb: $(wc -l < sde12.txt) задач × 2 счётчика — неверных/формат $([ $bad = 0 ] && echo 0 || echo ЕСТЬ), без ответа $uns" | tee -a CHECKS.txt
+            [ $bad = 0 ] || exit 1
+          else echo "8. SDE: не скачан или хеш не совпал — не проверено" | tee -a CHECKS.txt; echo "::warning title=SDE::не проверено"; fi
+      - name: Архив подачи (шифровка) → submission/<label>
+        run: |
+          cd pkg
+          printf 'MCC 27 — подача %s\nMCC-2027 %s\nпрогон %s\ng++ %s\nсборка kernel/build_competition.sh, статическая, без -march=native\n' \
+            "${{ inputs.label }}" "$SHA" "${{ github.run_id }}" "$(g++ -dumpfullversion)" > BUILD_INFO.txt
+          printf '%s\n' 'Запуск: ./lisa27.sh <файл.cnf>   (или integration27.sh; *_1f.sh — Track 1F, 120 с)' \
+            'Лимит берётся из MCC_TIME_LIMIT (секунды), иначе 3600 (1F — 120).' \
+            'Вывод: s SATISFIABLE|UNSATISFIABLE|UNKNOWN, c s type mc, c s log10-estimate, c s exact arb int N.' \
+            'Однопоточный; дочерний процесс (движок) — тот же файл, время и память считаются по дереву.' \
+            'Временные файлы — /dev/shm, при недоступности — /tmp.' > README.txt
+          cp ../CHECKS.txt .
+          sha256sum bin/* *.sh > SHA256SUMS
+          cd .. && mv pkg "mcc27-${{ inputs.label }}" && tar -cJf sub.tar.xz "mcc27-${{ inputs.label }}" && ls -la sub.tar.xz
+          head -c 32 /dev/urandom | base64 > key.txt
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in sub.tar.xz -out sub.enc -pass file:key.txt
+          openssl pkeyutl -encrypt -pubin -inkey tasks/.github/ci/infra_pub.pem -in key.txt -out key.enc
+          rm -f key.txt sub.tar.xz
+          mkdir out && mv sub.enc key.enc out/ && cp CHECKS.txt "mcc27-${{ inputs.label }}/BUILD_INFO.txt" out/ && cd out
+          git init -q -b submission/${{ inputs.label }}
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          git add . && git commit -qm "Подача ${{ inputs.label }}: MCC-2027 $SHA, прогон ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" submission/${{ inputs.label }}
+          cat CHECKS.txt >> $GITHUB_STEP_SUMMARY
