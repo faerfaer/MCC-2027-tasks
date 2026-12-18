@@ -148,11 +148,10 @@ jobs:
           for i,r in enumerate(rows):
               kind=''
               with lzma.open(f"sel/{r['id']}.cnf.xz",'rt',errors='replace') as f:
-                  for k,line in enumerate(f):
-                      if line.startswith('p '): break
+                  for line in f:              # «c ind» бывает и после строки «p cnf» — читаем весь файл
+                      if line[:1]!='c': continue
                       if line.startswith('c ind') or line.startswith('c p show'): kind='show'
                       elif line.startswith('c t ') and line.split()[2:3]!=['mc']: kind=kind or line.split()[2]
-                      if k>200000: break
               if kind:
                   w.writerow([f"{r['id'].split('/')[1]}/wide/w{i:04d}", r['id'], kind]); n+=1
           print('задач с проекцией/не-MC в заголовке:', n)
