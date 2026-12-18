@@ -15,6 +15,10 @@ while args and args[0] != '--':
     if k == '--mem-mb': mem = int(float(args.pop(0)))
     elif k == '--peaks': peaks = args.pop(0)
     elif k == '--tag': tag = args.pop(0)
+    elif k == '--env-cmd':   # команда — шаблон из CGRUN_CMD, @FILE@ → --tag (для run.py: его --cmd идёт через sh -c)
+        import shlex
+        args = ['--', '/bin/sh', '-c', os.environ['CGRUN_CMD'].replace('@FILE@', shlex.quote(tag))]
+        break
 args = args[1:] if args else []
 ROOT = '/sys/fs/cgroup/stand'
 G = f'{ROOT}/t{os.getpid()}'
@@ -24,6 +28,10 @@ try:
     if mem: open(f'{G}/memory.max', 'w').write(str(mem << 20))
     try: open(f'{G}/memory.swap.max', 'w').write('0')
     except OSError: pass
+    # как у судьи (runsolver снимает всё дерево): при превышении снимается вся группа, а не самый большой процесс
+    if os.environ.get('CGRUN_GROUP_KILL', '1') == '1':
+        try: open(f'{G}/memory.oom.group', 'w').write('1')
+        except OSError: pass
     ok = True
 except OSError:
     ok = False

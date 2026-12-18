@@ -27,6 +27,9 @@ on:
       ids:
         description: "Только эти задачи (id через запятую, как в разметке), пусто — все"
         default: ""
+      cgroup:
+        description: "1 — память по дереву процессов (cgroup v2): потолок mem на всё дерево, пик в peak_*.tsv"
+        default: "0"
       mem:
         description: "Лимит памяти на задачу, ГиБ"
         default: "2.5"
@@ -101,9 +104,16 @@ jobs:
           token: ${{ secrets.MCC_READ }}
           path: lists
           sparse-checkout: ids
+      - name: Память по дереву процессов (cgroup v2)
+        if: steps.need.outputs.go == '1' && inputs.cgroup == '1'
+        run: |
+          sudo mkdir -p /sys/fs/cgroup/stand/base
+          echo "+memory +pids" | sudo tee /sys/fs/cgroup/stand/cgroup.subtree_control >/dev/null
+          sudo chown -R "$(id -u):$(id -g)" /sys/fs/cgroup/stand
       - name: Прогон
         if: steps.need.outputs.go == '1'
         run: |
+          if [ "${{ inputs.cgroup }}" = 1 ]; then sudo sh -c "echo $$ > /sys/fs/cgroup/stand/base/cgroup.procs"; fi
           python3 - <<'PY'
           import csv, os
           full=list(csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv')))
@@ -142,6 +152,7 @@ jobs:
           esac
           # полный stderr по задачам (если run.py умеет --stderr-dir) — для разбора «почему не решено» (tools/infoparse.py)
           ERRARG=""; if python3 mcc/stand/run.py --help 2>/dev/null | grep -q -- --stderr-dir; then ERRARG="--stderr-dir err/${{ matrix.solver }}"; fi
+          if [ "${{ inputs.cgroup }}" = 1 ]; then MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))"); export CGRUN_CMD="${CMD//\{file\}/@FILE@}"; CMD="python3 $PWD/tasks/.github/ci/cgrun.py --mem-mb $MB --peaks $PWD/peak_${{ matrix.solver }}_${{ matrix.part }}.tsv --tag {file} --env-cmd"; fi
           python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
             --mem-gib ${{ inputs.mem }} --jobs ${{ inputs.jobs }} --out ${{ matrix.solver }}_${{ matrix.part }}.csv $ERRARG 2> log.txt || true
           [ -d err ] && tar -cf err_${{ matrix.solver }}_${{ matrix.part }}.tar err || true
@@ -153,6 +164,7 @@ jobs:
           path: |
             ${{ matrix.solver }}_${{ matrix.part }}.csv
             err_${{ matrix.solver }}_${{ matrix.part }}.tar
+            peak_${{ matrix.solver }}_${{ matrix.part }}.tsv
 
   collect:
     needs: run
@@ -181,6 +193,15 @@ jobs:
           for f in glob.glob('*.csv'):
               rows = list(csv.DictReader(open(f, newline='')))
               if not rows: continue
+              # память по дереву процессов (cgroup=1): пик и снятие группы — по имени файла задачи
+              pk = {}
+              for t in glob.glob(f"../parts/peak_{f[:-4]}_*.tsv"):
+                  for l in open(t):
+                      tag, mb, oom, rc = l.rstrip('\n').split('\t')
+                      pk[os.path.basename(tag).rsplit('.cnf', 1)[0]] = (mb, oom)
+              if pk:
+                  for r in rows:
+                      r['peak_mb'], r['oom_kill'] = pk.get(r['id'].split('/')[-1], ('', ''))
               keep = [c for c in rows[0].keys() if c != 'stderr_tail']
               w = csv.DictWriter(open(f, 'w', newline=''), fieldnames=keep, extrasaction='ignore')
               w.writeheader(); w.writerows(rows)

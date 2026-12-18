@@ -23,6 +23,9 @@ on:
       timeout:
         description: "Лимит на задачу, с"
         default: "30"
+      cgroup:
+        description: "1 — память по дереву процессов (cgroup v2): потолок mem на всё дерево, пик в peak_*.tsv"
+        default: "0"
       mem:
         description: "Память на задачу, ГиБ"
         default: "2.5"
@@ -249,14 +252,22 @@ jobs:
           w=csv.DictWriter(open('shard.csv','w',newline=''), fieldnames=list(rows[0].keys())+['wide_id']); w.writeheader(); w.writerows(mine)
           print('моя доля:', len(mine))
           PY
+      - name: Память по дереву процессов (cgroup v2)
+        if: steps.need.outputs.go == '1' && inputs.cgroup == '1'
+        run: |
+          sudo mkdir -p /sys/fs/cgroup/stand/base
+          echo "+memory +pids" | sudo tee /sys/fs/cgroup/stand/cgroup.subtree_control >/dev/null
+          sudo chown -R "$(id -u):$(id -g)" /sys/fs/cgroup/stand
       - name: Прогон
         if: steps.need.outputs.go == '1'
         run: |
+          if [ "${{ inputs.cgroup }}" = 1 ]; then sudo sh -c "echo $$ > /sys/fs/cgroup/stand/base/cgroup.procs"; fi
           case "${{ matrix.solver }}" in
             lisa)  CMD="mcc/build/lisa27 {file} --time-limit ${{ inputs.timeout }} ${{ inputs.extra }}" ;;
             integ) CMD="mcc/build/integration27 {file} --time-limit ${{ inputs.timeout }} ${{ inputs.extra }}" ;;
             ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
           esac
+          if [ "${{ inputs.cgroup }}" = 1 ]; then MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))"); export CGRUN_CMD="${CMD//\{file\}/@FILE@}"; CMD="python3 $PWD/tasks/.github/ci/cgrun.py --mem-mb $MB --peaks $PWD/peak_${{ matrix.solver }}_${{ matrix.part }}.tsv --tag {file} --env-cmd"; fi
           python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root sel --timeout ${{ inputs.timeout }} \
             --mem-gib ${{ inputs.mem }} --jobs 2 --out part_${{ matrix.solver }}_${{ matrix.part }}.csv 2> run.log || true
           tail -2 run.log
@@ -268,7 +279,9 @@ jobs:
         if: steps.need.outputs.go == '1'
         with:
           name: wide-${{ matrix.solver }}-${{ matrix.part }}
-          path: part_${{ matrix.solver }}_${{ matrix.part }}.csv
+          path: |
+            part_${{ matrix.solver }}_${{ matrix.part }}.csv
+            peak_${{ matrix.solver }}_${{ matrix.part }}.tsv
 
   collect:
     needs: run
@@ -301,6 +314,12 @@ jobs:
                   res.setdefault(s,{})[r['id']]=r
           # наружу — без телеметрии (репозиторий публичный)
           for s,d in res.items():
+              pk={}
+              for t in glob.glob(f'parts/peak_{s}_*.tsv'):
+                  for l in open(t):
+                      tag,mb,oom,rc=l.rstrip('\n').split('\t'); pk[os.path.basename(tag).rsplit('.cnf',1)[0]]=(mb,oom)
+              if pk:
+                  for k,v in d.items(): v['peak_mb'],v['oom_kill']=pk.get(k.split('/')[-1],('',''))
               rows=list(d.values())
               keep=[c for c in rows[0].keys() if c!='stderr_tail']
               w=csv.DictWriter(open(f'out/{s}.csv','w',newline=''), fieldnames=keep, extrasaction='ignore')
