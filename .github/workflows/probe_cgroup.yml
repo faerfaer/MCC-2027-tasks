@@ -1,18 +1,29 @@
 name: ProbeCgroup
-# Проверка прав на машинах стенда: можно ли ограничивать и мерить память по дереву процессов (cgroup v2)
+# Проверка cgrun.py на машине стенда: подготовка шага, дерево процессов, пик, снятие при превышении
 on: workflow_dispatch
 jobs:
   probe:
     runs-on: ubuntu-24.04
     steps:
-      - shell: bash {0}
+      - uses: actions/checkout@v4
+      - name: Подготовка cgroup (как в Stand)
         run: |
-          cat /sys/fs/cgroup/cgroup.controllers; cat /sys/fs/cgroup/cgroup.subtree_control
-          P=/sys/fs/cgroup/stand; sudo mkdir -p $P; echo "+memory +pids" | sudo tee $P/cgroup.subtree_control
-          for t in 200 600; do
-            G=$P/t$t; sudo mkdir -p $G; echo 314572800 | sudo tee $G/memory.max >/dev/null; echo 0 | sudo tee $G/memory.swap.max >/dev/null
-            # процесс-дерево: bash → python (дочерний) — память считается по всей группе
-            setsid sudo bash -c "echo \$\$ > $G/cgroup.procs; exec bash -c 'python3 -c \"a=bytearray($t*1024*1024); import time; time.sleep(0.3)\"'"
-            echo "t=$t rc=$? peak=$(cat $G/memory.peak) events: $(tr '\n' ' ' < $G/memory.events)"
-          done
-          echo ГОТОВО
+          sudo mkdir -p /sys/fs/cgroup/stand/base
+          echo "+memory +pids" | sudo tee /sys/fs/cgroup/stand/cgroup.subtree_control >/dev/null
+          sudo chown -R "$(id -u):$(id -g)" /sys/fs/cgroup/stand
+      - name: Дерево процессов
+        shell: bash {0}
+        run: |
+          sudo sh -c "echo $$ > /sys/fs/cgroup/stand/base/cgroup.procs"; cat /proc/self/cgroup
+          C=.github/ci/cgrun.py
+          python3 $C --mem-mb 300 --peaks p.tsv --tag small -- python3 -c "a=bytearray(100<<20)"; echo "rc=$?"
+          # дерево: родитель 150 МиБ + ребёнок 150 МиБ = 300+ — снимается вся группа
+          python3 $C --mem-mb 300 --peaks p.tsv --tag tree -- python3 -c "
+          import os,time
+          a=bytearray(150<<20); a[::4096]=b'x'*len(a[::4096])
+          pid=os.fork()
+          if pid==0:
+              b=bytearray(200<<20); b[::4096]=b'y'*len(b[::4096]); time.sleep(1); os._exit(0)
+          os.waitpid(pid,0)"; echo "rc=$?"
+          python3 $C --mem-mb 300 --peaks p.tsv --tag big -- python3 -c "a=bytearray(600<<20)"; echo "rc=$?"
+          cat p.tsv; ls /sys/fs/cgroup/stand
