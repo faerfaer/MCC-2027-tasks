@@ -1,0 +1,209 @@
+name: JudgeLong
+
+# Длинный судья (заказ Главкома 18.12 13:25): задачи, где обычный судья бессилен
+# (Ganak — лимит 3600 с, d4 — память 14 ГиБ), и кандидаты «Гипотез» без подтверждения.
+# Одна пара «задача × судья» — одна машина (4 ядра, 16 ГБ), вся память машины, до 5 ч.
+# Память — по дереву процессов через cgroup v2 (cgrun.py); RLIMIT_AS снят (64 ГиБ),
+# потому что d4 и Ganak резервируют адресное пространство страницами, а не тратят его.
+# Наружу — только ответы и времена (ветка results/judgelong-<label>); журналы — в артефактах.
+# Судьи:
+#   ganak    — Ganak --prob 0 (точный режим), кэш до 80 % памяти (по умолчанию у Ganak 2500 МБ)
+#   ganakdef — Ganak по умолчанию (вероятностное хеширование, --prob 1) — второе мнение, НЕ эталон
+#   d4       — d4, страницы кэша 1 ГиБ / 256 МиБ (как на стенде)
+#   d4lean   — d4 с вытеснением кэша (--cache-reduction-strategy expectation) и мелкими страницами
+# Вытеснение кэша на точность счёта не влияет (вытесненное считается заново).
+
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Имя прогона (ветка results/judgelong-<label>)"
+        default: "long1"
+      ids:
+        description: "Задачи (id из разметки v2.1) через запятую"
+        default: ""
+      ids_file:
+        description: "Или список файлом из ветки stand/glavkom-1712 MCC-2027 (ids/…)"
+        default: ""
+      solvers:
+        description: "Судьи через запятую: ganak, ganakdef, d4, d4lean"
+        default: "ganak,d4lean"
+      hours:
+        description: "Часов на задачу (≤ 5,5: предел задания Actions — 6 ч)"
+        default: "5"
+      mem:
+        description: "Потолок памяти дерева процессов, ГиБ (на машине 16 ГБ)"
+        default: "15"
+      threads:
+        description: "Потоков Ganak (1 — как на конкурсе; 4 — все ядра машины)"
+        default: "1"
+      max_parallel:
+        description: "Машин одновременно (не забивать очередь: остальные потоки ждут)"
+        default: "6"
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: main
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+          sparse-checkout: stand
+      - uses: actions/checkout@v4
+        if: inputs.ids_file != ''
+        with:
+          repository: faerfaer/MCC-2027
+          ref: stand/glavkom-1712
+          token: ${{ secrets.MCC_READ }}
+          path: lists
+          sparse-checkout: ids
+      - name: Пары «задача × судья»
+        id: m
+        env:
+          IDS: ${{ inputs.ids }}
+          IDS_FILE: ${{ inputs.ids_file }}
+          SOLVERS: ${{ inputs.solvers }}
+          HOURS: ${{ inputs.hours }}
+        run: |
+          python3 - <<'PY'
+          import csv, json, os, sys
+          known = {r['id'] for r in csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv'))}
+          ids = [x.strip() for x in os.environ['IDS'].split(',') if x.strip()]
+          if os.environ['IDS_FILE']:
+              ids += [x.strip() for x in open(os.path.join('lists/ids', os.environ['IDS_FILE'])).read().replace('\n', ',').split(',') if x.strip()]
+          ids = list(dict.fromkeys(ids))
+          bad = [x for x in ids if x not in known]
+          for x in bad: print(f"::error title=Нет задачи::{x} нет в разметке v2.1")
+          sv = [s.strip() for s in os.environ['SOLVERS'].split(',') if s.strip()]
+          badsv = [s for s in sv if s not in ('ganak', 'ganakdef', 'd4', 'd4lean')]
+          for s in badsv: print(f"::error title=Нет судьи::{s}")
+          if float(os.environ['HOURS']) > 5.5: print("::error title=Лимит::hours > 5,5 — задание Actions не доживёт"); sys.exit(1)
+          if bad or badsv or not ids: sys.exit(1)
+          m = [{'id': i, 'solver': s} for i in ids for s in sv]
+          if len(m) > 256: print("::error title=Много::больше 256 пар — разбей на два прогона"); sys.exit(1)
+          print(len(ids), 'задач ×', len(sv), 'судей =', len(m), 'машин')
+          open(os.environ['GITHUB_OUTPUT'], 'a').write('matrix=' + json.dumps({'include': m}) + '\n')
+          PY
+
+  run:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ matrix.solver }} ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: main
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+          sparse-checkout: stand
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: bin/${{ startsWith(matrix.solver, 'ganak') && 'ganak' || 'd4' }}
+          token: ${{ secrets.MCC_READ }}
+          path: bin
+      - name: Память по дереву процессов (cgroup v2), подкачка выключена
+        run: |
+          sudo swapoff -a || true
+          sudo mkdir -p /sys/fs/cgroup/stand/base
+          echo "+memory +pids" | sudo tee /sys/fs/cgroup/stand/cgroup.subtree_control >/dev/null
+          sudo chown -R "$(id -u):$(id -g)" /sys/fs/cgroup/stand
+          free -g | head -2; nproc
+      - name: Судья
+        env:
+          TID: ${{ matrix.id }}
+          SOLVER: ${{ matrix.solver }}
+        run: |
+          sudo sh -c "echo $$ > /sys/fs/cgroup/stand/base/cgroup.procs"
+          python3 - <<'PY'
+          import csv, os
+          rows = [r for r in csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv')) if r['id'] == os.environ['TID']]
+          w = csv.DictWriter(open('one.csv', 'w', newline=''), fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows)
+          PY
+          MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))")
+          CMB=$(( MB * 8 / 10 ))
+          TL=$(python3 -c "print(int(float('${{ inputs.hours }}')*3600))")
+          chmod +x bin/* bin/lib/* 2>/dev/null || true
+          case "$SOLVER" in
+            ganak)    C="bin/ganak --prob 0 --maxcache $CMB --threads ${{ inputs.threads }} @FILE@" ;;
+            ganakdef) C="bin/ganak --maxcache $CMB --threads ${{ inputs.threads }} @FILE@" ;;
+            d4)       C="bin/d4 -i @FILE@ --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
+            d4lean)   C="bin/d4 -i @FILE@ --cache-reduction-strategy expectation --cache-size-first-page 268435456 --cache-size-additional-page 134217728" ;;
+          esac
+          export CGRUN_CMD="$C"
+          SAFE=$(echo "$TID" | tr '/' '_')
+          echo "$SAFE" > safe.txt
+          python3 mcc/stand/run.py \
+            --cmd "python3 $PWD/tasks/.github/ci/cgrun.py --mem-mb $MB --peaks $PWD/peak.tsv --tag {file} --env-cmd" \
+            --tasks one.csv --root tasks --timeout $TL --mem-gib 64 --jobs 1 --all-copies \
+            --out "${SOLVER}__${SAFE}.csv" --stderr-dir err 2> log.txt || true
+          [ -f peak.tsv ] && mv peak.tsv "peak_${SOLVER}__${SAFE}.tsv"
+          [ -d err ] && tar -cf "err_${SOLVER}__${SAFE}.tar" err || true
+          tail -3 log.txt
+          python3 -c "import csv,sys; [print(r.get('result',''), r.get('status',''), r.get('count','')[:60], r.get('time_s','')) for r in csv.DictReader(open(sys.argv[1]))]" "${SOLVER}__${SAFE}.csv" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jl-${{ matrix.solver }}-${{ strategy.job-index }}
+          path: |
+            *__*.csv
+            peak_*.tsv
+            err_*.tar
+
+  collect:
+    needs: run
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          merge-multiple: true
+      - name: Ветка results/judgelong-<label>
+        run: |
+          mkdir out && cd out
+          python3 - <<'PY'
+          import csv, glob, os
+          csv.field_size_limit(10**9)
+          by = {}
+          for f in sorted(glob.glob('../parts/*__*.csv')):
+              s = os.path.basename(f).split('__')[0]
+              rows = list(csv.DictReader(open(f, newline='')))
+              pk = {}
+              p = f.replace('/parts/', '/parts/peak_').replace('.csv', '.tsv')
+              if os.path.exists(p):
+                  for l in open(p):
+                      tag, mb, oom, rc = l.rstrip('\n').split('\t')
+                      pk = {'peak_mb': mb, 'oom_kill': oom}
+              for r in rows:
+                  r.pop('stderr_tail', None); r.update(pk); by.setdefault(s, []).append(r)
+          for s, rows in by.items():
+              keys = list(dict.fromkeys(k for r in rows for k in r))
+              w = csv.DictWriter(open(f'{s}.csv', 'w', newline=''), fieldnames=keys, extrasaction='ignore')
+              w.writeheader(); w.writerows(rows)
+              print(s, len(rows), 'строк')
+          PY
+          printf 'прогон %s\nсудьи %s\nлимит %s ч, %s ГиБ по дереву процессов, потоков Ganak %s, одна задача на машину\nзадачи: %s %s\n' \
+            "${{ github.run_id }}" "${{ inputs.solvers }}" "${{ inputs.hours }}" "${{ inputs.mem }}" "${{ inputs.threads }}" "${{ inputs.ids }}" "${{ inputs.ids_file }}" > RUN.txt
+          wc -l *.csv >> RUN.txt || true
+          git init -q -b results/judgelong-${{ inputs.label }}
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          git add . && git commit -qm "Длинный судья ${{ inputs.label }}: прогон ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/judgelong-${{ inputs.label }}
