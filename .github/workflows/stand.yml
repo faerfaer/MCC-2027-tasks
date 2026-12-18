@@ -30,6 +30,9 @@ on:
       mem:
         description: "Лимит памяти на задачу, ГиБ"
         default: "2.5"
+      ids_file:
+        description: "Список задач файлом из ветки stand/glavkom-1712 MCC-2027 (ids/…; через запятую или по строкам) — вместо длинного ids"
+        default: ""
       jobs:
         description: "Задач одновременно на машине (по умолчанию 2; судья тяжёлых — 1 при mem 14)"
         default: "2"
@@ -90,13 +93,23 @@ jobs:
         run: |
           mkdir -p build && g++ -std=c++17 -O2 -DNDEBUG -static -Isup/vendor sup/sup_cli.cpp -o build/sup >/tmp/sup.log 2>&1 && sha256sum build/sup || { echo "::error title=Сборка sup::не собрано"; exit 1; }
           if [ -f sup/check/sup_check.cpp ]; then g++ -std=c++17 -O2 -DNDEBUG -static sup/check/sup_check.cpp -o build/sup-check >/tmp/supc.log 2>&1 && sha256sum build/sup-check || { echo "::error title=Сборка sup-check::не собрано"; exit 1; }; fi
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1' && inputs.ids_file != ''
+        with:
+          repository: faerfaer/MCC-2027
+          ref: stand/glavkom-1712
+          token: ${{ secrets.MCC_READ }}
+          path: lists
+          sparse-checkout: ids
       - name: Прогон
         if: steps.need.outputs.go == '1'
         run: |
           python3 - <<'PY'
-          import csv
+          import csv, os
           full=list(csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv')))
           ids=[x.strip() for x in "${{ inputs.ids }}".split(',') if x.strip()]
+          if "${{ inputs.ids_file }}":
+              ids+=[x.strip() for x in open(os.path.join('lists/ids',"${{ inputs.ids_file }}")).read().replace('\n',',').split(',') if x.strip()]
           if ids:
               # Явный список: берём ровно названные задачи, в том числе дубли (раньше дубль
               # молча выпадал — так терялись 2022 №101 и №113 у судьи). Дубль помечаем.

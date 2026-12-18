@@ -29,6 +29,9 @@ on:
       extra:
         description: "Доп. флаги наших счётчиков (например --no-add-gc), к --time-limit <timeout>"
         default: ""
+      ids_file:
+        description: "Список коротких id файлом из ветки stand/glavkom-1712 MCC-2027 (ids/…)"
+        default: ""
       ids:
         description: "Только эти задачи: короткие id <год>/wide/wNNNN через запятую или пробел. Пусто — все"
         default: ""
@@ -213,6 +216,14 @@ jobs:
         run: |
           (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
           if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано"; else echo "::error title=Сборка::не собрано"; exit 1; fi
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1' && inputs.ids_file != ''
+        with:
+          repository: faerfaer/MCC-2027
+          ref: stand/glavkom-1712
+          token: ${{ secrets.MCC_READ }}
+          path: lists
+          sparse-checkout: ids
       - name: Своя доля задач
         if: steps.need.outputs.go == '1'
         run: |
@@ -224,6 +235,8 @@ jobs:
           # stand/run.py понимает только id вида <год>/<трек>/<имя>; у широкого набора id — длинный
           # путь из архива. Даём короткий id <год>/wide/wNNNN (ссылка на тот же файл), длинный — в wide_id.
           only=set("${{ inputs.ids }}".replace(',',' ').split())
+          if "${{ inputs.ids_file }}":
+              only|=set(open("lists/ids/${{ inputs.ids_file }}").read().replace(',',' ').split())
           mine=[]
           for i,r in enumerate(rows):
               if i%10!=part: continue

@@ -1,0 +1,70 @@
+name: Night2542
+
+# Ночная мера 2542 одной командой (очередь Инфраструктуры 18.12 10:05, п. 3): Stand по 1042 → WideStand по 1500 →
+# сводка Measure2542. Прогоны по одному (правило 7): каждый следующий — только после конца предыдущего.
+# Метка общая: results/stand-<label>, results/wide-<label>, сводка results/measure-<label>[-vs-<prev>].
+# Подмножество (например, набор 1F): имена файлов со списками в ветке stand/glavkom-1712 MCC-2027 (ids/…).
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Полный хеш MCC-2027 (кандидат дня)"
+        required: true
+      label:
+        description: "Общая метка прогона, например night-1812"
+        required: true
+      timeout:
+        description: "Лимит на задачу, с"
+        default: "300"
+      extra:
+        description: "Доп. флаги счётчиков (к --time-limit <timeout>)"
+        default: ""
+      solvers:
+        description: "Счётчики (lisa,integ; ganak — если нужна планка при том же лимите)"
+        default: "lisa,integ"
+      mem:
+        description: "Память на задачу, ГиБ"
+        default: "6"
+      ids_1042:
+        description: "Файл списка 1042 в stand/glavkom-1712 (пусто — все 1042)"
+        default: ""
+      ids_wide:
+        description: "Файл списка широкого набора в stand/glavkom-1712 (пусто — все 1500)"
+        default: ""
+      prev:
+        description: "Метка для сравнения (B в сводке; пусто — только эта)"
+        default: ""
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: night2542
+  cancel-in-progress: false
+
+jobs:
+  night:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 720
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Запуск и ожидание
+        run: |
+          run_wait(){ wf=$1; shift
+            before=$(gh api "repos/$REPO/actions/workflows/$wf/runs?per_page=1" --jq '.workflow_runs[0].id // 0')
+            gh api -X POST "repos/$REPO/actions/workflows/$wf/dispatches" -f ref=main "$@"
+            for i in $(seq 1 60); do sleep 10; id=$(gh api "repos/$REPO/actions/workflows/$wf/runs?per_page=1" --jq '.workflow_runs[0].id // 0'); [ "$id" != "$before" ] && break; done
+            [ "$id" != "$before" ] || { echo "::error title=Запуск::$wf не стартовал"; exit 1; }
+            echo "$wf: прогон $id" | tee -a $GITHUB_STEP_SUMMARY
+            while :; do s=$(gh api "repos/$REPO/actions/runs/$id" --jq '.status+" "+(.conclusion//"")'); [ "${s%% *}" = completed ] && break; sleep 60; done
+            echo "$wf $id: $s" | tee -a $GITHUB_STEP_SUMMARY; }
+          T=${{ inputs.timeout }}; X="--time-limit $T ${{ inputs.extra }}"
+          run_wait stand.yml -f "inputs[ref]=${{ inputs.ref }}" -f "inputs[label]=${{ inputs.label }}" -f "inputs[solvers]=${{ inputs.solvers }}" \
+            -f "inputs[timeout]=$T" -f "inputs[extra]=$X" -f "inputs[mem]=${{ inputs.mem }}" -f "inputs[ids_file]=${{ inputs.ids_1042 }}"
+          run_wait wide_stand.yml -f "inputs[ref]=${{ inputs.ref }}" -f "inputs[run_label]=${{ inputs.label }}" -f "inputs[solvers]=${{ inputs.solvers }}" \
+            -f "inputs[timeout]=$T" -f "inputs[extra]=${{ inputs.extra }}" -f "inputs[mem]=${{ inputs.mem }}" -f "inputs[ids_file]=${{ inputs.ids_wide }}"
+          run_wait measure.yml -f "inputs[a]=${{ inputs.label }}" -f "inputs[b]=${{ inputs.prev }}" -f "inputs[names]=${{ inputs.label }} ${{ inputs.prev || 'prev' }}"
