@@ -30,6 +30,9 @@ on:
       mem:
         description: "Лимит памяти на задачу, ГиБ"
         default: "2.5"
+      jobs:
+        description: "Задач одновременно на машине (по умолчанию 2; судья тяжёлых — 1 при mem 14)"
+        default: "2"
 
 permissions:
   contents: write
@@ -127,7 +130,7 @@ jobs:
           # полный stderr по задачам (если run.py умеет --stderr-dir) — для разбора «почему не решено» (tools/infoparse.py)
           ERRARG=""; if python3 mcc/stand/run.py --help 2>/dev/null | grep -q -- --stderr-dir; then ERRARG="--stderr-dir err/${{ matrix.solver }}"; fi
           python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
-            --mem-gib ${{ inputs.mem }} --jobs 2 --out ${{ matrix.solver }}_${{ matrix.part }}.csv $ERRARG 2> log.txt || true
+            --mem-gib ${{ inputs.mem }} --jobs ${{ inputs.jobs }} --out ${{ matrix.solver }}_${{ matrix.part }}.csv $ERRARG 2> log.txt || true
           [ -d err ] && tar -cf err_${{ matrix.solver }}_${{ matrix.part }}.tar err || true
           tail -3 log.txt
       - uses: actions/upload-artifact@v4
