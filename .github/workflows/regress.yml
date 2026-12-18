@@ -25,7 +25,7 @@ permissions:
 jobs:
   regress:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 90  # 18.12: с factor-medd и ADD-GC Regress идёт ~41 мин; 45 обрывало (решение разбора 08:20)
     strategy:
       fail-fast: false
       matrix:
