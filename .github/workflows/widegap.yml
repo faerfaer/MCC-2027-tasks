@@ -19,7 +19,7 @@ on:
         default: "ts30,nosup30,noef30,ts120"
       out:
         description: "Ветка итога (шифровка)"
-        default: "${{ inputs.out }}"
+        default: "results/widegap142-1812b"
 
 permissions:
   contents: write
