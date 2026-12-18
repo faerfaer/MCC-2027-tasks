@@ -47,7 +47,7 @@ jobs:
               if not r: print('нет', g['id']); miss+=1; continue
               src=f"sel/{r['id']}.cnf.xz"; dst=f"g/{g['id']}.cnf.xz"
               os.makedirs(os.path.dirname(dst),exist_ok=True); shutil.copy(src,dst)
-              assert r['set']==g['family'] or g['family'] in r['set'], (g, r['set'])
+              assert g['family'] in r['family'], (g, r['family'])
               w.writerow([g['id'],g['family'],r['id'],r['nvars'],r['nclauses']])
           print('отобрано', len(gap)-miss, 'из', len(gap))
           if miss: raise SystemExit(1)
