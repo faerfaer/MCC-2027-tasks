@@ -15,7 +15,7 @@ csv.field_size_limit(10**9)
 ap = argparse.ArgumentParser()
 ap.add_argument('--a', nargs=2, required=True); ap.add_argument('--b', nargs=2)
 ap.add_argument('--refs', nargs='*', default=[]); ap.add_argument('--ganak', nargs=2, default=['-', '-'])
-ap.add_argument('--ganak-limit', default='?'); ap.add_argument('--proj', default=None)
+ap.add_argument('--ganak-limit', default='?'); ap.add_argument('--proj', default=None)  # --ganak-limit: число или auto (по самому долгому времени в файлах Ganak)
 ap.add_argument('--names', nargs=2, default=['A', 'B'])
 o = ap.parse_args()
 
@@ -40,6 +40,15 @@ def solved(runs):
                 out.setdefault(k, c)
     return out, li
 
+def stime(runs):
+    """{id: время} — наименьшее время среди решивших счётчиков."""
+    t = {}
+    for d in runs.values():
+        for k, r in d.items():
+            if r['result'] == 'SOLVED':
+                x = float(r['time_s']); t[k] = min(t.get(k, x), x)
+    return t
+
 def tasks(runs):
     fam = {}
     for d in runs.values():
@@ -50,11 +59,15 @@ refs = {}
 for p in o.refs:
     for r in csv.DictReader(open(p)):
         if r.get('count', '').strip() and r.get('result', 'SOLVED') == 'SOLVED': refs.setdefault(r['id'], set()).add(r['count'].strip())
-G = {}
+G = {}; gmax = 0.0
 for p in o.ganak:
     if p != '-':
         for r in csv.DictReader(open(p)):
+            gmax = max(gmax, float(r['time_s'] or 0))
             if r['result'] == 'SOLVED': G[r['id']] = (r['count'].strip(), float(r['time_s']))
+if o.ganak_limit == 'auto': o.ganak_limit = str(int(round(gmax / 10.0) * 10)) if gmax else '?'
+GL = float(o.ganak_limit) if o.ganak_limit.replace('.', '').isdigit() else 0.0
+corr_tot = defaultdict(Counter)
 proj = {r['short'] for r in csv.DictReader(open(o.proj))} if o.proj and os.path.exists(o.proj) else set()
 
 parts = [('1042', 0), ('широкий', 1)]
@@ -93,6 +106,18 @@ for name, _ in parts:
     print(f"- Ganak@{o.ganak_limit}: {len(g)} · {na} сверх Ganak: {len(set(sa) - g)} · Ganak сверх {na}: {len(g - set(sa) - proj)}"
           + (f" · {nb} сверх Ganak: {len(set(sb) - g)} · Ganak сверх {nb}: {len(g - set(sb) - proj)}" if sb else ""))
     print(f"- **неверных/расхождений: {len(wrong)}** · без сверки (нет эталона и Ganak): {len(unver)}")
+    # «Быстрый коридор» (решение 18.12): задачи, которые Ganak решает за ≤ 30 / ≤ 120 с — решаем ли мы и не медленнее ли ×2
+    ta = stime(ra); tb = stime(B[name]) if B and B[name] else {}
+    for L in (30, 120):
+        if GL + 1e-9 < L: continue
+        gl = {k for k in g if G[k][1] <= L}
+        for lab, s_, t_ in ((na, sa, ta), (nb, sb, tb)):
+            if lab == nb and not sb: continue
+            miss = [k for k in gl if k not in s_]
+            slow = [k for k in gl if k in s_ and t_[k] > 2 * G[k][1] and t_[k] - G[k][1] > 1.0]
+            c = corr_tot[(L, lab)]; c['g'] += len(gl); c['miss'] += len(miss); c['slow'] += len(slow)
+            print(f"- **быстрый коридор ≤ {L} с ({lab}):** у Ganak {len(gl)} · не решаем **{len(miss)}** · медленнее ×2 **{len(slow)}**"
+                  + (f" (хуже всех: " + ", ".join(f"{k} {t_[k]:.1f}/{G[k][1]:.1f} с" for k in sorted(slow, key=lambda k: -t_[k] / max(G[k][1], 0.01))[:3]) + ")" if slow else ""))
     for k, lab, why in wrong[:20]: print(f"  - {k}: {lab} {why}")
     # по семействам
     byf = defaultdict(lambda: Counter())
@@ -105,5 +130,7 @@ for name, _ in parts:
         print(f"| {f} | {c['N']} | {c['A']} | " + (f"{c['B']} | {c['B+']} | {c['B-']} | " if sb else "") + f"{c['G']} |")
     print()
     tot['N'] += len(ids); tot['A'] += len(sa); tot['B'] += len(sb); tot['G'] += len(g)
+for (L, lab), c in sorted(corr_tot.items()):
+    print(f"**Быстрый коридор ≤ {L} с, {lab}:** у Ganak {c['g']} · не решаем {c['miss']} · медленнее ×2 {c['slow']}  ")
 print(f"## Всего (2542): {na} {tot['A']}" + (f" · {nb} {tot['B']}" if B else "") + f" · Ganak@{o.ganak_limit} {tot['G']} · неверных/расхождений {len(wrong_all)}")
 sys.exit(1 if wrong_all else 0)

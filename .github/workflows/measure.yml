@@ -25,8 +25,8 @@ on:
         description: "Ветка WideStand с Ganak (планка)"
         default: "results/wide-1712-main"
       ganak_limit:
-        description: "Лимит прогонов Ganak-планки, с"
-        default: "30"
+        description: "Лимит прогонов Ganak-планки, с (auto — по самому долгому времени в файлах)"
+        default: "auto"
 
 permissions:
   contents: write
@@ -57,8 +57,9 @@ jobs:
       - name: Сводка
         run: |
           d(){ [ -n "$(ls $1 2>/dev/null)" ] && echo $1 || echo -; }
-          GW=gwide/stand/wide/results/ganak.csv; [ -f $GW ] || GW=-
-          G1=g1042/ganak.csv; [ -f $G1 ] || G1=-
+          # планка: если в прогоне A был Ganak (solvers с ganak) — берём его, лимит равный; иначе — имеющиеся прогоны
+          if [ -f a1042/ganak.csv ]; then G1=a1042/ganak.csv; else G1=g1042/ganak.csv; [ -f $G1 ] || G1=-; fi
+          if [ -f awide/stand/wide/results/ganak.csv ]; then GW=awide/stand/wide/results/ganak.csv; else GW=gwide/stand/wide/results/ganak.csv; [ -f $GW ] || GW=-; fi
           PROJ=$(ls awide/stand/wide/results/proj.csv bwide/stand/wide/results/proj.csv gwide/stand/wide/results/proj.csv 2>/dev/null | head -1)
           B=""; [ -n "${{ inputs.b }}" ] && B="--b $(d b1042) $(d bwide)"
           mkdir -p out
