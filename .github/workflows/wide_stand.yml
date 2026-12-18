@@ -26,6 +26,9 @@ on:
       mem:
         description: "Память на задачу, ГиБ"
         default: "2.5"
+      ids:
+        description: "Только эти задачи: короткие id <год>/wide/wNNNN через запятую или пробел. Пусто — все"
+        default: ""
 
 concurrency:
   group: widestand
@@ -133,10 +136,36 @@ jobs:
                   w.writerow([r['id'], r['set'], r['nvars'], r['nclauses']]); n+=1
           print('в разметке задач:', n)
           PY
+      - name: Проекция в заголовке (c ind / c p show)
+        run: |
+          # 18.12: у 5 задач RoboticPlanning строка «c ind 1 … 10» — Ganak считал проекцию, мы полное число (Track 1 = MC).
+          # Такие задачи помечаем; в сравнении с Ganak они не участвуют.
+          python3 - <<'PY'
+          import csv, lzma
+          rows=list(csv.DictReader(open('sel/wide_tasks.csv')))
+          w=csv.writer(open('sel/proj.csv','w',newline='')); w.writerow(['short','id','kind'])
+          n=0
+          for i,r in enumerate(rows):
+              kind=''
+              with lzma.open(f"sel/{r['id']}.cnf.xz",'rt',errors='replace') as f:
+                  for k,line in enumerate(f):
+                      if line.startswith('p '): break
+                      if line.startswith('c ind') or line.startswith('c p show'): kind='show'
+                      elif line.startswith('c t ') and line.split()[2:3]!=['mc']: kind=kind or line.split()[2]
+                      if k>200000: break
+              if kind:
+                  w.writerow([f"{r['id'].split('/')[1]}/wide/w{i:04d}", r['id'], kind]); n+=1
+          print('задач с проекцией/не-MC в заголовке:', n)
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: wide-tasks
           path: sel
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wide-proj
+          path: sel/proj.csv
           retention-days: 3
 
   run:
@@ -192,11 +221,13 @@ jobs:
           part=int("${{ matrix.part }}")
           # stand/run.py понимает только id вида <год>/<трек>/<имя>; у широкого набора id — длинный
           # путь из архива. Даём короткий id <год>/wide/wNNNN (ссылка на тот же файл), длинный — в wide_id.
+          only=set("${{ inputs.ids }}".replace(',',' ').split())
           mine=[]
           for i,r in enumerate(rows):
               if i%10!=part: continue
               year=r['id'].split('/')[1]
               short=f"{year}/wide/w{i:04d}"
+              if only and short not in only: continue
               os.makedirs(f"sel/{year}/wide", exist_ok=True)
               os.symlink(os.path.abspath(f"sel/{r['id']}.cnf.xz"), f"sel/{short}.cnf.xz")
               mine.append({**r, 'wide_id': r['id'], 'id': short})
@@ -237,6 +268,11 @@ jobs:
           path: parts
           pattern: "wide-*-*"
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: wide-proj
+          path: sel
       - name: Свести и сравнить
         run: |
           mkdir -p out
@@ -257,18 +293,29 @@ jobs:
           if not res or not any(res.values()):
               print("::error title=Пусто::ни одного результата — прогон не состоялся"); raise SystemExit(1)
           def solved(s): return {k for k,v in res.get(s,{}).items() if v['result']=='SOLVED'}
+          proj={r['short']:r['kind'] for r in csv.DictReader(open('sel/proj.csv'))} if os.path.exists('sel/proj.csv') else {}
           L,I,G = solved('lisa'), solved('integ'), solved('ganak')
           ours = L|I
-          bad=[k for k in ours&G if (res['lisa'].get(k) or res['integ'][k])['count'] != res['ganak'][k]['count']]
+          Gm = G - set(proj)                        # Ganak на задачах с проекцией считал другое — в сравнение не берём
+          cnt = lambda s,k: res[s][k]['count'].strip()
+          # 18.12: расхождение — только между двумя SOLVED-ответами (раньше брался ответ Лизы и при её тайм-ауте)
+          bad=[(k,s) for s in ('lisa','integ') for k in (solved(s)&Gm) if cnt(s,k)!=cnt('ganak',k)]
+          li=[k for k in L&I if cnt('lisa',k)!=cnt('integ',k)]
           with open('out/report.md','w') as f:
               f.write("# Н-40: прогон по широкому набору (НЕ метрика зачёта)\n\n")
               f.write(f"- задач в наборе: **{len(set().union(*[set(d) for d in res.values()]) if res else [])}**\n")
               f.write(f"- Лиза: **{len(L)}** · Интеграция: **{len(I)}** · вместе: **{len(ours)}** · Ganak: **{len(G)}**\n")
-              f.write(f"- **расхождений с Ganak: {len(bad)}**\n")
-              for k in bad[:20]: f.write(f"  - РАСХОЖДЕНИЕ {k}\n")
-              f.write(f"- берём мы, не берёт Ganak: {len(ours-G)} · берёт Ganak, не берём мы: {len(G-ours)}\n")
+              f.write(f"- **расхождений с Ganak: {len(bad)}** (сравниваются только два SOLVED-ответа) · **Лиза ≠ Интеграция: {len(li)}**\n")
+              for k,s in bad[:20]: f.write(f"  - РАСХОЖДЕНИЕ {k} ({s} {cnt(s,k)} / Ganak {cnt('ganak',k)})\n")
+              for k in li[:20]: f.write(f"  - ЛИЗА≠ИНТЕГРАЦИЯ {k}\n")
+              f.write(f"- берём мы, не берёт Ganak: {len(ours-Gm-set(proj))} · берёт Ganak, не берём мы: {len(Gm-ours)}\n")
+              if proj:
+                  f.write(f"- **с проекцией/не-MC в заголовке: {len(proj)}** — Ganak там считал другое, в сравнение не входят: "
+                          + ", ".join(sorted(proj)[:30]) + ("…" if len(proj)>30 else "") + "\n")
+          import shutil
+          if os.path.exists('sel/proj.csv'): shutil.copy('sel/proj.csv','out/proj.csv')
           print(open('out/report.md').read())
-          if bad: print("::error title=Расхождение::числа разошлись с Ganak — стоп и владельцу")
+          if bad or li: print("::error title=Расхождение::числа разошлись — стоп и владельцу"); raise SystemExit(1)
           PY
       - name: Ветка с итогом
         if: always()
