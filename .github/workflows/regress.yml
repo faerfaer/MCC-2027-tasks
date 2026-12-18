@@ -54,8 +54,9 @@ jobs:
         working-directory: mcc
         run: |
           b=$([ "${{ matrix.counter }}" = lisa ] && echo lisa27 || echo integration27)
-          python3 stand/run.py --cmd "build/$b {file} --time-limit 60" --tasks tools/ci/regress.csv --root ../tasks \
-            --timeout 60 --mem-gib 2.5 --jobs 1 --out results_${{ matrix.counter }}.csv 2> run.log
+          # 18.12: через ts.py (метки времени в журнале) — для строки «превышение бюджета»; ответ и код возврата не меняются
+          python3 stand/run.py --cmd "python3 ../tasks/.github/ci/ts.py build/$b {file} --time-limit 60" --tasks tools/ci/regress.csv --root ../tasks \
+            --timeout 60 --mem-gib 2.5 --jobs 1 --out results_${{ matrix.counter }}.csv --stderr-dir err_main 2> run.log
           tail -3 run.log
       - name: Сверка с эталонами
         working-directory: mcc
@@ -68,3 +69,7 @@ jobs:
           python3 stand/run.py --cmd "build/$b {file} --time-limit 60" --tasks ../tasks/fm/FM_configs.csv --root ../tasks \
             --timeout 60 --mem-gib 2.5 --jobs 1 --out fm_${{ matrix.counter }}.csv 2> fm.log
           python3 tools/ci/check.py ${{ matrix.counter }} fm_${{ matrix.counter }}.csv tools/ci/regress_fm.csv
+      - name: Превышение бюджета (предупреждение)
+        if: always()
+        working-directory: mcc
+        run: python3 ../tasks/.github/ci/budget.py err_main || true
