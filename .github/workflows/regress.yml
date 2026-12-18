@@ -15,7 +15,7 @@ on:
         description: "Ветка или коммит MCC-2027"
         default: "main"
       static:
-        description: "1 — статическая (конкурсная) сборка STATIC=1"
+        description: "1 — конкурсная статическая сборка (kernel/build_competition.sh)"
         default: "0"
 
 concurrency:
@@ -51,7 +51,8 @@ jobs:
       - name: Сборка (молча — исходники в журнал не попадают)
         working-directory: mcc
         run: |
-          if STATIC=${{ inputs.static }} bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано (STATIC=${{ inputs.static }})"
+          if [ "${{ inputs.static }}" = 1 ]; then sudo apt-get install -y -q libboost-dev >/dev/null; B="bash kernel/build_competition.sh && mkdir -p build && cp build/compete/lisa27 build/compete/integration27 build/"; else B="bash kernel/build_counters.sh"; fi
+          if bash -c "$B" >/tmp/build.log 2>&1; then echo "собрано (${{ inputs.static == '1' && 'конкурсная статическая' || 'обычная' }})"
           else echo "::error title=Сборка::не собрано (ошибок: $(grep -c 'error' /tmp/build.log)); подробности — сборкой в чате"; exit 1; fi
       - name: Прогон
         working-directory: mcc
