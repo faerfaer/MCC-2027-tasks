@@ -1,0 +1,8 @@
+прогон 50291989655
+MCC-2027 efe688441c966a1fcdc82022b68bc22ae5ef6884
+счётчики lisa,integ
+флаги --time-limit 300 --no-add-gc
+лимит 300 с, 6 ГиБ, по 2 задачи на машине, задачи: 
+   1043 integ.csv
+   1043 lisa.csv
+   2086 total
