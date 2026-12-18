@@ -5,16 +5,14 @@ jobs:
   probe:
     runs-on: ubuntu-24.04
     steps:
-      - run: |
-          set -x
-          stat -fc %T /sys/fs/cgroup; cat /proc/self/cgroup; nproc; free -m
-          cat /sys/fs/cgroup/cgroup.controllers || true
-          systemd-run --version | head -1 || true
-          # 1) systemd-run --scope с MemoryMax (как пользователь root через sudo)
-          sudo systemd-run --scope -q -p MemoryMax=300M -p MemorySwapMax=0 bash -c 'python3 -c "a=bytearray(600*1024*1024)"; echo rc=$?' ; echo "scope rc=$?"
-          # 2) своя подгруппа через cgroupfs
-          G=/sys/fs/cgroup/stand$$; sudo mkdir $G && echo ok-mkdir; ls $G | head -40
-          echo "+memory" | sudo tee /sys/fs/cgroup/cgroup.subtree_control || true
-          echo 314572800 | sudo tee $G/memory.max; echo 0 | sudo tee $G/memory.swap.max || true
-          sudo bash -c "echo \$\$ > $G/cgroup.procs; python3 -c 'a=bytearray(200*1024*1024); import time; time.sleep(0.5)'"; echo "peak=$(cat $G/memory.peak 2>/dev/null) events: $(cat $G/memory.events | tr '\n' ' ')"
-          sudo bash -c "echo \$\$ > $G/cgroup.procs; python3 -c 'a=bytearray(600*1024*1024)'"; echo "rc oom=$? events: $(cat $G/memory.events | tr '\n' ' ')"
+      - shell: bash {0}
+        run: |
+          cat /sys/fs/cgroup/cgroup.controllers; cat /sys/fs/cgroup/cgroup.subtree_control
+          P=/sys/fs/cgroup/stand; sudo mkdir -p $P; echo "+memory +pids" | sudo tee $P/cgroup.subtree_control
+          for t in 200 600; do
+            G=$P/t$t; sudo mkdir -p $G; echo 314572800 | sudo tee $G/memory.max >/dev/null; echo 0 | sudo tee $G/memory.swap.max >/dev/null
+            # процесс-дерево: bash → python (дочерний) — память считается по всей группе
+            setsid sudo bash -c "echo \$\$ > $G/cgroup.procs; exec bash -c 'python3 -c \"a=bytearray($t*1024*1024); import time; time.sleep(0.3)\"'"
+            echo "t=$t rc=$? peak=$(cat $G/memory.peak) events: $(tr '\n' ' ' < $G/memory.events)"
+          done
+          echo ГОТОВО
