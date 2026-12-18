@@ -17,6 +17,8 @@ ap.add_argument('--a', nargs=2, required=True); ap.add_argument('--b', nargs=2)
 ap.add_argument('--refs', nargs='*', default=[]); ap.add_argument('--ganak', nargs=2, default=['-', '-'])
 ap.add_argument('--ganak-limit', default='?'); ap.add_argument('--proj', default=None)  # --ganak-limit: число или auto (по самому долгому времени в файлах Ganak)
 ap.add_argument('--names', nargs=2, default=['A', 'B'])
+ap.add_argument('--regress', default=None)  # R.csv (regress_all.py): потери / граница / замедления против ранее решённого
+ap.add_argument('--limit', type=float, default=0)  # лимит прогона, с (для границы 0,8·T)
 o = ap.parse_args()
 
 def load_dir(d):
@@ -130,6 +132,23 @@ for name, _ in parts:
         print(f"| {f} | {c['N']} | {c['A']} | " + (f"{c['B']} | {c['B+']} | {c['B-']} | " if sb else "") + f"{c['G']} |")
     print()
     tot['N'] += len(ids); tot['A'] += len(sa); tot['B'] += len(sb); tot['G'] += len(g)
+if o.regress and os.path.exists(o.regress):
+    R = {r['id']: (float(r['best_time']), r['count']) for r in csv.DictReader(open(o.regress))}
+    allA = {}; tA = {}
+    for name, _ in parts:
+        if A[name]: s_, _l = solved(A[name]); allA.update(s_); tA.update(stime(A[name]))
+    covered = [k for k in R if any(k in tasks(A[n]) for n, _ in parts if A[n])]
+    T = o.limit or 0
+    lost = [k for k in covered if k not in allA]
+    bnd = [k for k in lost if T and R[k][0] > 0.8 * T]
+    real = [k for k in lost if k not in bnd]
+    slow = [k for k in covered if k in allA and R[k][0] >= 1.0 and tA[k] > 2 * R[k][0]]
+    badR = [k for k in covered if k in allA and allA[k] != R[k][1]]
+    print(f"\n## Ранее решённое (R, {len(R)} задач; в прогоне {len(covered)})")
+    print(f"- **потери вне границы: {len(real)}** · на границе (> 0,8·T): {len(bnd)} · замедления ×2 (база ≥ 1 с): {len(slow)} · **число ≠ R: {len(badR)}**")
+    for k in sorted(real)[:30]: print(f"  - ПОТЕРЯ {k} (было {R[k][0]:.1f} с)")
+    for k in badR[:10]: print(f"  - ЧИСЛО ≠ R {k}")
+    wrong_all += [(k, na, 'число ≠ R') for k in badR]
 for (L, lab), c in sorted(corr_tot.items()):
     print(f"**Быстрый коридор ≤ {L} с, {lab}:** у Ganak {c['g']} · не решаем {c['miss']} · медленнее ×2 {c['slow']}  ")
 print(f"## Всего (2542): {na} {tot['A']}" + (f" · {nb} {tot['B']}" if B else "") + f" · Ganak@{o.ganak_limit} {tot['G']} · неверных/расхождений {len(wrong_all)}")

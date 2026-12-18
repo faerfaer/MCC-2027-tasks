@@ -24,6 +24,12 @@ on:
       ganak_wide:
         description: "Ветка WideStand с Ganak (планка)"
         default: "results/wide-1712-main"
+      regress:
+        description: "Файл R (regress_all, csv) в stand/glavkom-1712 ids/ — раздел «потери / граница / замедления»"
+        default: ""
+      limit:
+        description: "Лимит прогона A, с (для границы 0,8·T)"
+        default: "0"
       ganak_limit:
         description: "Лимит прогонов Ganak-планки, с (auto — по самому долгому времени в файлах)"
         default: "auto"
@@ -44,6 +50,14 @@ jobs:
           token: ${{ secrets.MCC_READ }}
           path: mcc
           sparse-checkout: stand
+      - uses: actions/checkout@v4
+        if: inputs.regress != ''
+        with:
+          repository: faerfaer/MCC-2027
+          ref: stand/glavkom-1712
+          token: ${{ secrets.MCC_READ }}
+          path: lists
+          sparse-checkout: ids
       - name: Достать итоги
         run: |
           R="https://github.com/${{ github.repository }}"
@@ -66,7 +80,7 @@ jobs:
           set +e
           python3 tasks/.github/ci/measure_report.py --a $(d a1042) $(d awide) $B \
             --refs mcc/stand/references_v2.csv $(ls judges/*/ganak.csv judges/*/d4.csv 2>/dev/null) \
-            --ganak $G1 $GW --ganak-limit ${{ inputs.ganak_limit }} ${PROJ:+--proj $PROJ} --names ${{ inputs.names }} > out/report.md
+            --ganak $G1 $GW --ganak-limit ${{ inputs.ganak_limit }} ${PROJ:+--proj $PROJ} --names ${{ inputs.names }} ${{ inputs.regress && format('--regress lists/ids/{0} --limit {1}', inputs.regress, inputs.limit) || '' }} > out/report.md
           rc=$?; set -e
           cat out/report.md | tee -a $GITHUB_STEP_SUMMARY
           echo "rc=$rc" > out/rc.txt

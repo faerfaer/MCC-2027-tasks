@@ -32,6 +32,9 @@ on:
       ids_wide:
         description: "Файл списка широкого набора в stand/glavkom-1712 (пусто — все 1500)"
         default: ""
+      regress:
+        description: "Файл R в stand/glavkom-1712 ids/ (потери против ранее решённого; пусто — без раздела)"
+        default: ""
       prev:
         description: "Метка для сравнения (B в сводке; пусто — только эта)"
         default: ""
@@ -67,4 +70,4 @@ jobs:
             -f "inputs[timeout]=$T" -f "inputs[extra]=$X" -f "inputs[mem]=${{ inputs.mem }}" -f "inputs[ids_file]=${{ inputs.ids_1042 }}"
           run_wait wide_stand.yml -f "inputs[ref]=${{ inputs.ref }}" -f "inputs[run_label]=${{ inputs.label }}" -f "inputs[solvers]=${{ inputs.solvers }}" \
             -f "inputs[timeout]=$T" -f "inputs[extra]=${{ inputs.extra }}" -f "inputs[mem]=${{ inputs.mem }}" -f "inputs[ids_file]=${{ inputs.ids_wide }}"
-          run_wait measure.yml -f "inputs[a]=${{ inputs.label }}" -f "inputs[b]=${{ inputs.prev }}" -f "inputs[names]=${{ inputs.label }} ${{ inputs.prev || 'prev' }}"
+          run_wait measure.yml -f "inputs[a]=${{ inputs.label }}" -f "inputs[b]=${{ inputs.prev }}" -f "inputs[regress]=${{ inputs.regress }}" -f "inputs[limit]=${{ inputs.timeout }}" -f "inputs[names]=${{ inputs.label }} ${{ inputs.prev || 'prev' }}"
