@@ -26,6 +26,9 @@ on:
       mem:
         description: "Память на задачу, ГиБ"
         default: "2.5"
+      extra:
+        description: "Доп. флаги наших счётчиков (например --no-add-gc), к --time-limit <timeout>"
+        default: ""
       ids:
         description: "Только эти задачи: короткие id <год>/wide/wNNNN через запятую или пробел. Пусто — все"
         default: ""
@@ -237,8 +240,8 @@ jobs:
         if: steps.need.outputs.go == '1'
         run: |
           case "${{ matrix.solver }}" in
-            lisa)  CMD="mcc/build/lisa27 {file} --time-limit ${{ inputs.timeout }}" ;;
-            integ) CMD="mcc/build/integration27 {file} --time-limit ${{ inputs.timeout }}" ;;
+            lisa)  CMD="mcc/build/lisa27 {file} --time-limit ${{ inputs.timeout }} ${{ inputs.extra }}" ;;
+            integ) CMD="mcc/build/integration27 {file} --time-limit ${{ inputs.timeout }} ${{ inputs.extra }}" ;;
             ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
           esac
           python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root sel --timeout ${{ inputs.timeout }} \
