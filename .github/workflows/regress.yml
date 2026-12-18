@@ -14,6 +14,9 @@ on:
       ref:
         description: "Ветка или коммит MCC-2027"
         default: "main"
+      static:
+        description: "1 — статическая (конкурсная) сборка STATIC=1"
+        default: "0"
 
 concurrency:
   group: regress-${{ inputs.ref }}
@@ -48,7 +51,7 @@ jobs:
       - name: Сборка (молча — исходники в журнал не попадают)
         working-directory: mcc
         run: |
-          if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано"
+          if STATIC=${{ inputs.static }} bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано (STATIC=${{ inputs.static }})"
           else echo "::error title=Сборка::не собрано (ошибок: $(grep -c 'error' /tmp/build.log)); подробности — сборкой в чате"; exit 1; fi
       - name: Прогон
         working-directory: mcc
