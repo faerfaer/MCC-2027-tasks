@@ -13,7 +13,8 @@ name: JudgeLong
 #   d4lean   — d4 с вытеснением кэша (--cache-reduction-strategy expectation) и мелкими страницами
 # Вытеснение кэша на точность счёта не влияет (вытесненное считается заново).
 # Наши (забег ENGINE-2, 19.12): бинарники в закрытых ветках MCC-2027 bin/e2top, bin/e2exp, bin/main1912.
-#   engine2 / engine2exp / engine2expadd — ENGINE-2 TOP / EXP без ADD / EXP с маршрутом ADD (ключи --time-limit L-15 --mem-mb engine_mem_mb)
+#   engine2 / engine2exp / engine2expadd — ENGINE-2 TOP / EXP без ADD / EXP с маршрутом ADD (ключи --time-limit L-15 --mem-mb engine_mem_mb;
+#   EXP: --sup-growth 3, ADD: --add-first add_first — без них у EXP правило SUP и маршрут ADD ВЫКЛЮЧЕНЫ, это не конфигурация второго аккаунта)
 #   lisa27 / integration27 — конкурсные сборки main (--time-limit L). Лимит задаётся hours (0,27778 ч = 1000 с).
 
 on:
@@ -40,6 +41,9 @@ on:
       engine_mem_mb:
         description: "ENGINE-2: --mem-mb (RLIMIT_AS процесса и кэш = четверть); на машине 15 ГиБ ставить ≤ 7000 (у EXP ещё ребёнок ADD)"
         default: "7000"
+      add_first:
+        description: "EXP: --add-first, ЦП-секунд на маршрут ADD (CP09) до поиска; 0 — выключен (по умолчанию в самом EXP выключен!)"
+        default: "60"
       threads:
         description: "Потоков Ganak (1 — как на конкурсе; 4 — все ядра машины)"
         default: "1"
@@ -154,8 +158,8 @@ jobs:
             d4)       C="bin/d4 -i @FILE@ --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
             d4lean)   C="bin/d4 -i @FILE@ --cache-reduction-strategy expectation --cache-size-first-page 268435456 --cache-size-additional-page 134217728" ;;
             engine2)       C="bin/engine2 @FILE@ --time-limit $ETL --mem-mb ${{ inputs.engine_mem_mb }}" ;;
-            engine2exp)    C="bin/engine2exp @FILE@ --time-limit $ETL --mem-mb ${{ inputs.engine_mem_mb }}" ;;
-            engine2expadd) C="bin/engine2expadd @FILE@ --time-limit $ETL --mem-mb ${{ inputs.engine_mem_mb }}" ;;
+            engine2exp)    C="bin/engine2exp @FILE@ --time-limit $ETL --mem-mb ${{ inputs.engine_mem_mb }} --sup-growth 3" ;;
+            engine2expadd) C="bin/engine2expadd @FILE@ --time-limit $ETL --mem-mb ${{ inputs.engine_mem_mb }} --sup-growth 3 --add-first ${{ inputs.add_first }}" ;;
             lisa27)        C="bin/lisa27 @FILE@ --time-limit $TL" ;;
             integration27) C="bin/integration27 @FILE@ --time-limit $TL" ;;
           esac
