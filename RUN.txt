@@ -1,0 +1,7 @@
+прогон 50530334658
+судьи engine2exp,engine2expadd
+лимит 0.27778 ч, 15 ГиБ по дереву процессов, потоков Ganak 1, одна задача на машину
+задачи:  e2reprobe_2026.txt
+   6 engine2exp.csv
+   6 engine2expadd.csv
+  12 total
