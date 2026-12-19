@@ -12,6 +12,9 @@ name: JudgeLong
 #   d4       — d4, страницы кэша 1 ГиБ / 256 МиБ (как на стенде)
 #   d4lean   — d4 с вытеснением кэша (--cache-reduction-strategy expectation) и мелкими страницами
 # Вытеснение кэша на точность счёта не влияет (вытесненное считается заново).
+# Наши (забег ENGINE-2, 19.12): бинарники в закрытых ветках MCC-2027 bin/e2top, bin/e2exp, bin/main1912.
+#   engine2 / engine2exp / engine2expadd — ENGINE-2 TOP / EXP без ADD / EXP с маршрутом ADD (ключи --time-limit L-15 --mem-mb engine_mem_mb)
+#   lisa27 / integration27 — конкурсные сборки main (--time-limit L). Лимит задаётся hours (0,27778 ч = 1000 с).
 
 on:
   workflow_dispatch:
@@ -26,7 +29,7 @@ on:
         description: "Или список файлом из ветки stand/glavkom-1712 MCC-2027 (ids/…)"
         default: ""
       solvers:
-        description: "Судьи через запятую: ganak, ganakdef, d4, d4lean"
+        description: "Судьи через запятую: ganak, ganakdef, d4, d4lean; наши: engine2 (TOP), engine2exp, engine2expadd (EXP без/с маршрутом ADD), lisa27, integration27 (main)"
         default: "ganak,d4lean"
       hours:
         description: "Часов на задачу (≤ 5,5: предел задания Actions — 6 ч)"
@@ -34,6 +37,9 @@ on:
       mem:
         description: "Потолок памяти дерева процессов, ГиБ (на машине 16 ГБ)"
         default: "15"
+      engine_mem_mb:
+        description: "ENGINE-2: --mem-mb (RLIMIT_AS процесса и кэш = четверть); на машине 15 ГиБ ставить ≤ 7000 (у EXP ещё ребёнок ADD)"
+        default: "7000"
       threads:
         description: "Потоков Ganak (1 — как на конкурсе; 4 — все ядра машины)"
         default: "1"
@@ -83,7 +89,7 @@ jobs:
           bad = [x for x in ids if x not in known]
           for x in bad: print(f"::error title=Нет задачи::{x} нет в разметке v2.1")
           sv = [s.strip() for s in os.environ['SOLVERS'].split(',') if s.strip()]
-          badsv = [s for s in sv if s not in ('ganak', 'ganakdef', 'd4', 'd4lean')]
+          badsv = [s for s in sv if s not in ('ganak', 'ganakdef', 'd4', 'd4lean', 'engine2', 'engine2exp', 'engine2expadd', 'lisa27', 'integration27')]
           for s in badsv: print(f"::error title=Нет судьи::{s}")
           if float(os.environ['HOURS']) > 5.5: print("::error title=Лимит::hours > 5,5 — задание Actions не доживёт"); sys.exit(1)
           if bad or badsv or not ids: sys.exit(1)
@@ -116,7 +122,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: faerfaer/MCC-2027
-          ref: bin/${{ startsWith(matrix.solver, 'ganak') && 'ganak' || 'd4' }}
+          ref: bin/${{ startsWith(matrix.solver, 'ganak') && 'ganak' || startsWith(matrix.solver, 'd4') && 'd4' || startsWith(matrix.solver, 'engine2exp') && 'e2exp' || matrix.solver == 'engine2' && 'e2top' || 'main1912' }}
           token: ${{ secrets.MCC_READ }}
           path: bin
       - name: Память по дереву процессов (cgroup v2), подкачка выключена
@@ -141,11 +147,17 @@ jobs:
           CMB=$(( MB * 8 / 10 ))
           TL=$(python3 -c "print(int(float('${{ inputs.hours }}')*3600))")
           chmod +x bin/* bin/lib/* 2>/dev/null || true
+          ETL=$(( TL - 15 ))   # ENGINE-2: срок по ЦП процесса чуть меньше предела площадки, чтобы успеть вывести ответ
           case "$SOLVER" in
             ganak)    C="bin/ganak --prob 0 --maxcache $CMB --threads ${{ inputs.threads }} @FILE@" ;;
             ganakdef) C="bin/ganak --maxcache $CMB --threads ${{ inputs.threads }} @FILE@" ;;
             d4)       C="bin/d4 -i @FILE@ --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
             d4lean)   C="bin/d4 -i @FILE@ --cache-reduction-strategy expectation --cache-size-first-page 268435456 --cache-size-additional-page 134217728" ;;
+            engine2)       C="bin/engine2 @FILE@ --time-limit $ETL --mem-mb ${{ inputs.engine_mem_mb }}" ;;
+            engine2exp)    C="bin/engine2exp @FILE@ --time-limit $ETL --mem-mb ${{ inputs.engine_mem_mb }}" ;;
+            engine2expadd) C="bin/engine2expadd @FILE@ --time-limit $ETL --mem-mb ${{ inputs.engine_mem_mb }}" ;;
+            lisa27)        C="bin/lisa27 @FILE@ --time-limit $TL" ;;
+            integration27) C="bin/integration27 @FILE@ --time-limit $TL" ;;
           esac
           export CGRUN_CMD="$C"
           SAFE=$(echo "$TID" | tr '/' '_')
