@@ -1,0 +1,10 @@
+прогон 50528100963
+судьи engine2,engine2exp,engine2expadd,lisa27,integration27
+лимит 0.27778 ч, 15 ГиБ по дереву процессов, потоков Ganak 1, одна задача на машину
+задачи:  e2probe_2026.txt
+   9 engine2.csv
+   9 engine2exp.csv
+   9 engine2expadd.csv
+   9 integration27.csv
+   9 lisa27.csv
+  45 total
