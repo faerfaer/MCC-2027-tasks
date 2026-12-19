@@ -198,6 +198,8 @@ jobs:
           python3 - <<'PY'
           import csv, glob, os
           csv.field_size_limit(10**9)
+          TL = float('${{ inputs.hours }}') * 3600
+          EM = float('${{ inputs.engine_mem_mb }}')
           by = {}
           for f in sorted(glob.glob('../parts/*__*.csv')):
               s = os.path.basename(f).split('__')[0]
@@ -209,7 +211,19 @@ jobs:
                       tag, mb, oom, rc = l.rstrip('\n').split('\t')
                       pk = {'peak_mb': mb, 'oom_kill': oom}
               for r in rows:
-                  r.pop('stderr_tail', None); r.update(pk); by.setdefault(s, []).append(r)
+                  r.pop('stderr_tail', None); r.update(pk)
+                  # причина без ответа (по времени и памяти, телеметрию не читаем): время / память? / отказ движка
+                  why = ''
+                  if r.get('result') in ('NO_ANSWER', 'TIMEOUT'):
+                      try:
+                          t = float(r.get('time_s') or 0); m = float(r.get('peak_mb') or 0)
+                      except ValueError:
+                          t = m = 0.0
+                      if t >= TL - 30: why = 'время'
+                      elif r.get('oom_kill') not in (None, '', '0') or (EM > 0 and m >= 0.95 * EM): why = 'память?'
+                      else: why = 'отказ движка'
+                  r['reason'] = why
+                  by.setdefault(s, []).append(r)
           for s, rows in by.items():
               keys = list(dict.fromkeys(k for r in rows for k in r))
               w = csv.DictWriter(open(f'{s}.csv', 'w', newline=''), fieldnames=keys, extrasaction='ignore')
