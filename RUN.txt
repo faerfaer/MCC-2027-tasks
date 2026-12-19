@@ -1,0 +1,8 @@
+прогон 50549154851
+судьи engine2,engine2exp,engine2expadd
+лимит 0.27778 ч, 15 ГиБ по дереву процессов, потоков Ganak 1, одна задача на машину
+задачи:  e2loss12_1912.txt
+    13 engine2.csv
+    13 engine2exp.csv
+    13 engine2expadd.csv
+    39 total
