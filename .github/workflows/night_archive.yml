@@ -32,7 +32,7 @@ on:
         default: "15"
       new_ref:
         description: "Ветка/коммит MCC-2027 новой сборки (kernel/build_competition.sh); 937664e — по ответу Интеграции 16:07"
-        default: "937664e"
+        default: "937664e1d679074834a6ec2e55d02b20bb3b76de"
       new_args:
         description: "Ключи новой сборки после --time-limit (подтверждено Интеграцией 16:07)"
         default: "--e2 --route-plan BG --root-pool 0.15 --circ-enum --csp-count --color-count"
