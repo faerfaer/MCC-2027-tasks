@@ -41,7 +41,7 @@ on:
         default: "10"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   prep:
@@ -74,6 +74,7 @@ jobs:
             mapping.csv
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: night-list
           path: list.csv
 
@@ -98,12 +99,15 @@ jobs:
           if bash kernel/build_competition.sh > /tmp/build.log 2>&1; then tail -2 /tmp/build.log; else tail -20 /tmp/build.log; exit 1; fi
           mkdir -p ../new && cp build/compete/lisa27 ../new/lisa27
           cp ../e2/engine2expadd ../new/engine2_add && chmod +x ../new/*
-          git rev-parse HEAD > ../new/REF.txt; sha256sum ../new/lisa27 ../new/engine2_add | tee -a ../new/REF.txt
+          git rev-parse HEAD > ../new/REF.txt; sha256sum ../new/lisa27 ../new/engine2_add >> ../new/REF.txt
+          cd .. && tar -cf new.tar new && openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:K -in new.tar -out new.enc && rm -rf new new.tar   # программы в открытый артефакт — только шифровкой
+        env:
+          K: ${{ secrets.MCC_READ }}
       - uses: actions/upload-artifact@v4
         with:
           name: night-new
           retention-days: 1
-          path: new
+          path: new.enc
 
   run_lisa:
     needs: prep
@@ -143,6 +147,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: 1
           name: nl-${{ strategy.job-index }}
           path: night__*.csv
 
@@ -170,7 +175,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: night-new
-          path: bin
+          path: enc
+      - name: Вскрыть программы
+        env:
+          K: ${{ secrets.MCC_READ }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -pass env:K -in enc/new.enc | tar -x && mv new bin && rm -rf enc
       - uses: actions/download-artifact@v4
         with:
           name: night-sel
@@ -184,10 +193,13 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: 1
           name: nn-${{ strategy.job-index }}
           path: night__*.csv
 
   collect:
+    permissions:
+      contents: write
     needs: [run_lisa, run_new]
     if: always()
     runs-on: ubuntu-24.04

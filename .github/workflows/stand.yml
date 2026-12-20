@@ -45,7 +45,7 @@ on:
         default: "20"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   # Матрица по плану: только выбранные счётчики (раньше 10 × 10 = 100 заданий, из них 80 пустых
@@ -188,17 +188,22 @@ jobs:
           python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
             --mem-gib ${{ inputs.mem }} --jobs ${{ inputs.jobs }} --out ${{ matrix.solver }}_${{ matrix.part }}.csv $ERRARG 2> log.txt || true
           [ -d err ] && tar -cf err_${{ matrix.solver }}_${{ matrix.part }}.tar err || true
+          bash tasks/.github/ci/seal.sh err_${{ matrix.solver }}_${{ matrix.part }}.tar
+          python3 tasks/.github/ci/strip_tail.py ${{ matrix.solver }}_${{ matrix.part }}.csv
           tail -3 log.txt
       - uses: actions/upload-artifact@v4
         if: steps.need.outputs.go == '1'
         with:
+          retention-days: 1
           name: stand-${{ matrix.solver }}-${{ matrix.part }}
           path: |
             ${{ matrix.solver }}_${{ matrix.part }}.csv
-            err_${{ matrix.solver }}_${{ matrix.part }}.tar
+            err_${{ matrix.solver }}_${{ matrix.part }}.tar.*
             peak_${{ matrix.solver }}_${{ matrix.part }}.tsv
 
   collect:
+    permissions:
+      contents: write
     needs: run
     if: always()
     runs-on: ubuntu-24.04

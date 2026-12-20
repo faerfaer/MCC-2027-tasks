@@ -16,7 +16,7 @@ on:
         default: "50177597697"
 
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 jobs:
@@ -57,7 +57,7 @@ jobs:
         with:
           name: gap-tasks
           path: g
-          retention-days: 2
+          retention-days: 1
 
   run:
     needs: prepare
@@ -122,9 +122,11 @@ jobs:
         with:
           name: part-t${{ matrix.t }}-${{ matrix.part }}
           path: part_t${{ matrix.t }}_${{ matrix.part }}.tar
-          retention-days: 2
+          retention-days: 1
 
   collect:
+    permissions:
+      contents: write
     needs: run
     if: always()
     runs-on: ubuntu-24.04

@@ -49,7 +49,7 @@ on:
         default: "ganak=results/stand-sup04-run01,results/wide-1712-main"
 
 permissions:
-  contents: write
+  contents: read
   actions: write
 
 concurrency:
@@ -58,6 +58,8 @@ concurrency:
 
 jobs:
   night:
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 720
     env:

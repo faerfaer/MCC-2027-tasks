@@ -52,7 +52,7 @@ on:
         default: "6"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   plan:
@@ -172,18 +172,23 @@ jobs:
             --out "${SOLVER}__${SAFE}.csv" --stderr-dir err 2> log.txt || true
           [ -f peak.tsv ] && mv peak.tsv "peak_${SOLVER}__${SAFE}.tsv"
           [ -d err ] && tar -cf "err_${SOLVER}__${SAFE}.tar" err || true
+          bash tasks/.github/ci/seal.sh err_*.tar                      # телеметрия — только запечатанной
+          python3 tasks/.github/ci/strip_tail.py "${SOLVER}__${SAFE}.csv"  # без stderr_tail в артефакте
           tail -3 log.txt
           python3 -c "import csv,sys; [print(r.get('result',''), r.get('status',''), r.get('count','')[:60], r.get('time_s','')) for r in csv.DictReader(open(sys.argv[1]))]" "${SOLVER}__${SAFE}.csv" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: 1
           name: jl-${{ matrix.solver }}-${{ strategy.job-index }}
           path: |
             *__*.csv
             peak_*.tsv
-            err_*.tar
+            err_*.tar.*
 
   collect:
+    permissions:
+      contents: write
     needs: run
     if: always()
     runs-on: ubuntu-24.04

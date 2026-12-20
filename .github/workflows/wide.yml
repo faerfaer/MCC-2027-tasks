@@ -30,10 +30,12 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   collect:
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 330
     steps:
@@ -138,7 +140,7 @@ jobs:
         with:
           name: wide-census-${{ inputs.label }}
           path: wide/all.tsv
-          retention-days: 14
+          retention-days: 1
 
       - name: Убрать совпадения с нашими и отобрать выборку
         run: |

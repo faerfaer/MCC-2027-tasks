@@ -52,7 +52,7 @@ on:
         default: "20"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   plan:
@@ -192,15 +192,19 @@ jobs:
           for c in $(seq $FIRST $LAST); do one $c & done
           wait
           tar -cf "full_$(echo "$TID" | tr '/' '_')_m${SLOT}.tar" c*/stdout.txt c*/stderr.txt sources.sha256 out 2>/dev/null || true
+          bash tasks/.github/ci/seal.sh full_*.tar   # полный вывод — только запечатанным (вскрывает Инфраструктура)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: 1
           name: cp-${{ strategy.job-index }}
           path: |
             *__*.csv
-            full_*.tar
+            full_*.tar.*
 
   collect:
+    permissions:
+      contents: write
     needs: run
     if: always()
     runs-on: ubuntu-24.04

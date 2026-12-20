@@ -26,10 +26,12 @@ on:
         default: "1"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   submit:
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
