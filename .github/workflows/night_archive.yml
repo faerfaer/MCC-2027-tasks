@@ -31,11 +31,11 @@ on:
         description: "Потолок памяти дерева процессов, ГиБ"
         default: "15"
       new_ref:
-        description: "Ветка/коммит MCC-2027 новой сборки (kernel/build_competition.sh)"
-        default: "int/e2-route"
+        description: "Ветка/коммит MCC-2027 новой сборки (kernel/build_competition.sh); 937664e — по ответу Интеграции 16:07"
+        default: "937664e"
       new_args:
-        description: "Ключи новой сборки после --time-limit (подтверждает Интеграция)"
-        default: "--e2 --route-plan BG --root-pool 0.15 --circ-enum --csp-count"
+        description: "Ключи новой сборки после --time-limit (подтверждено Интеграцией 16:07)"
+        default: "--e2 --route-plan BG --root-pool 0.15 --circ-enum --csp-count --color-count"
       max_parallel:
         description: "Машин одновременно на каждый решатель (сумма ≤ 20)"
         default: "10"
@@ -95,6 +95,7 @@ jobs:
           path: e2
       - name: Конкурсная сборка новой версии
         run: |
+          sudo apt-get install -y -q libboost-dev >/dev/null 2>&1 || true   # нужно маршрутам int/e2-route (ответ Интеграции 16:07)
           cd mcc
           if bash kernel/build_competition.sh > /tmp/build.log 2>&1; then tail -2 /tmp/build.log; else tail -20 /tmp/build.log; exit 1; fi
           mkdir -p ../new && cp build/compete/lisa27 ../new/lisa27
