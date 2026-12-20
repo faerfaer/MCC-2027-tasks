@@ -41,6 +41,9 @@ on:
       cubes:
         description: "Кубов на задачу N (1 — без разбиения). В args: @CUBE@ — номер куба 0..N-1, @NCUBES@ — N. Матрица = задачи × кубы (≤ 256)"
         default: "1"
+      per_machine:
+        description: "Кубов на одну машину одновременно (на машине 4 ядра; однопоточной программе — 4). Память mem делится поровну"
+        default: "1"
       sum_regex:
         description: "Для кубов: строка stdout с числом куба (группа 1 — целое число); пусто — без суммы"
         default: ""
@@ -81,6 +84,7 @@ jobs:
           MAXP: ${{ inputs.max_parallel }}
           TOOL: ${{ inputs.tool }}
           CUBES: ${{ inputs.cubes }}
+          PER: ${{ inputs.per_machine }}
         run: |
           python3 - <<'PY'
           import csv, json, os, re, sys
@@ -98,9 +102,12 @@ jobs:
           if bad or not ids: sys.exit(1)
           N = int(os.environ['CUBES'])
           if N < 1: print("::error title=cubes::N ≥ 1"); sys.exit(1)
-          m = [{'id': i, 'cube': c} for i in ids for c in range(N)]
-          if len(m) > 256: print("::error title=Много::задач × кубов больше 256 — разбей на два прогона"); sys.exit(1)
-          print(len(ids), 'задач ×', N, 'кубов =', len(m), 'машин')
+          P = int(os.environ['PER'])
+          if not 1 <= P <= 8: print("::error title=per_machine::1..8"); sys.exit(1)
+          slots = (N + P - 1) // P
+          m = [{'id': i, 'slot': k} for i in ids for k in range(slots)]
+          if len(m) > 256: print("::error title=Много::задач × машин больше 256 — разбей на два прогона"); sys.exit(1)
+          print(len(ids), 'задач ×', N, 'кубов, по', P, 'на машину =', len(m), 'машин')
           open(os.environ['GITHUB_OUTPUT'], 'a').write('matrix=' + json.dumps({'include': m}) + '\n')
           PY
 
@@ -112,7 +119,7 @@ jobs:
       fail-fast: false
       max-parallel: ${{ fromJSON(inputs.max_parallel) }}
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    name: ${{ inputs.tool }} ${{ matrix.id }} к${{ matrix.cube }}
+    name: ${{ inputs.tool }} ${{ matrix.id }} м${{ matrix.slot }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -138,44 +145,53 @@ jobs:
           echo "+memory +pids" | sudo tee /sys/fs/cgroup/stand/cgroup.subtree_control >/dev/null
           sudo chown -R "$(id -u):$(id -g)" /sys/fs/cgroup/stand
           free -g | head -2; nproc
-      - name: Запуск
+      - name: Запуск (кубы слота параллельно)
         env:
           TID: ${{ matrix.id }}
           TOOL: ${{ inputs.tool }}
           ARGS: ${{ inputs.args }}
           RX: ${{ inputs.result_regex }}
+          SLOT: ${{ matrix.slot }}
+          NC: ${{ inputs.cubes }}
+          PER: ${{ inputs.per_machine }}
+          HOURS: ${{ inputs.hours }}
+          MEMG: ${{ inputs.mem }}
         run: |
           sudo sh -c "echo $$ > /sys/fs/cgroup/stand/base/cgroup.procs"
-          CUBE=${{ matrix.cube }}; NC=${{ inputs.cubes }}
-          SAFE=$(echo "$TID" | tr '/' '_')_k$CUBE; echo "$SAFE" > safe.txt
           F=$(ls tasks/$TID.cnf* 2>/dev/null | head -1)
           test -n "$F" || { echo "::error title=Нет файла::$TID"; exit 1; }
           W="$RUNNER_TEMP/w"; mkdir -p "$W" out
           case "$F" in *.xz) xz -dc "$F" > "$W/task.cnf";; *.bz2) bzip2 -dc "$F" > "$W/task.cnf";; *.gz) gzip -dc "$F" > "$W/task.cnf";; *) cp "$F" "$W/task.cnf";; esac
-          MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))")
-          TL=$(python3 -c "print(int(float('${{ inputs.hours }}')*3600))")
-          C=$(printf '%s' "$ARGS" | sed -e "s#@FILE@#$W/task.cnf#g" -e "s#@DIR@#$PWD/src/$TOOL#g" -e "s#@OUT@#$PWD/out#g" -e "s#@CUBE@#$CUBE#g" -e "s#@NCUBES@#$NC#g")
-          echo "команда: $C"
-          S=$(date +%s.%N)
-          RC=0; python3 tasks/.github/ci/cgrun.py --mem-mb $MB --peaks peak.tsv --tag "$SAFE" -- timeout -s TERM -k 30 $TL /bin/sh -c "$C" > stdout.txt 2> stderr.txt || RC=$?
-          E=$(date +%s.%N)
-          python3 - "$SAFE" "$RC" "$S" "$E" <<'PY'
+          MB=$(python3 -c "print(int(float('$MEMG')*1024/int('$PER')))")
+          TL=$(python3 -c "print(int(float('$HOURS')*3600))")
+          FIRST=$(( SLOT * PER )); LAST=$(( FIRST + PER - 1 )); [ $LAST -ge $NC ] && LAST=$(( NC - 1 ))
+          one() {
+            CUBE=$1; SAFE=$(echo "$TID" | tr '/' '_')_k$CUBE; D="c$CUBE"; mkdir -p "$D" "out/$D"
+            C=$(printf '%s' "$ARGS" | sed -e "s#@FILE@#$W/task.cnf#g" -e "s#@DIR@#$PWD/src/$TOOL#g" -e "s#@OUT@#$PWD/out/$D#g" -e "s#@CUBE@#$CUBE#g" -e "s#@NCUBES@#$NC#g")
+            echo "куб $CUBE: $C"
+            S=$(date +%s.%N)
+            RC=0; python3 tasks/.github/ci/cgrun.py --mem-mb $MB --peaks "$D/peak.tsv" --tag "$SAFE" -- timeout -s TERM -k 30 $TL /bin/sh -c "$C" > "$D/stdout.txt" 2> "$D/stderr.txt" || RC=$?
+            E=$(date +%s.%N)
+            python3 - "$SAFE" "$RC" "$S" "$E" "$CUBE" "$D" <<'PY'
           import csv, os, re, sys
-          safe, rc, s, e = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4])
+          safe, rc, s, e, cube, d = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), sys.argv[5], sys.argv[6]
           rx = re.compile(os.environ['RX'])
-          lines = [l.rstrip('\n') for l in open('stdout.txt', errors='replace') if rx.search(l)]
+          lines = [l.rstrip('\n') for l in open(f'{d}/stdout.txt', errors='replace') if rx.search(l)]
           pk = {'peak_mb': '', 'oom_kill': ''}
-          if os.path.exists('peak.tsv'):
-              for l in open('peak.tsv'):
+          if os.path.exists(f'{d}/peak.tsv'):
+              for l in open(f'{d}/peak.tsv'):
                   p = l.rstrip('\n').split('\t')
                   if len(p) >= 3: pk = {'peak_mb': p[1], 'oom_kill': p[2]}
-          r = {'id': os.environ['TID'], 'cube': '${{ matrix.cube }}', 'ncubes': '${{ inputs.cubes }}', 'tool': os.environ['TOOL'], 'rc': rc, 'time_s': f'{e - s:.1f}', **pk,
-               'timeout': '1' if rc in ('124', '137') and e - s >= float('${{ inputs.hours }}') * 3600 - 5 else '0',
+          r = {'id': os.environ['TID'], 'cube': cube, 'ncubes': os.environ['NC'], 'tool': os.environ['TOOL'], 'rc': rc, 'time_s': f'{e - s:.1f}', **pk,
+               'timeout': '1' if rc in ('124', '137') and e - s >= float(os.environ['HOURS']) * 3600 - 5 else '0',
                'result': ' | '.join(lines)[:4000]}
           w = csv.DictWriter(open(f'{os.environ["TOOL"]}__{safe}.csv', 'w', newline=''), fieldnames=r.keys()); w.writeheader(); w.writerow(r)
           print(r)
           PY
-          tar -cf "full_${SAFE}.tar" stdout.txt stderr.txt sources.sha256 out 2>/dev/null || true
+          }
+          for c in $(seq $FIRST $LAST); do one $c & done
+          wait
+          tar -cf "full_$(echo "$TID" | tr '/' '_')_m${SLOT}.tar" c*/stdout.txt c*/stderr.txt sources.sha256 out 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
