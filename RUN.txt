@@ -1,0 +1,6 @@
+прогон 50661924483
+MCC-2027 937664e1d679074834a6ec2e55d02b20bb3b76de
+счётчики integ
+флаги --time-limit 1800 --csp-count --csp-count-sec 1800 --force-route csp_count
+лимит 2000 с, 14 ГиБ, по 1 задачи на машине, 1 машин, задачи: 2026/track1/028 
+2 integ.csv
