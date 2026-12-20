@@ -38,6 +38,12 @@ on:
       result_regex:
         description: "Какие строки stdout публиковать (регулярное выражение Python)"
         default: "^(ЧИСЛО|МОДЕЛЕЙ|ВНЕ_КЛАУЗ|ПЛОХИХ|ПРЕРВАНО|ПОТОЛОК|ПЕРЕМ_В_КЛАУЗАХ|РЕЗУЛЬТАТ|s |c s )"
+      cubes:
+        description: "Кубов на задачу N (1 — без разбиения). В args: @CUBE@ — номер куба 0..N-1, @NCUBES@ — N. Матрица = задачи × кубы (≤ 256)"
+        default: "1"
+      sum_regex:
+        description: "Для кубов: строка stdout с числом куба (группа 1 — целое число); пусто — без суммы"
+        default: ""
       max_parallel:
         description: "Машин одновременно (≤ 20 — предел учётной записи)"
         default: "20"
@@ -74,6 +80,7 @@ jobs:
           HOURS: ${{ inputs.hours }}
           MAXP: ${{ inputs.max_parallel }}
           TOOL: ${{ inputs.tool }}
+          CUBES: ${{ inputs.cubes }}
         run: |
           python3 - <<'PY'
           import csv, json, os, re, sys
@@ -89,9 +96,12 @@ jobs:
           if float(os.environ['HOURS']) > 5.5: print("::error title=Лимит::hours > 5,5"); sys.exit(1)
           if int(os.environ['MAXP']) > 20: print("::error title=Лимит::max_parallel > 20"); sys.exit(1)
           if bad or not ids: sys.exit(1)
-          if len(ids) > 256: print("::error title=Много::больше 256 задач — разбей на два прогона"); sys.exit(1)
-          print(len(ids), 'задач')
-          open(os.environ['GITHUB_OUTPUT'], 'a').write('matrix=' + json.dumps({'include': [{'id': i} for i in ids]}) + '\n')
+          N = int(os.environ['CUBES'])
+          if N < 1: print("::error title=cubes::N ≥ 1"); sys.exit(1)
+          m = [{'id': i, 'cube': c} for i in ids for c in range(N)]
+          if len(m) > 256: print("::error title=Много::задач × кубов больше 256 — разбей на два прогона"); sys.exit(1)
+          print(len(ids), 'задач ×', N, 'кубов =', len(m), 'машин')
+          open(os.environ['GITHUB_OUTPUT'], 'a').write('matrix=' + json.dumps({'include': m}) + '\n')
           PY
 
   run:
@@ -102,7 +112,7 @@ jobs:
       fail-fast: false
       max-parallel: ${{ fromJSON(inputs.max_parallel) }}
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    name: ${{ inputs.tool }} ${{ matrix.id }}
+    name: ${{ inputs.tool }} ${{ matrix.id }} к${{ matrix.cube }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -136,14 +146,15 @@ jobs:
           RX: ${{ inputs.result_regex }}
         run: |
           sudo sh -c "echo $$ > /sys/fs/cgroup/stand/base/cgroup.procs"
-          SAFE=$(echo "$TID" | tr '/' '_'); echo "$SAFE" > safe.txt
+          CUBE=${{ matrix.cube }}; NC=${{ inputs.cubes }}
+          SAFE=$(echo "$TID" | tr '/' '_')_k$CUBE; echo "$SAFE" > safe.txt
           F=$(ls tasks/$TID.cnf* 2>/dev/null | head -1)
           test -n "$F" || { echo "::error title=Нет файла::$TID"; exit 1; }
           W="$RUNNER_TEMP/w"; mkdir -p "$W" out
           case "$F" in *.xz) xz -dc "$F" > "$W/task.cnf";; *.bz2) bzip2 -dc "$F" > "$W/task.cnf";; *.gz) gzip -dc "$F" > "$W/task.cnf";; *) cp "$F" "$W/task.cnf";; esac
           MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))")
           TL=$(python3 -c "print(int(float('${{ inputs.hours }}')*3600))")
-          C=$(printf '%s' "$ARGS" | sed -e "s#@FILE@#$W/task.cnf#g" -e "s#@DIR@#$PWD/src/$TOOL#g" -e "s#@OUT@#$PWD/out#g")
+          C=$(printf '%s' "$ARGS" | sed -e "s#@FILE@#$W/task.cnf#g" -e "s#@DIR@#$PWD/src/$TOOL#g" -e "s#@OUT@#$PWD/out#g" -e "s#@CUBE@#$CUBE#g" -e "s#@NCUBES@#$NC#g")
           echo "команда: $C"
           S=$(date +%s.%N)
           RC=0; python3 tasks/.github/ci/cgrun.py --mem-mb $MB --peaks peak.tsv --tag "$SAFE" -- timeout -s TERM -k 30 $TL /bin/sh -c "$C" > stdout.txt 2> stderr.txt || RC=$?
@@ -158,7 +169,7 @@ jobs:
               for l in open('peak.tsv'):
                   p = l.rstrip('\n').split('\t')
                   if len(p) >= 3: pk = {'peak_mb': p[1], 'oom_kill': p[2]}
-          r = {'id': os.environ['TID'], 'tool': os.environ['TOOL'], 'rc': rc, 'time_s': f'{e - s:.1f}', **pk,
+          r = {'id': os.environ['TID'], 'cube': '${{ matrix.cube }}', 'ncubes': '${{ inputs.cubes }}', 'tool': os.environ['TOOL'], 'rc': rc, 'time_s': f'{e - s:.1f}', **pk,
                'timeout': '1' if rc in ('124', '137') and e - s >= float('${{ inputs.hours }}') * 3600 - 5 else '0',
                'result': ' | '.join(lines)[:4000]}
           w = csv.DictWriter(open(f'{os.environ["TOOL"]}__{safe}.csv', 'w', newline=''), fieldnames=r.keys()); w.writeheader(); w.writerow(r)
@@ -186,6 +197,7 @@ jobs:
       - name: Ветка results/compute-<label>
         env:
           TOOL: ${{ inputs.tool }}
+          SRX: ${{ inputs.sum_regex }}
         run: |
           mkdir out && cd out
           python3 - <<'PY'
@@ -196,9 +208,25 @@ jobs:
           if rows:
               w = csv.DictWriter(open(f'{os.environ["TOOL"]}.csv', 'w', newline=''), fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
           print(len(rows), 'строк')
+          # сумма по кубам: задача решена, только если ВСЕ N кубов дали rc=0 и ровно одну строку с числом
+          srx = os.environ.get('SRX', '')
+          if srx and rows:
+              import re
+              rx = re.compile(srx); N = int('${{ inputs.cubes }}'); out = []
+              for tid in dict.fromkeys(r['id'] for r in rows):
+                  rs = [r for r in rows if r['id'] == tid]; tot = 0; got = set(); bad = []
+                  for r in rs:
+                      ms = [m for m in (rx.search(x) for x in r['result'].split(' | ')) if m]
+                      if r['rc'] != '0' or len(ms) != 1: bad.append(r['cube']); continue
+                      tot += int(ms[0].group(1)); got.add(int(r['cube']))
+                  ok = not bad and got == set(range(N))
+                  out.append({'id': tid, 'cubes_ok': len(got), 'ncubes': N, 'missing_or_bad': ' '.join(sorted(set(map(str, set(range(N)) - got)) | set(bad))), 'sum': str(tot) if ok else '', 'status': 'полно' if ok else 'НЕ РЕШЕНО'})
+              w = csv.DictWriter(open('SUM.csv', 'w', newline=''), fieldnames=list(out[0].keys())); w.writeheader(); w.writerows(out)
+              for o in out: print(o)
           PY
           printf 'прогон %s\nпрограмма %s (ветка %s)\nкоманда %s\nлимит %s ч, %s ГиБ по дереву процессов, одна задача на машину\nзадачи: %s %s\n' \
             "${{ github.run_id }}" "${{ inputs.tool }}" "${{ inputs.src_ref }}" "${{ inputs.args }}" "${{ inputs.hours }}" "${{ inputs.mem }}" "${{ inputs.ids }}" "${{ inputs.ids_file }}" > RUN.txt
+          echo "кубов ${{ inputs.cubes }}, сумма по: ${{ inputs.sum_regex }}" >> RUN.txt
           git init -q -b results/compute-${{ inputs.label }}
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
           git add . && git commit -qm "Compute ${{ inputs.label }}: прогон ${{ github.run_id }}"
