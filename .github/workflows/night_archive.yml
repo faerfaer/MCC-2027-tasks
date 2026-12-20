@@ -1,0 +1,234 @@
+name: NightArchive
+
+# Ночной тест на архиве присланных задач MCC (приказ Главкома 20.12 14:45, слово владельца 14:43–14:45). Запуск — Главком по слову владельца.
+# prep: машина сама скачивает записи Zenodo 2020–2023 (Track 1/MC; записи MCC 2024 14969231 и 14249068 запрещены и отвергаются),
+#   нормализованный sha256 (.github/ci/night_prep.py), выбрасывает совпавшие с нашими задачами (все *.cnf* этого репозитория) и дубликаты,
+#   выбирает N случайных (зерно). Наружу — только «условный номер | sha256 | размер | перем. | клауз». Файлы — артефакт на 1 сутки.
+# run_lisa / run_new: Лиза (bin/main1912) и новая сборка (kernel/build_competition.sh на new_ref + engine2_add из bin/e2exp), лимит
+#   hours, одна задача на машину, память по дереву процессов (cgroup). Наружу — по условному номеру: решено/нет, время, число.
+# collect: сверка двух решателей; расхождение числа = стоп и разбор (DIFF.txt). Оговорка: часть задач 2024 могла попасть в выборку —
+#   мы их не опознаём и не разбираем (решение владельца).
+
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Имя прогона (ветка results/night-<label>)"
+        default: "arch200"
+      records:
+        description: "Записи Zenodo через запятую (2020–2023; 2024 запрещены)"
+        default: "10004947,10006441,10014715,10012822"
+      n:
+        description: "Сколько случайных задач"
+        default: "200"
+      seed:
+        description: "Зерно выборки"
+        default: "20261220"
+      hours:
+        description: "Часов на задачу (0,27778 ч = 1000 с)"
+        default: "0.27778"
+      mem:
+        description: "Потолок памяти дерева процессов, ГиБ"
+        default: "15"
+      new_ref:
+        description: "Ветка/коммит MCC-2027 новой сборки (kernel/build_competition.sh)"
+        default: "int/e2-route"
+      new_args:
+        description: "Ключи новой сборки после --time-limit (подтверждает Интеграция)"
+        default: "--e2 --route-plan BG --root-pool 0.15 --circ-enum --csp-count"
+      max_parallel:
+        description: "Машин одновременно на каждый решатель (сумма ≤ 20)"
+        default: "10"
+
+permissions:
+  contents: write
+
+jobs:
+  prep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tasks
+      - name: Скачать, нормализовать, отсеять, выбрать
+        env:
+          RECS: ${{ inputs.records }}
+        run: |
+          df -h . | tail -1
+          python3 tasks/.github/ci/night_prep.py --ours tasks --records "$RECS" --n ${{ inputs.n }} --seed ${{ inputs.seed }} --work "$RUNNER_TEMP/dl" --sel sel
+          mkdir -p night/arch && mv sel/*.cnf.xz night/arch/
+          ls night/arch | wc -l
+      - name: Матрица
+        id: m
+        run: |
+          python3 -c "import json,os; ids=[f'night/arch/{f[:3]}' for f in sorted(os.listdir('night/arch'))]; open(os.environ['GITHUB_OUTPUT'],'a').write('matrix='+json.dumps({'include':[{'id':i} for i in ids]})+'\n'); print(len(ids))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: night-sel
+          retention-days: 1
+          path: |
+            night
+            mapping.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: night-list
+          path: list.csv
+
+  build_new:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.new_ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: bin/e2exp
+          token: ${{ secrets.MCC_READ }}
+          path: e2
+      - name: Конкурсная сборка новой версии
+        run: |
+          cd mcc
+          if bash kernel/build_competition.sh > /tmp/build.log 2>&1; then tail -2 /tmp/build.log; else tail -20 /tmp/build.log; exit 1; fi
+          mkdir -p ../new && cp build/compete/lisa27 ../new/lisa27
+          cp ../e2/engine2expadd ../new/engine2_add && chmod +x ../new/*
+          git rev-parse HEAD > ../new/REF.txt; sha256sum ../new/lisa27 ../new/engine2_add | tee -a ../new/REF.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: night-new
+          retention-days: 1
+          path: new
+
+  run_lisa:
+    needs: prep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    name: lisa27 ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          path: tasks
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: main
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+          sparse-checkout: stand
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: bin/main1912
+          token: ${{ secrets.MCC_READ }}
+          path: bin
+      - uses: actions/download-artifact@v4
+        with:
+          name: night-sel
+          path: sel
+      - name: Решатель
+        env:
+          TID: ${{ matrix.id }}
+        run: bash tasks/.github/ci/night_run.sh lisa27 "bin/lisa27 @FILE@ --time-limit TL" "${{ inputs.hours }}" "${{ inputs.mem }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nl-${{ strategy.job-index }}
+          path: night__*.csv
+
+  run_new:
+    needs: [prep, build_new]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.prep.outputs.matrix) }}
+    name: new ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          path: tasks
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: main
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+          sparse-checkout: stand
+      - uses: actions/download-artifact@v4
+        with:
+          name: night-new
+          path: bin
+      - uses: actions/download-artifact@v4
+        with:
+          name: night-sel
+          path: sel
+      - name: Решатель
+        env:
+          TID: ${{ matrix.id }}
+        run: |
+          chmod +x bin/*
+          bash tasks/.github/ci/night_run.sh new "bin/lisa27 @FILE@ --time-limit TL ${{ inputs.new_args }}" "${{ inputs.hours }}" "${{ inputs.mem }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nn-${{ strategy.job-index }}
+          path: night__*.csv
+
+  collect:
+    needs: [run_lisa, run_new]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          pattern: n[ln]-*
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: night-list
+          path: parts
+      - name: Сверка и ветка results/night-<label>
+        run: |
+          mkdir out && cd out && cp ../parts/list.csv .
+          python3 - <<'PY'
+          import csv, glob, os
+          csv.field_size_limit(10**9)
+          by = {}
+          for f in sorted(glob.glob('../parts/night__*.csv')):
+              s = os.path.basename(f).split('__')[1]
+              by.setdefault(s, []).extend(csv.DictReader(open(f, newline='')))
+          keep = ['номер', 'result', 'status', 'count', 'time_s', 'rc', 'peak_mb', 'oom_kill']
+          for s, rows in by.items():
+              for r in rows: r['номер'] = r['id'].split('/')[-1]
+              rows.sort(key=lambda r: r['номер'])
+              w = csv.DictWriter(open(f'{s}.csv', 'w', newline=''), fieldnames=keep, extrasaction='ignore'); w.writeheader(); w.writerows(rows)
+              print(s, len(rows), 'строк, решено', sum(1 for r in rows if r.get('count')))
+          L = {r['номер']: r for r in by.get('lisa27', [])}; N = {r['номер']: r for r in by.get('new', [])}
+          diff = [k for k in L if k in N and L[k].get('count') and N[k].get('count') and L[k]['count'] != N[k]['count']]
+          both = sum(1 for k in L if k in N and L[k].get('count') and N[k].get('count'))
+          only_l = sorted(k for k in L if L[k].get('count') and not (N.get(k) or {}).get('count'))
+          only_n = sorted(k for k in N if N[k].get('count') and not (L.get(k) or {}).get('count'))
+          with open('DIFF.txt', 'w') as f:
+              f.write(f'решили оба: {both}\nРАСХОЖДЕНИЙ ЧИСЛА: {len(diff)} {diff}\nтолько Лиза: {len(only_l)} {only_l}\nтолько новая: {len(only_n)} {only_n}\n')
+          print(open('DIFF.txt').read())
+          PY
+          printf 'прогон %s\nзаписи %s, N %s, зерно %s\nлимит %s ч, %s ГиБ\nновая сборка %s, ключи %s\nОговорка: часть задач 2024 могла попасть в выборку; не опознаём и не разбираем (решение владельца).\n' \
+            "${{ github.run_id }}" "${{ inputs.records }}" "${{ inputs.n }}" "${{ inputs.seed }}" "${{ inputs.hours }}" "${{ inputs.mem }}" "${{ inputs.new_ref }}" "${{ inputs.new_args }}" > RUN.txt
+          git init -q -b results/night-${{ inputs.label }}
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          git add . && git commit -qm "Ночной тест на архиве ${{ inputs.label }}: прогон ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/night-${{ inputs.label }}
