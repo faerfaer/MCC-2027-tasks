@@ -1,0 +1,205 @@
+name: Compute
+
+# Поток Compute (приказ Главкома 20.12 11:24): запуск своих программ исполнителей (ecount, padoa, ccount3, bcsp, cut, …)
+# на списке задач — одна задача на машину, до 20 машин, до 5,5 ч на задачу.
+# Код программ — в закрытой ветке MCC-2027 (по умолчанию tools/compute): каталог <tool>/ с build.sh,
+# сборка из исходников здесь же, на машине. Файлы задач *.cnf никуда не коммитятся: распаковка только на машине.
+# Наружу (ветка results/compute-<label>) — только строки результата из stdout (по шаблону result_regex), код, время, пик памяти.
+# Полный stdout/stderr — в артефактах прогона. Запуск — только по слову владельца (правило 7: один прогон стенда за раз).
+# Шаблон команды args: @FILE@ — распакованный .cnf, @DIR@ — каталог программы, @OUT@ — каталог для доп. вывода (в артефакт).
+
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Имя прогона (ветка results/compute-<label>)"
+        default: "c1"
+      tool:
+        description: "Каталог программы в ветке src_ref (там build.sh)"
+        default: "ecount"
+      args:
+        description: "Команда: @DIR@/<бинарник> … @FILE@ … (@OUT@ — каталог для доп. вывода)"
+        default: "@DIR@/ecount @FILE@ 1000000"
+      src_ref:
+        description: "Закрытая ветка MCC-2027 с исходниками программ"
+        default: "tools/compute"
+      ids:
+        description: "Задачи (id из разметки v2.1) через запятую"
+        default: ""
+      ids_file:
+        description: "Или список файлом из ветки stand/glavkom-1712 MCC-2027 (ids/…)"
+        default: ""
+      hours:
+        description: "Часов на задачу (≤ 5,5: предел задания Actions — 6 ч)"
+        default: "2"
+      mem:
+        description: "Потолок памяти дерева процессов, ГиБ (на машине 16 ГБ)"
+        default: "14"
+      result_regex:
+        description: "Какие строки stdout публиковать (регулярное выражение Python)"
+        default: "^(ЧИСЛО|МОДЕЛЕЙ|ВНЕ_КЛАУЗ|ПЛОХИХ|ПРЕРВАНО|ПОТОЛОК|ПЕРЕМ_В_КЛАУЗАХ|РЕЗУЛЬТАТ|s |c s )"
+      max_parallel:
+        description: "Машин одновременно (≤ 20 — предел учётной записи)"
+        default: "20"
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: main
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+          sparse-checkout: stand
+      - uses: actions/checkout@v4
+        if: inputs.ids_file != ''
+        with:
+          repository: faerfaer/MCC-2027
+          ref: stand/glavkom-1712
+          token: ${{ secrets.MCC_READ }}
+          path: lists
+          sparse-checkout: ids
+      - name: Задачи
+        id: m
+        env:
+          IDS: ${{ inputs.ids }}
+          IDS_FILE: ${{ inputs.ids_file }}
+          HOURS: ${{ inputs.hours }}
+          MAXP: ${{ inputs.max_parallel }}
+          TOOL: ${{ inputs.tool }}
+        run: |
+          python3 - <<'PY'
+          import csv, json, os, re, sys
+          known = {r['id'] for r in csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv'))}
+          ids = [x.strip() for x in os.environ['IDS'].split(',') if x.strip()]
+          if os.environ['IDS_FILE']:
+              ids += [x.strip() for x in open(os.path.join('lists/ids', os.environ['IDS_FILE'])).read().replace('\n', ',').split(',') if x.strip()]
+          ids = list(dict.fromkeys(ids))
+          bad = [x for x in ids if x not in known]
+          for x in bad: print(f"::error title=Нет задачи::{x} нет в разметке v2.1")
+          if '2024' in ','.join(ids): print("::error title=2024::задачи 2024 не трогаем"); sys.exit(1)
+          if not re.fullmatch(r'[A-Za-z0-9_.-]+', os.environ['TOOL']): print("::error title=tool::недопустимое имя"); sys.exit(1)
+          if float(os.environ['HOURS']) > 5.5: print("::error title=Лимит::hours > 5,5"); sys.exit(1)
+          if int(os.environ['MAXP']) > 20: print("::error title=Лимит::max_parallel > 20"); sys.exit(1)
+          if bad or not ids: sys.exit(1)
+          if len(ids) > 256: print("::error title=Много::больше 256 задач — разбей на два прогона"); sys.exit(1)
+          print(len(ids), 'задач')
+          open(os.environ['GITHUB_OUTPUT'], 'a').write('matrix=' + json.dumps({'include': [{'id': i} for i in ids]}) + '\n')
+          PY
+
+  run:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: ${{ inputs.tool }} ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.src_ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: src
+      - name: Сборка из исходников
+        env:
+          TOOL: ${{ inputs.tool }}
+        run: |
+          sudo apt-get install -y -q libgmp-dev >/dev/null 2>&1 || true
+          test -f "src/$TOOL/build.sh" || { echo "::error title=Нет программы::src/$TOOL/build.sh"; exit 1; }
+          (cd "src/$TOOL" && bash build.sh)
+          sha256sum src/$TOOL/*.c src/$TOOL/*.cpp src/$TOOL/*.py 2>/dev/null | tee sources.sha256 || true
+      - name: Память по дереву процессов (cgroup v2), подкачка выключена
+        run: |
+          sudo swapoff -a || true
+          sudo mkdir -p /sys/fs/cgroup/stand/base
+          echo "+memory +pids" | sudo tee /sys/fs/cgroup/stand/cgroup.subtree_control >/dev/null
+          sudo chown -R "$(id -u):$(id -g)" /sys/fs/cgroup/stand
+          free -g | head -2; nproc
+      - name: Запуск
+        env:
+          TID: ${{ matrix.id }}
+          TOOL: ${{ inputs.tool }}
+          ARGS: ${{ inputs.args }}
+          RX: ${{ inputs.result_regex }}
+        run: |
+          sudo sh -c "echo $$ > /sys/fs/cgroup/stand/base/cgroup.procs"
+          SAFE=$(echo "$TID" | tr '/' '_'); echo "$SAFE" > safe.txt
+          F=$(ls tasks/$TID.cnf* 2>/dev/null | head -1)
+          test -n "$F" || { echo "::error title=Нет файла::$TID"; exit 1; }
+          W="$RUNNER_TEMP/w"; mkdir -p "$W" out
+          case "$F" in *.xz) xz -dc "$F" > "$W/task.cnf";; *.bz2) bzip2 -dc "$F" > "$W/task.cnf";; *.gz) gzip -dc "$F" > "$W/task.cnf";; *) cp "$F" "$W/task.cnf";; esac
+          MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))")
+          TL=$(python3 -c "print(int(float('${{ inputs.hours }}')*3600))")
+          C=$(printf '%s' "$ARGS" | sed -e "s#@FILE@#$W/task.cnf#g" -e "s#@DIR@#$PWD/src/$TOOL#g" -e "s#@OUT@#$PWD/out#g")
+          echo "команда: $C"
+          S=$(date +%s.%N)
+          RC=0; python3 tasks/.github/ci/cgrun.py --mem-mb $MB --peaks peak.tsv --tag "$SAFE" -- timeout -s TERM -k 30 $TL /bin/sh -c "$C" > stdout.txt 2> stderr.txt || RC=$?
+          E=$(date +%s.%N)
+          python3 - "$SAFE" "$RC" "$S" "$E" <<'PY'
+          import csv, os, re, sys
+          safe, rc, s, e = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4])
+          rx = re.compile(os.environ['RX'])
+          lines = [l.rstrip('\n') for l in open('stdout.txt', errors='replace') if rx.search(l)]
+          pk = {'peak_mb': '', 'oom_kill': ''}
+          if os.path.exists('peak.tsv'):
+              for l in open('peak.tsv'):
+                  p = l.rstrip('\n').split('\t')
+                  if len(p) >= 3: pk = {'peak_mb': p[1], 'oom_kill': p[2]}
+          r = {'id': os.environ['TID'], 'tool': os.environ['TOOL'], 'rc': rc, 'time_s': f'{e - s:.1f}', **pk,
+               'timeout': '1' if rc in ('124', '137') and e - s >= float('${{ inputs.hours }}') * 3600 - 5 else '0',
+               'result': ' | '.join(lines)[:4000]}
+          w = csv.DictWriter(open(f'{os.environ["TOOL"]}__{safe}.csv', 'w', newline=''), fieldnames=r.keys()); w.writeheader(); w.writerow(r)
+          print(r)
+          PY
+          tar -cf "full_${SAFE}.tar" stdout.txt stderr.txt sources.sha256 out 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cp-${{ strategy.job-index }}
+          path: |
+            *__*.csv
+            full_*.tar
+
+  collect:
+    needs: run
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          pattern: cp-*
+          merge-multiple: true
+      - name: Ветка results/compute-<label>
+        env:
+          TOOL: ${{ inputs.tool }}
+        run: |
+          mkdir out && cd out
+          python3 - <<'PY'
+          import csv, glob, os
+          csv.field_size_limit(10**9)
+          rows = []
+          for f in sorted(glob.glob('../parts/*__*.csv')): rows += list(csv.DictReader(open(f, newline='')))
+          if rows:
+              w = csv.DictWriter(open(f'{os.environ["TOOL"]}.csv', 'w', newline=''), fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+          print(len(rows), 'строк')
+          PY
+          printf 'прогон %s\nпрограмма %s (ветка %s)\nкоманда %s\nлимит %s ч, %s ГиБ по дереву процессов, одна задача на машину\nзадачи: %s %s\n' \
+            "${{ github.run_id }}" "${{ inputs.tool }}" "${{ inputs.src_ref }}" "${{ inputs.args }}" "${{ inputs.hours }}" "${{ inputs.mem }}" "${{ inputs.ids }}" "${{ inputs.ids_file }}" > RUN.txt
+          git init -q -b results/compute-${{ inputs.label }}
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          git add . && git commit -qm "Compute ${{ inputs.label }}: прогон ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/compute-${{ inputs.label }}
