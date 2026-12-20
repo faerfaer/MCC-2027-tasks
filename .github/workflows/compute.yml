@@ -96,7 +96,7 @@ jobs:
           bad = [x for x in ids if x not in known]
           for x in bad: print(f"::error title=Нет задачи::{x} нет в разметке v2.1")
           if '2024' in ','.join(ids): print("::error title=2024::задачи 2024 не трогаем"); sys.exit(1)
-          if not re.fullmatch(r'[A-Za-z0-9_.-]+', os.environ['TOOL']): print("::error title=tool::недопустимое имя"); sys.exit(1)
+          if not re.fullmatch(r'[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)?', os.environ['TOOL']) or '..' in os.environ['TOOL']: print("::error title=tool::недопустимое имя"); sys.exit(1)
           if float(os.environ['HOURS']) > 5.5: print("::error title=Лимит::hours > 5,5"); sys.exit(1)
           if int(os.environ['MAXP']) > 20: print("::error title=Лимит::max_parallel > 20"); sys.exit(1)
           if bad or not ids: sys.exit(1)
@@ -135,6 +135,7 @@ jobs:
           TOOL: ${{ inputs.tool }}
         run: |
           sudo apt-get install -y -q libgmp-dev >/dev/null 2>&1 || true
+          python3 -c 'import numpy' 2>/dev/null || python3 -m pip install -q --break-system-packages numpy >/dev/null 2>&1 || true
           test -f "src/$TOOL/build.sh" || { echo "::error title=Нет программы::src/$TOOL/build.sh"; exit 1; }
           (cd "src/$TOOL" && bash build.sh)
           sha256sum src/$TOOL/*.c src/$TOOL/*.cpp src/$TOOL/*.py 2>/dev/null | tee sources.sha256 || true
@@ -185,7 +186,7 @@ jobs:
           r = {'id': os.environ['TID'], 'cube': cube, 'ncubes': os.environ['NC'], 'tool': os.environ['TOOL'], 'rc': rc, 'time_s': f'{e - s:.1f}', **pk,
                'timeout': '1' if rc in ('124', '137') and e - s >= float(os.environ['HOURS']) * 3600 - 5 else '0',
                'result': ' | '.join(lines)[:4000]}
-          w = csv.DictWriter(open(f'{os.environ["TOOL"]}__{safe}.csv', 'w', newline=''), fieldnames=r.keys()); w.writeheader(); w.writerow(r)
+          w = csv.DictWriter(open(f'{os.environ["TOOL"].replace("/", "_")}__{safe}.csv', 'w', newline=''), fieldnames=r.keys()); w.writeheader(); w.writerow(r)
           print(r)
           PY
           }
@@ -226,7 +227,7 @@ jobs:
           rows = []
           for f in sorted(glob.glob('../parts/*__*.csv')): rows += list(csv.DictReader(open(f, newline='')))
           if rows:
-              w = csv.DictWriter(open(f'{os.environ["TOOL"]}.csv', 'w', newline=''), fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+              w = csv.DictWriter(open(f'{os.environ["TOOL"].replace("/", "_")}.csv', 'w', newline=''), fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
           print(len(rows), 'строк')
           # сумма по кубам: задача решена, только если ВСЕ N кубов дали rc=0 и ровно одну строку с числом
           srx = os.environ.get('SRX', '')
