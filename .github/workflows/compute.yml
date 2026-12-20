@@ -152,6 +152,7 @@ jobs:
           TOOL: ${{ inputs.tool }}
           ARGS: ${{ inputs.args }}
           RX: ${{ inputs.result_regex }}
+          SRXR: ${{ inputs.sum_regex }}
           SLOT: ${{ matrix.slot }}
           NC: ${{ inputs.cubes }}
           PER: ${{ inputs.per_machine }}
@@ -176,7 +177,7 @@ jobs:
             python3 - "$SAFE" "$RC" "$S" "$E" "$CUBE" "$D" <<'PY'
           import csv, os, re, sys
           safe, rc, s, e, cube, d = sys.argv[1], sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), sys.argv[5], sys.argv[6]
-          rx = re.compile(os.environ['RX'])
+          rx = re.compile(os.environ['RX'] + ('|' + os.environ['SRXR'] if os.environ.get('SRXR') else ''))  # строки суммы публикуются всегда (20.12: №072 потерял ЧАСТИ из-за шаблона по умолчанию)
           lines = [l.rstrip('\n') for l in open(f'{d}/stdout.txt', errors='replace') if rx.search(l)]
           pk = {'peak_mb': '', 'oom_kill': ''}
           if os.path.exists(f'{d}/peak.tsv'):
