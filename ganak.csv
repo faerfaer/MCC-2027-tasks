@@ -1,0 +1,8 @@
+id,family,result,status,count,log10,time_s,rc,reason
+2026/track1/076,F11,TIMEOUT,,,,7200.02,,время
+2026/track1/078,F11,TIMEOUT,,,,7200.02,,время
+2026/track1/081,F11,TIMEOUT,,,,7200.02,,время
+2026/track1/082,F11,TIMEOUT,,,,7200.01,,время
+2026/track1/083,F11,TIMEOUT,,,,7200.03,,время
+2026/track1/084,F11,TIMEOUT,,,,7200.03,,время
+2026/track1/085,F11,TIMEOUT,,,,7200.01,,время
