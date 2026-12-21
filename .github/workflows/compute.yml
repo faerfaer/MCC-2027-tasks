@@ -23,6 +23,9 @@ on:
       src_ref:
         description: "Закрытая ветка MCC-2027 с исходниками программ"
         default: "tools/compute"
+      bin_ref:
+        description: "Необязательно: ветка MCC-2027 с готовыми бинарниками и SHA256SUMS (например bin/e2exp); путь — @BIN@"
+        default: ""
       ids:
         description: "Задачи (id из разметки v2.1) через запятую"
         default: ""
@@ -130,7 +133,17 @@ jobs:
           ref: ${{ inputs.src_ref }}
           token: ${{ secrets.MCC_READ }}
           path: src
-      - name: Сборка из исходников
+      - uses: actions/checkout@v4
+        if: ${{ inputs.bin_ref != '' }}
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.bin_ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: binref
+      - name: Проверка бинарников (SHA256SUMS)
+        if: ${{ inputs.bin_ref != '' }}
+        run: |
+          cd binref && sha256sum -c SHA256SUMS && chmod +x $(awk '{print $2}' SHA256SUMS) && rm -rf .git
         env:
           TOOL: ${{ inputs.tool }}
         run: |
@@ -169,7 +182,7 @@ jobs:
           FIRST=$(( SLOT * PER )); LAST=$(( FIRST + PER - 1 )); [ $LAST -ge $NC ] && LAST=$(( NC - 1 ))
           one() {
             CUBE=$1; SAFE=$(echo "$TID" | tr '/' '_')_k$CUBE; D="c$CUBE"; mkdir -p "$D" "out/$D"
-            C=$(printf '%s' "$ARGS" | sed -e "s#@FILE@#$W/task.cnf#g" -e "s#@DIR@#$PWD/src/$TOOL#g" -e "s#@OUT@#$PWD/out/$D#g" -e "s#@CUBE@#$CUBE#g" -e "s#@NCUBES@#$NC#g")
+            C=$(printf '%s' "$ARGS" | sed -e "s#@FILE@#$W/task.cnf#g" -e "s#@DIR@#$PWD/src/$TOOL#g" -e "s#@OUT@#$PWD/out/$D#g" -e "s#@CUBE@#$CUBE#g" -e "s#@NCUBES@#$NC#g" -e "s#@BIN@#$PWD/binref#g")
             echo "куб $CUBE: $C"
             S=$(date +%s.%N)
             RC=0; python3 tasks/.github/ci/cgrun.py --mem-mb $MB --peaks "$D/peak.tsv" --tag "$SAFE" -- timeout -s TERM -k 30 $TL /bin/sh -c "$C" > "$D/stdout.txt" 2> "$D/stderr.txt" || RC=$?
