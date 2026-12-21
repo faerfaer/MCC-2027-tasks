@@ -39,6 +39,9 @@ on:
       ids:
         description: "Только эти задачи: короткие id <год>/wide/wNNNN через запятую или пробел. Пусто — все"
         default: ""
+      machines:
+        description: "Машин на прогон (всего на все счётчики). Частей на счётчик = min(10, machines / счётчиков)"
+        default: "20"
 
 concurrency:
   group: widestand
@@ -177,15 +180,38 @@ jobs:
           path: sel/proj.csv
           retention-days: 1
 
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      parts: ${{ steps.m.outputs.parts }}
+    steps:
+      - id: m
+        env:
+          SOLVERS: ${{ inputs.solvers }}
+          MACHINES: ${{ inputs.machines }}
+        run: |
+          python3 - <<'PYX'
+          import json, os, sys
+          ok = ['lisa', 'integ', 'ganak']
+          sv = [s.strip() for s in os.environ['SOLVERS'].split(',') if s.strip()]
+          bad = [s for s in sv if s not in ok]
+          for b in bad: print(f"::error title=Нет счётчика::{b}")
+          if bad or not sv: sys.exit(1)
+          parts = max(1, min(10, int(os.environ['MACHINES'] or 20) // len(sv)))
+          m = [{'solver': s, 'part': str(p)} for s in sv for p in range(parts)]
+          print(len(sv), 'счётчиков ×', parts, 'частей =', len(m), 'машин')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('matrix=' + json.dumps({'include': m}) + '\n'); f.write(f'parts={parts}\n')
+          PYX
+
   run:
-    needs: prepare
+    needs: [prepare, plan]
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     strategy:
       fail-fast: false
-      matrix:
-        solver: [lisa, integ, ganak]
-        part: ["0","1","2","3","4","5","6","7","8","9"]
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - name: Нужен ли этот счётчик
         id: need
@@ -220,6 +246,8 @@ jobs:
         run: |
           (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
           if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано"; else echo "::error title=Сборка::не собрано"; exit 1; fi
+          # маршрут --e2 ищет engine2_add рядом со счётчиком; без него маршрут молча пропускается (урок 21.12)
+          if [ -f kernel/engine2/build_engine2_add.sh ]; then if bash kernel/engine2/build_engine2_add.sh >/tmp/build_e2.log 2>&1; then echo "engine2_add собран"; sha256sum build/engine2_add; else echo "::warning title=engine2_add::не собран — маршрут --e2 на этом прогоне не работает"; fi; fi
       - uses: actions/checkout@v4
         if: steps.need.outputs.go == '1' && inputs.ids_file != ''
         with:
@@ -243,7 +271,7 @@ jobs:
               only|=set(open("lists/ids/${{ inputs.ids_file }}").read().replace(',',' ').split())
           mine=[]
           for i,r in enumerate(rows):
-              if i%10!=part: continue
+              if i%int("${{ needs.plan.outputs.parts }}")!=part: continue
               year=r['id'].split('/')[1]
               short=f"{year}/wide/w{i:04d}"
               if only and short not in only: continue
