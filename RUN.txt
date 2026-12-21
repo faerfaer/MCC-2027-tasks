@@ -1,0 +1,6 @@
+прогон 50718671574
+программа reshatel_tree (ветка tools/compute)
+команда CUBE=@CUBE@ NCUBES=@NCUBES@ E2=@BIN@/engine2exp MEM_MB=3000 bash @DIR@/cube_e2.sh @FILE@ 300
+лимит 0.3 ч, 6 ГиБ по дереву процессов, одна задача на машину
+задачи: 2026/track1/013 
+кубов 2, сумма по: ЧАСТЬ (\d+)
