@@ -144,6 +144,7 @@ jobs:
         if: ${{ inputs.bin_ref != '' }}
         run: |
           cd binref && sha256sum -c SHA256SUMS && chmod +x $(awk '{print $2}' SHA256SUMS) && rm -rf .git
+      - name: Сборка из исходников
         env:
           TOOL: ${{ inputs.tool }}
         run: |
