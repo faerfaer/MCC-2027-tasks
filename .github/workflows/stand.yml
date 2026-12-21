@@ -119,6 +119,8 @@ jobs:
         run: |
           (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
           if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано"; else echo "::error title=Сборка::не собрано (исходники в журнал не выводятся)"; exit 1; fi
+          # маршрут --e2 ищет engine2_add рядом со счётчиком; без него маршрут молча пропускается (урок 21.12)
+          if [ -f kernel/engine2/build_engine2_add.sh ]; then if bash kernel/engine2/build_engine2_add.sh >/tmp/build_e2.log 2>&1; then echo "engine2_add собран"; sha256sum build/engine2_add; else echo "::warning title=engine2_add::не собран — маршрут --e2 на этом прогоне не работает"; fi; fi
       # sup (SUP_PROGRAM.md, этап 1): своя сборка, без внешних библиотек; Ganak / d4 считают его выход
       - name: Сборка sup
         if: steps.need.outputs.go == '1' && (matrix.solver == 'supganak' || matrix.solver == 'supganakshow' || matrix.solver == 'supd4' || matrix.solver == 'supcert' || matrix.solver == 'supwcert')
