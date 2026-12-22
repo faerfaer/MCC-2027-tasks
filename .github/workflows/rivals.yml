@@ -1,0 +1,165 @@
+name: Rivals
+run-name: "Rivals · ${{ inputs.label }} · ${{ inputs.sec }} с"
+
+# Соперники-судьи на наших задачах (приказ Главкома 22.12 14:52–14:57, слово владельца): SharpSAT-TD, TiDiDi, Cara.
+# Собираются на машине из их публичных исходников (закреплённые коммиты), в наш код ничего не берётся; сборка хранится
+# в кэше Actions этого репозитория (ключ — коммиты). Сначала проба на задачах с известным числом, затем список ids.
+# Наружу (ветка results/rivals-<label>): rivals.csv — задача, соперник, код, секунды, число. Одна машина.
+
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Имя итога: ветка results/rivals-<label>"
+        default: "r1"
+      ids:
+        description: "Задачи через пробел (год/track1/NNN); пусто — только сборка и проба"
+        default: ""
+      sec:
+        description: "Секунд на задачу каждому сопернику"
+        default: "30"
+      probe:
+        description: "Проба: задача=число через пробел"
+        default: "2026/track1/000=14 2026/track1/021=37854886389693351111 2026/track1/119=1000000"
+      solvers:
+        description: "Кого запускать"
+        default: "sharpsattd tididi cara"
+      rebuild:
+        description: "1 — собрать заново, мимо кэша"
+        default: "0"
+
+permissions:
+  contents: read
+
+env:
+  SSTD_REPO: https://github.com/Laakeri/sharpsat-td
+  SSTD_SHA: 0c234c1
+  TDD_REPO: https://github.com/Tractables/tididi-cnf
+  TDD_SHA: e7a379a
+  CARA_REPO: https://github.com/Illner/Hydra
+  CARA_SHA: ""
+
+jobs:
+  rivals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: rivals
+          key: rivals-v1-${{ env.SSTD_SHA }}-${{ env.TDD_SHA }}-${{ inputs.rebuild == '1' && github.run_id || 'k' }}
+      - name: Пакеты для сборки
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libgmp-dev libmpfr-dev libboost-all-dev cmake >/dev/null
+      - name: Сборка SharpSAT-TD
+        if: steps.cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p rivals/sharpsattd /tmp/b && cd /tmp/b
+          git clone -q "$SSTD_REPO" sstd && cd sstd && git checkout -q "$SSTD_SHA"
+          (./setupdev.sh static) > /tmp/sstd.log 2>&1 || { tail -40 /tmp/sstd.log; exit 1; }
+          cp bin/sharpSAT bin/flow_cutter_pace17 "$GITHUB_WORKSPACE/rivals/sharpsattd/"
+          git rev-parse HEAD > "$GITHUB_WORKSPACE/rivals/sharpsattd/COMMIT"; ls -la "$GITHUB_WORKSPACE/rivals/sharpsattd"
+      - name: Сборка TiDiDi
+        if: steps.cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p rivals/tididi /tmp/b && cd /tmp/b
+          git clone -q "$TDD_REPO" tdd && cd tdd && git checkout -q "$TDD_SHA"
+          sed -n 1,80p docs/building.md 2>/dev/null || true
+          (cargo build --release) > /tmp/tdd.log 2>&1 || { tail -60 /tmp/tdd.log; exit 1; }
+          cp target/release/tididi "$GITHUB_WORKSPACE/rivals/tididi/"
+          git rev-parse HEAD > "$GITHUB_WORKSPACE/rivals/tididi/COMMIT"; ls -la "$GITHUB_WORKSPACE/rivals/tididi"
+          ./target/release/tididi --help 2>&1 | head -60 || true
+          sed -n 1,60p docs/limits.md 2>/dev/null || true
+      - name: Сборка Cara
+        if: steps.cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p rivals/cara /tmp/b && cd /tmp/b
+          git clone -q "$CARA_REPO" hydra && cd hydra
+          if [ -n "$CARA_SHA" ]; then git checkout -q "$CARA_SHA"; fi
+          ls scripts; chmod +x scripts/*.sh
+          (./scripts/cara.sh --release) > /tmp/cara.log 2>&1 || { tail -80 /tmp/cara.log; exit 1; }
+          find build_cara -maxdepth 3 -type f -perm -u+x | head -20
+          cp build_cara/Release/Cara/Cara "$GITHUB_WORKSPACE/rivals/cara/"
+          # разделяемые библиотеки из дерева исходников (PaToH, KaHyPar, Boost), если нужны
+          ldd build_cara/Release/Cara/Cara | grep -v 'linux-vdso\|/lib/x86_64\|/lib64' || true
+          for l in $(ldd build_cara/Release/Cara/Cara | awk '/=> \/tmp\/b/{print $3}'); do cp "$l" "$GITHUB_WORKSPACE/rivals/cara/"; done
+          git rev-parse HEAD > "$GITHUB_WORKSPACE/rivals/cara/COMMIT"; ls -la "$GITHUB_WORKSPACE/rivals/cara"
+          "$GITHUB_WORKSPACE/rivals/cara/Cara" 2>&1 | head -40 || true
+      - name: Что собрано
+        run: |
+          for s in sharpsattd/sharpSAT sharpsattd/flow_cutter_pace17 tididi/tididi cara/Cara; do
+            if [ -x "rivals/$s" ]; then echo "есть: $s $(sha256sum rivals/$s | cut -c1-16) коммит $(cat rivals/$(dirname $s)/COMMIT | cut -c1-10)"; else echo "::warning title=Не собрано::$s"; fi
+          done | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Проба и прогон
+        env:
+          IDS: ${{ inputs.ids }}
+          SEC: ${{ inputs.sec }}
+          PROBE: ${{ inputs.probe }}
+          SOLVERS: ${{ inputs.solvers }}
+        run: |
+          mkdir -p out
+          python3 - <<'PY'
+          import csv, os, re, subprocess, time, lzma, shutil, signal, tempfile, concurrent.futures as cf
+          R = os.path.abspath('rivals'); sec = int(os.environ['SEC'])
+          def cmd(s, f, w, t):
+              if s == 'sharpsattd': return (f'./sharpSAT -decot {max(1, min(120, t // 6))} -decow 100 -tmpdir {w} -cs 3500 {f}', R + '/sharpsattd')
+              if s == 'tididi':     return (f'./tididi {f}', R + '/tididi')
+              if s == 'cara':       return (f'LD_LIBRARY_PATH=. ./Cara -cs -nsm 3 -i {f}', R + '/cara')
+          have = {'sharpsattd': 'sharpsattd/sharpSAT', 'tididi': 'tididi/tididi', 'cara': 'cara/Cara'}
+          solvers = [s for s in os.environ['SOLVERS'].split() if s in have and os.access(f'{R}/{have[s]}', os.X_OK)]
+          rx = re.compile(r'(?:c s exact arb int|^s mc|model count:)\s*(\d+)\s*$', re.M)
+          def run(s, f, t):
+              w = tempfile.mkdtemp(); c, d = cmd(s, f, w, t); t0 = time.time()
+              p = subprocess.Popen(['/bin/sh', '-c', c], cwd=d, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', start_new_session=True)
+              try: out, _ = p.communicate(timeout=t); rc = p.returncode
+              except subprocess.TimeoutExpired:
+                  os.killpg(p.pid, signal.SIGKILL); out, _ = p.communicate(); rc = 'время'
+              shutil.rmtree(w, ignore_errors=True)
+              m = rx.findall(out); return rc, time.time() - t0, (m[-1] if m else ''), out
+          def unpack(i):
+              f = f'/tmp/t_{i.replace("/", "_")}.cnf'
+              with lzma.open(f'{i}.cnf.xz', 'rb') as a, open(f, 'wb') as b: shutil.copyfileobj(a, b)
+              return f
+          w = csv.writer(open('out/rivals.csv', 'w', newline='')); w.writerow(['id', 'solver', 'rc', 'sec', 'number', 'note'])
+          bad = 0
+          for pr in os.environ['PROBE'].split():
+              i, exp = pr.split('='); f = unpack(i)
+              for s in solvers:
+                  rc, t, n, out = run(s, f, 120)
+                  ok = (n == exp); bad += (not ok)
+                  print(f'ПРОБА {s} {i}: rc {rc}, {t:.1f} с, число {"= реестру" if ok else "НЕ ТО: " + (n or "нет")}')
+                  if not ok: print('\n'.join(out.splitlines()[-25:]))
+                  w.writerow([i, s, rc, f'{t:.1f}', n, 'проба: ' + ('= реестру' if ok else 'НЕ ТО')])
+              os.remove(f)
+          print('проба: несовпадений', bad)
+          ids = os.environ['IDS'].split()
+          for k, i in enumerate(ids):
+              if not os.path.exists(f'{i}.cnf.xz'): w.writerow([i, '', '', '', '', 'НЕТ ФАЙЛА']); continue
+              f = unpack(i)
+              with cf.ThreadPoolExecutor(len(solvers) or 1) as ex: res = list(ex.map(lambda s: (s, run(s, f, sec)), solvers))
+              for s, (rc, t, n, out) in res: w.writerow([i, s, rc, f'{t:.1f}', n, '']); print(f'{k + 1}/{len(ids)} {i} {s}: rc {rc}, {t:.1f} с, {"ЧИСЛО " + n[:40] if n else "нет"}', flush=True)
+              os.remove(f)
+          PY
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import csv, collections
+          rows = [r for r in csv.DictReader(open('out/rivals.csv')) if not r['note'].startswith('проба')]
+          c = collections.Counter(r['solver'] for r in rows if r['number']); t = collections.Counter(r['solver'] for r in rows if r['solver'])
+          for s in t: print(f'{s}: взято {c[s]} из {t[s]}:', ' '.join(r['id'].split('/')[-1] for r in rows if r['solver'] == s and r['number']))
+          PY
+      - name: Ветка с итогом
+        run: |
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          mkdir -p stand/rivals && cp out/rivals.csv stand/rivals/
+          { printf 'Rivals · %s · %s с\n' "${{ inputs.label }}" "${{ inputs.sec }}"; for d in sharpsattd tididi cara; do printf '%s %s\n' "$d" "$(cat rivals/$d/COMMIT 2>/dev/null || echo 'не собран')"; done; } > stand/rivals/RUN.txt
+          git add stand/rivals && git commit -qm "Rivals: ${{ inputs.label }}"
+          B="results/rivals-${{ inputs.label }}"
+          if git ls-remote --exit-code --heads origin "$B" >/dev/null 2>&1; then B="$B-${{ github.run_id }}"; echo "::warning title=Ветка занята::пишу в $B"; fi
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B"
+          echo "итог: ветка $B" | tee -a "$GITHUB_STEP_SUMMARY"
