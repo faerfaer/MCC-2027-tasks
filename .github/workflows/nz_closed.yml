@@ -17,7 +17,7 @@ on:
         default: "nz1"
       ref:
         description: "Ветка или полный хеш MCC-2027 (наш счётчик)"
-        default: "main"
+        default: "b702f2bd347c66e3cb3cf4f2f0228f2342c505b6"
       list_repo:
         description: "Где список: faerfaer/MCC-2027 (закрытый) или faerfaer/MCC-2027-tasks (проба на открытом наборе)"
         default: "faerfaer/MCC-2027"
@@ -38,7 +38,7 @@ on:
         default: "14"
       extra:
         description: "Ключи нашего счётчика (к --time-limit)"
-        default: "--e2 --route-plan BG --root-pool 0.15 --circ-enum --circ-cut --csp-count --color-count --sup-add-gc --padoa-elim --pair-csp --sdnf --latin-band --wide-split --uniq-count --pe-leaf 22 --early-fuse 0.2 --uniq-poor --pe-probe --medd-early --route-deadline"
+        default: "--e2 --route-plan BG --root-pool 0.15 --circ-enum --circ-cut --csp-count --color-count --sup-add-gc --padoa-elim --pair-csp --sdnf --latin-band --wide-split --uniq-count --pe-leaf 22 --early-fuse 0.2 --uniq-poor --pe-probe --medd-early --route-deadline --ham-front --perm-grid --kcol"
       rivals:
         description: "Соперники этапа 2"
         default: "ganak d4 sharpsattd tididi cara"
