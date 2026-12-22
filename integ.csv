@@ -1,0 +1,11 @@
+id,family,result,status,count,log10,time_s,rc,peak_mb,oom_kill
+2020/track1/mc2020_track1_154,F10,NO_ANSWER,,,,0.03,2,1,0
+2021/track1/mc2021_track1_013,F22,NO_ANSWER,,,,0.04,2,1,0
+2023/track1/mc2023_track1_041,F22,NO_ANSWER,,,,0.04,2,1,0
+2025/track1/mc2025_track1_141,F18,NO_ANSWER,,,,0.04,2,1,0
+2025/track1/mc2025_track1_147,F18,NO_ANSWER,,,,0.04,2,0,0
+2021/track1/mc2021_track1_005,F22,NO_ANSWER,,,,0.03,2,1,0
+2021/track1/mc2021_track1_029,F22,NO_ANSWER,,,,0.04,2,3,0
+2025/track1/mc2025_track1_140,F18,NO_ANSWER,,,,0.03,2,1,0
+2025/track1/mc2025_track1_143,F18,NO_ANSWER,,,,0.03,2,1,0
+2026/track1/067,F23,NO_ANSWER,,,,0.04,2,4,0
