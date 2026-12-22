@@ -1,0 +1,2 @@
+id,cube,ncubes,tool,rc,time_s,peak_mb,oom_kill,timeout,result
+2026/track1/180,0,1,sovetnik_f25/w180one,0,3286.2,277,0,0,РЕЗУЛЬТАТ время_с 3286 ; w(j) посчитано 36 ; совпало с W180_RESULT 36 из 36 ; sha256(w) 24195565276f2b6f | ЧИСЛО 1
