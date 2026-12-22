@@ -1,0 +1,6 @@
+прогон 51015332850
+MCC-2027 7b8e3ec68a57383218f4de329774bdf52b974237
+счётчики integ
+флаги --time-limit 300 --e2 --route-plan BG --root-pool 0.15 --circ-enum --circ-cut --csp-count --color-count --sup-add-gc --padoa-elim --pair-csp --sdnf --latin-band --wide-split --uniq-count --pe-leaf 22 
+лимит 310 с, 14 ГиБ, по 1 задачи на машине, 4 машин, задачи: 2026/track1/012,2026/track1/171,2026/track1/172,2026/track1/067 
+5 integ.csv
