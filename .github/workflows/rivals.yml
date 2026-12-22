@@ -120,7 +120,7 @@ jobs:
           rx = re.compile(r'(?:c s exact arb int|^s mc|model count:)\s*(\d+)\s*$', re.M)
           def run(s, f, t):
               w = tempfile.mkdtemp(); c, d = cmd(s, f, w, t); t0 = time.time()
-              p = subprocess.Popen(['/bin/sh', '-c', c], cwd=d, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', start_new_session=True)
+              p = subprocess.Popen(['/bin/sh', '-c', 'ulimit -v 12500000; ' + c], cwd=d, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', start_new_session=True)
               try: out, _ = p.communicate(timeout=t); rc = p.returncode
               except subprocess.TimeoutExpired:
                   os.killpg(p.pid, signal.SIGKILL); out, _ = p.communicate(); rc = 'время'
