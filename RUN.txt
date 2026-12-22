@@ -1,0 +1,6 @@
+прогон 51000878816
+MCC-2027 95748178902fc0f2cd43350a55d736485625dae3
+счётчики integ
+флаги --time-limit 3600 --padoa-elim --pe-leaf 22 --force-route padoa_elim
+лимит 1500 с, 14 ГиБ, по 1 задачи на машине, 1 машин, задачи: 2020/track1/mc2020_track1_154 
+2 integ.csv
