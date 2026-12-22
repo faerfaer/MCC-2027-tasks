@@ -328,7 +328,7 @@ jobs:
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
           mkdir -p stand/nz && cp out/* stand/nz/
           printf 'NZClosed · %s · счётчик %s · T %s · память %s ГиБ · соперникам по %s с · задач по списку %s\n' "${{ inputs.label }}" "${{ inputs.ref }}" "${{ inputs.timeout }}" "${{ inputs.mem }}" "${{ inputs.rival_sec }}" "${{ needs.prepare.outputs.n }}" > stand/nz/RUN.txt
-          git add stand/nz && git commit -qm "NZClosed: ${{ inputs.label }}"
+          git checkout -q --orphan itog && git rm -rfq --cached . && git add stand/nz && git commit -qm "NZClosed: ${{ inputs.label }}"
           B="results/nz-${{ inputs.label }}"
           if git ls-remote --exit-code --heads origin "$B" >/dev/null 2>&1; then B="$B-${{ github.run_id }}"; echo "::warning title=Ветка занята::пишу в $B"; fi
           git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B"

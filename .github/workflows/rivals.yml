@@ -161,7 +161,7 @@ jobs:
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
           mkdir -p stand/rivals && cp out/rivals.csv stand/rivals/
           { printf 'Rivals · %s · %s с\n' "${{ inputs.label }}" "${{ inputs.sec }}"; for d in sharpsattd tididi cara; do printf '%s %s\n' "$d" "$(cat rivals/$d/COMMIT 2>/dev/null || echo 'не собран')"; done; } > stand/rivals/RUN.txt
-          git add stand/rivals && git commit -qm "Rivals: ${{ inputs.label }}"
+          git checkout -q --orphan itog && git rm -rfq --cached . && git add stand/rivals && git commit -qm "Rivals: ${{ inputs.label }}"
           B="results/rivals-${{ inputs.label }}"
           if git ls-remote --exit-code --heads origin "$B" >/dev/null 2>&1; then B="$B-${{ github.run_id }}"; echo "::warning title=Ветка занята::пишу в $B"; fi
           git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B"
