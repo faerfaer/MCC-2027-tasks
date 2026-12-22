@@ -1,0 +1,6 @@
+прогон 50880444445
+программа reshatel_tree (ветка tools/compute)
+команда CUBE=@CUBE@ NCUBES=512 ELIM=@DIR@/../reshatel_elim/pipe.sh @DIR@/cnt @FILE@ 40 600
+лимит 5.5 ч, 14 ГиБ по дереву процессов, одна задача на машину
+задачи: 2026/track1/176 
+кубов 512, сумма по: ЧАСТЬ (\d+)
