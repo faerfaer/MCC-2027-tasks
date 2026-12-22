@@ -80,7 +80,7 @@ jobs:
       - name: Сборка
         run: |
           (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true)
-          sudo apt-get install -y -q libgmp-dev libmpfr-dev libboost-dev xz-utils >/dev/null 2>&1 || true
+          sudo apt-get install -y -q libgmp-dev libmpfr-dev libboost-dev liblzma-dev zlib1g-dev xz-utils >/dev/null 2>&1 || true
           cd mcc && bash kernel/build_counters.sh >/tmp/build.log 2>&1 && echo "счётчик собран: $(git rev-parse --short HEAD)" || { echo "::error::счётчик не собран"; tail -30 /tmp/build.log; }
           if [ -f kernel/engine2/build_engine2_add.sh ]; then bash kernel/engine2/build_engine2_add.sh >/tmp/build_e2.log 2>&1 && echo "engine2_add собран" || tail -20 /tmp/build_e2.log; fi
           cd ../son/decomp && bash build.sh >/tmp/build_son.log 2>&1 && echo "decomp собран: $(git rev-parse --short HEAD)" || { echo "::error::decomp не собран"; tail -30 /tmp/build_son.log; }
