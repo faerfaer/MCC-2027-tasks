@@ -1,0 +1,2 @@
+id,family,result,status,count,log10,time_s,rc,peak_mb,oom_kill
+2021/track1/mc2021_track1_173,F26,SOLVED,SAT,2,0.301029995663981,19.58,0,17,0
