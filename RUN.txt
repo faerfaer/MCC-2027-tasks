@@ -1,0 +1,6 @@
+прогон 51051102134
+MCC-2027 c6efd106d2f4a75855a3e36ee20c167f4f23e8d7
+счётчики integ
+флаги --time-limit 3600 --e2 --route-plan BG --root-pool 0.15 --circ-enum --circ-cut --csp-count --color-count --sup-add-gc --padoa-elim --pair-csp --sdnf --latin-band --wide-split --uniq-count --pe-leaf 22 --early-fuse 0.2 --uniq-poor --pe-probe
+лимит 3610 с, 14 ГиБ, по 1 задачи на машине, 10 машин, задачи: 2026/track1/011,2026/track1/012,2026/track1/017,2026/track1/026,2026/track1/028,2026/track1/029,2026/track1/030,2026/track1/032,2026/track1/033,2026/track1/034,2026/track1/036,2026/track1/047,2026/track1/048,2026/track1/050,2026/track1/067,2026/track1/069,2026/track1/072,2026/track1/076,2026/track1/078,2026/track1/081,2026/track1/082,2026/track1/083,2026/track1/084,2026/track1/085,2026/track1/116,2026/track1/118,2026/track1/121,2026/track1/122,2026/track1/124,2026/track1/127,2026/track1/136,2026/track1/138,2026/track1/139,2026/track1/140 
+35 integ.csv
