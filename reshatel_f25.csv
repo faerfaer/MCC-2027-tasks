@@ -1,0 +1,5 @@
+id,cube,ncubes,tool,rc,time_s,peak_mb,oom_kill,timeout,result
+2026/track1/180,0,4,reshatel_f25,0,22.4,5,0,0,S 5 4 A 1 0 0 2f0520e3972c98 | ЧИСЛО 1
+2026/track1/180,1,4,reshatel_f25,1,0.2,17,0,0,
+2026/track1/180,2,4,reshatel_f25,0,22.9,5,0,0,S 925 19 A 1 0 1 5bdd25398f44f184 | ЧИСЛО 1
+2026/track1/180,3,4,reshatel_f25,1,0.2,17,0,0,
