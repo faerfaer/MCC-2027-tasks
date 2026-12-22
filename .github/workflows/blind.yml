@@ -1,0 +1,166 @@
+name: Blind
+run-name: "Blind · ${{ inputs.label }} · n=${{ inputs.count }} · T=${{ inputs.timeout }}"
+
+# Стенд слепой выборки (приказ Главкома 22.12 21:36, п. 1 Контроля). Список — lists/blind200.txt: 200 задач архива,
+# отобраны ПО ХЕШУ (sha256 пути, первые 200 из 1185; без разбора по задачам). Каждую задачу считают двое:
+# основной счётчик (ref, ночные ключи) и decomp Сони (son_ref). Таблица: задача / семейство(год) / кто взял / число /
+# время / расхождение. Любое расхождение чисел — строка РАСХОЖДЕНИЕ. Один поток на счёт; задач на машине — jobs.
+# Итог: ветка results/blind-<label>: blind.csv (по задачам) и SUMMARY.txt.
+
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Имя итога: ветка results/blind-<label>"
+        default: "dry10"
+      ref:
+        description: "Основной счётчик (MCC-2027): ветка или хеш"
+        default: "b702f2bd347c66e3cb3cf4f2f0228f2342c505b6"
+      son_ref:
+        description: "decomp Сони (MCC-2027): ветка или хеш"
+        default: "dev/SONYA"
+      list:
+        description: "Файл списка в этом репозитории"
+        default: "lists/blind200.txt"
+      count:
+        description: "Сколько задач взять с начала списка (сухой прогон — 10; пусто — все)"
+        default: "10"
+      timeout:
+        description: "Секунд на задачу каждому"
+        default: "300"
+      machines:
+        description: "Машин (частей)"
+        default: "2"
+      jobs:
+        description: "Задач одновременно на машине"
+        default: "2"
+      extra:
+        description: "Ключи основного счётчика (к --time-limit)"
+        default: "--e2 --route-plan BG --root-pool 0.15 --circ-enum --circ-cut --csp-count --color-count --sup-add-gc --padoa-elim --pair-csp --sdnf --latin-band --wide-split --uniq-count --pe-leaf 22 --early-fuse 0.2 --uniq-poor --pe-probe --medd-early --route-deadline --ham-front --perm-grid --kcol"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          python3 - <<'PY'
+          import json, os
+          n = int("${{ inputs.machines }}")
+          print("matrix=" + json.dumps({"part": list(range(n))}), file=open(os.environ["GITHUB_OUTPUT"], "a"))
+          PY
+  run:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.son_ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: son
+      - name: Сборка
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true)
+          sudo apt-get install -y -q libgmp-dev libmpfr-dev libboost-dev xz-utils >/dev/null 2>&1 || true
+          cd mcc && bash kernel/build_counters.sh >/tmp/build.log 2>&1 && echo "счётчик собран: $(git rev-parse --short HEAD)" || { echo "::error::счётчик не собран"; tail -30 /tmp/build.log; }
+          if [ -f kernel/engine2/build_engine2_add.sh ]; then bash kernel/engine2/build_engine2_add.sh >/tmp/build_e2.log 2>&1 && echo "engine2_add собран" || tail -20 /tmp/build_e2.log; fi
+          cd ../son/decomp && bash build.sh >/tmp/build_son.log 2>&1 && echo "decomp собран: $(git rev-parse --short HEAD)" || { echo "::error::decomp не собран"; tail -30 /tmp/build_son.log; }
+      - name: Прогон
+        env:
+          PART: ${{ matrix.part }}
+          NPART: ${{ inputs.machines }}
+          T: ${{ inputs.timeout }}
+          JOBS: ${{ inputs.jobs }}
+          COUNT: ${{ inputs.count }}
+          LIST: ${{ inputs.list }}
+          EXTRA: ${{ inputs.extra }}
+        run: |
+          mkdir -p out
+          python3 - <<'PY'
+          import csv, os, re, subprocess, time, lzma, shutil, signal, tempfile, concurrent.futures as cf
+          T = int(os.environ['T']); part = int(os.environ['PART']); npart = int(os.environ['NPART'])
+          ids = [x.strip() for x in open('tasks/' + os.environ['LIST']) if x.strip()]
+          if os.environ['COUNT'].strip(): ids = ids[:int(os.environ['COUNT'])]
+          mine = [i for k, i in enumerate(ids) if k % npart == part]
+          counter = os.path.abspath('mcc/build/integration27'); dec = os.path.abspath('son/decomp/build/decomp')
+          rxm = re.compile(r'^c s exact arb int\s+(\d+)\s*$', re.M); rxd = re.compile(r'exact arb int\s+(\d+)\s*$', re.M)
+          def run(cmd, rx, t):
+              t0 = time.time()
+              p = subprocess.Popen(['/bin/sh', '-c', 'ulimit -v 13000000; ' + cmd], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace', start_new_session=True)
+              try: out, _ = p.communicate(timeout=t + 15); rc = p.returncode
+              except subprocess.TimeoutExpired:
+                  os.killpg(p.pid, signal.SIGKILL); out, _ = p.communicate(); rc = 'время'
+              m = rx.findall(out); refuse = [l for l in out.splitlines() if 'ОТКАЗ' in l][-1:] 
+              return rc, time.time() - t0, (m[-1] if m else ''), (refuse[0][:80] if refuse else '')
+          def one(i):
+              f = f'/tmp/b_{i.replace("/", "_")}.cnf'
+              src = f'tasks/{i}.cnf.xz'
+              if not os.path.exists(src): return [i, '', '', '', '', '', '', '', 'НЕТ ФАЙЛА']
+              with lzma.open(src, 'rb') as a, open(f, 'wb') as b: shutil.copyfileobj(a, b)
+              r1 = run(f'{counter} {f} --time-limit {T} {os.environ["EXTRA"]}', rxm, T)
+              r2 = run(f'{dec} {f} --journal 0 --time {T}', rxd, T)
+              os.remove(f)
+              if r1[2] and r2[2]: who, dif = 'оба', ('РАСХОЖДЕНИЕ' if r1[2] != r2[2] else '')
+              elif r1[2]: who, dif = 'основной', ''
+              elif r2[2]: who, dif = 'decomp', ''
+              else: who, dif = 'никто', ''
+              return [i, i.split('/')[0], who, r1[2], f'{r1[1]:.1f}', r2[2], f'{r2[1]:.1f}', dif, r2[3]]
+          w = csv.writer(open(f'out/blind_{part}.csv', 'w', newline=''))
+          w.writerow(['id', 'год', 'кто_взял', 'число_основной', 'сек_основной', 'число_decomp', 'сек_decomp', 'расхождение', 'отказ_decomp'])
+          with cf.ThreadPoolExecutor(int(os.environ['JOBS'])) as ex:
+              for k, row in enumerate(ex.map(one, mine)):
+                  w.writerow(row); print(k + 1, '/', len(mine), row[0], row[2], row[4], row[6], row[7], flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blind-${{ matrix.part }}
+          path: out/
+  summary:
+    needs: run
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+      - name: Итог
+        run: |
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          mkdir -p stand/blind
+          python3 - <<'PY'
+          import csv, glob, collections
+          rows = []
+          for f in sorted(glob.glob('parts/*/blind_*.csv')): rows += list(csv.DictReader(open(f)))
+          rows.sort(key=lambda r: r['id'])
+          w = csv.DictWriter(open('stand/blind/blind.csv', 'w', newline=''), fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+          c = collections.Counter(r['кто_взял'] for r in rows); bad = [r['id'] for r in rows if r['расхождение']]
+          s = f"Blind {len(rows)} задач. Кто взял: {dict(c)}. РАСХОЖДЕНИЙ: {len(bad)} {bad}\nпо годам: " + str(dict(collections.Counter(r['год'] for r in rows))) + "\n"
+          open('stand/blind/SUMMARY.txt', 'w').write(s); print(s)
+          PY
+          cat stand/blind/SUMMARY.txt >> "$GITHUB_STEP_SUMMARY"
+          git checkout -q --orphan itog && git rm -rfq --cached . && git add stand/blind && git commit -qm "Blind: ${{ inputs.label }}"
+          B="results/blind-${{ inputs.label }}"
+          if git ls-remote --exit-code --heads origin "$B" >/dev/null 2>&1; then B="$B-${{ github.run_id }}"; fi
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B"
+          echo "итог: ветка $B" | tee -a "$GITHUB_STEP_SUMMARY"
