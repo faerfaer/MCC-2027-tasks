@@ -1,0 +1,6 @@
+прогон 51314921538
+MCC-2027 56f64830f074012491ac2cd3025788c8043a4330
+счётчики integ
+флаги --time-limit 3600 --ccsp-route --ccsp-bits 27 --force-route ccsp_route
+лимит 3600 с, 14 ГиБ, по 1 задачи на машине, 3 машин, задачи: 2021/track1/mc2021_track1_126,2021/track1/mc2021_track1_127,2025/track1/mc2025_track1_031 
+4 integ.csv
