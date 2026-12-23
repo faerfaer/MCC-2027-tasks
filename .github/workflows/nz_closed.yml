@@ -48,6 +48,9 @@ on:
       verify:
         description: "1 — на взятых задачах сверить число с Ganak и d4 (по rival_sec секунд)"
         default: "1"
+      from_run:
+        description: "Номер прошлого закрытого прогона: взять из него только взятые нами, но не сверенные соперниками (наш счётчик заново не гоняется, число берётся из прошлого прогона). Пусто — обычный прогон"
+        default: ""
       per_machine:
         description: "Задач на машину"
         default: "4"
@@ -82,10 +85,29 @@ jobs:
           LIST: lst/${{ inputs.list_path }}
           ROWS: ${{ inputs.rows }}
           PM: ${{ inputs.per_machine }}
+          FROM_RUN: ${{ inputs.from_run }}
+          TOKEN: ${{ secrets.MCC_READ }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set +x
+          if [ -n "$FROM_RUN" ]; then
+            mkdir -p old && gh run download "$FROM_RUN" -R "${{ github.repository }}" -p 'nz-out-*' -D old || { echo "::error title=from_run::не скачались части прошлого прогона"; exit 1; }
+            export OLDK=$(printf '%s' "$TOKEN:nz:$FROM_RUN" | sha256sum | cut -c1-64)
+            mkdir -p olddec
+            for f in $(find old -name '*.enc'); do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:OLDK -in "$f" -out "olddec/$(basename "$f" .enc).csv"; done
+          fi
+          unset TOKEN
           python3 - <<'PY'
-          import csv, os, sys, json
+          import csv, os, sys, json, glob
           rows = list(csv.DictReader(open(os.environ['LIST'])))
+          known = {}
+          if os.environ.get('FROM_RUN'):
+              riv0 = ['ganak', 'd4', 'sharpsattd', 'tididi', 'cara']
+              for f in glob.glob('olddec/*.csv'):
+                  for r in csv.DictReader(open(f)):
+                      if r['our'] and not any(r.get(x) for x in riv0): known[int(r['k'])] = (r['our'], r['our_sec'])
+              os.environ['ROWS'] = ' '.join(str(k) for k in sorted(known))
+              print('из прошлого прогона: взято нами и не сверено —', len(known))
           need = {'year', 'record', 'path'}
           if not rows or not need <= set(rows[0]): print('::error title=Список::нужны столбцы year, record, path, family'); sys.exit(1)
           for r in rows: r['family'] = r.get('family') or r.get('set') or '?'
@@ -93,8 +115,9 @@ jobs:
           bad = [r for r in rows if r['year'] == '2024' or r['record'] in {'14969231', '14249068'} or 'mc2024' in r['path'].lower() or r['year'] not in {'2020', '2021', '2022', '2023'}]
           if bad: print(f'::error title=2024::в списке {len(bad)} строк не из 2020–2023 — стоп'); sys.exit(1)
           pm = int(os.environ['PM']); n = len(rows)
-          w = csv.writer(open('plan.csv', 'w', newline='')); w.writerow(['k', 'part', 'family', 'year', 'record', 'path'])
-          for k, r in enumerate(rows): w.writerow([k, k // pm, r['family'], r['year'], r['record'], r['path']])
+          sel = [int(x) for x in os.environ['ROWS'].replace(',', ' ').split()] if os.environ['ROWS'].strip() else list(range(len(rows)))
+          w = csv.writer(open('plan.csv', 'w', newline='')); w.writerow(['k', 'part', 'family', 'year', 'record', 'path', 'our_known', 'our_sec_known'])
+          for k, r in enumerate(rows): w.writerow([k, k // pm, r['family'], r['year'], r['record'], r['path'], known.get(sel[k], ('', ''))[0] if known else '', known.get(sel[k], ('', ''))[1] if known else ''])
           parts = (n + pm - 1) // pm
           open(os.environ['GITHUB_OUTPUT'], 'a').write(f'parts={json.dumps(list(range(parts)))}\nn={n}\n')
           print('задач:', n, '| машин:', parts, '| набора 2024 нет')
@@ -252,8 +275,11 @@ jobs:
               f = f"/tmp/nz_{r['k']}.cnf"
               with lzma.open(f"bundle/{r['k']}.cnf.xz", 'rb') as a, open(f, 'wb') as b: shutil.copyfileobj(a, b)
               o = {'k': r['k'], 'family': r['family'], 'year': r['year'], 'path': r['path']}
-              o['our_rc'], o['our_sec'], o['our'] = run(f"{W}/mcc/build/integration27 {f} --time-limit {T} {os.environ['EXTRA']}", W, T + 30)
-              who = rivals if not o['our'] else ([s for s in ('ganak', 'd4') if s in rivals] if os.environ['VERIFY'] == '1' else [])
+              if r.get('our_known'):
+                  o['our_rc'], o['our_sec'], o['our'] = 0, r['our_sec_known'], r['our_known']; who = rivals
+              else:
+                  o['our_rc'], o['our_sec'], o['our'] = run(f"{W}/mcc/build/integration27 {f} --time-limit {T} {os.environ['EXTRA']}", W, T + 30)
+                  who = rivals if not o['our'] else ([s for s in ('ganak', 'd4') if s in rivals] if os.environ['VERIFY'] == '1' else [])
               for s in who:
                   tmp = tempfile.mkdtemp(); c, d = rcmd(s, f, tmp, rs); _, o[s + '_sec'], o[s] = run(c, d, rs); shutil.rmtree(tmp, ignore_errors=True)
               w.writerow(o); os.remove(f)
