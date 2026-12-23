@@ -1,0 +1,6 @@
+прогон 51353198284
+MCC-2027 7a101e615ad2c574570082bfd933c278c1bf9b24
+счётчики integ
+флаги --time-limit 3600 --lp-route --force-route lp_route
+лимит 3600 с, 14 ГиБ, по 1 задачи на машине, 20 машин, задачи: 2026/track1/026,2026/track1/029,2026/track1/030 
+4 integ.csv
