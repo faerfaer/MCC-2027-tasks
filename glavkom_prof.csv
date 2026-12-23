@@ -1,0 +1,2 @@
+id,cube,ncubes,tool,rc,time_s,peak_mb,oom_kill,timeout,result
+2026/track1/011,0,1,glavkom_prof,137,463.9,14336,6,0,СВОБОДНЫХ 104 | КУБ 383 из 512: p cnf 701 2004 sha256 c6bb4d108f4cc12e
