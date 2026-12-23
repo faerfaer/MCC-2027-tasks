@@ -1,0 +1,6 @@
+прогон 51435238404
+программа math_col3 (ветка tools/compute)
+команда bash @DIR@/run.sh @FILE@ 3500 3500
+лимит 1.0 ч, 4 ГиБ по дереву процессов, одна задача на машину
+задачи: 2021/track1/mc2021_track1_183,2021/track1/mc2021_track1_192,2022/track1/mc2022_track1_184,2025/track1/mc2025_track1_038,2025/track1/mc2025_track1_087,2025/track1/mc2025_track1_089,2025/track1/mc2025_track1_091,2025/track1/mc2025_track1_092,2025/track1/mc2025_track1_154,2020/track1/mc2020_track1_086,2020/track1/mc2020_track1_199,2026/track1/036,2026/track1/076,2026/track1/081,2026/track1/082,2026/track1/083,2026/track1/084,2026/track1/085 
+кубов 1, сумма по: 

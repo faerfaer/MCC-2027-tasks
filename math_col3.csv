@@ -1,0 +1,19 @@
+id,cube,ncubes,tool,rc,time_s,peak_mb,oom_kill,timeout,result
+2020/track1/mc2020_track1_086,0,1,math_col3,0,0.0,6,0,0,ИТОГ col3 ОТКАЗ ОТКАЗ нечётное число переменных
+2020/track1/mc2020_track1_199,0,1,math_col3,0,656.7,689,0,0,ИТОГ c col3 exact nodes 54117148 hits 335 cacheMB 1066 t 655.9 count 5654
+2021/track1/mc2021_track1_183,0,1,math_col3,0,3500.9,542,0,0,ИТОГ c col3 refused time nodes 271656162 hits 390 t 3500.0
+2021/track1/mc2021_track1_192,0,1,math_col3,0,3501.4,958,0,0,ИТОГ c col3 refused time nodes 275649680 hits 1569 t 3500.0
+2022/track1/mc2022_track1_184,0,1,math_col3,0,2833.5,478,0,0,ИТОГ c col3 exact nodes 228801875 hits 386 cacheMB 741 t 2832.6 count 38281
+2025/track1/mc2025_track1_038,0,1,math_col3,0,2487.4,476,0,0,ИТОГ c col3 exact nodes 182855021 hits 736 cacheMB 738 t 2486.8 count 82539
+2025/track1/mc2025_track1_087,0,1,math_col3,0,3500.5,154,0,0,ИТОГ c col3 refused time nodes 304422240 hits 365 t 3500.0
+2025/track1/mc2025_track1_089,0,1,math_col3,0,3500.3,44,0,0,ИТОГ c col3 refused time nodes 285429638 hits 128094 t 3500.0
+2025/track1/mc2025_track1_091,0,1,math_col3,0,3500.5,146,0,0,ИТОГ c col3 refused time nodes 305815079 hits 164 t 3500.0
+2025/track1/mc2025_track1_092,0,1,math_col3,0,3500.4,113,0,0,ИТОГ c col3 refused time nodes 335072659 hits 123 t 3500.0
+2025/track1/mc2025_track1_154,0,1,math_col3,0,0.0,6,0,0,ИТОГ col3 ОТКАЗ ОТКАЗ нечётное число переменных
+2026/track1/036,0,1,math_col3,0,3501.2,888,0,0,ИТОГ c col3 refused time nodes 324682853 hits 1114 t 3500.0
+2026/track1/076,0,1,math_col3,0,3500.3,147,0,0,ИТОГ c col3 refused time nodes 335742561 hits 255 t 3500.0
+2026/track1/081,0,1,math_col3,0,3500.3,153,0,0,ИТОГ c col3 refused time nodes 354712910 hits 611 t 3500.0
+2026/track1/082,0,1,math_col3,0,3500.6,143,0,0,ИТОГ c col3 refused time nodes 283316562 hits 642 t 3500.0
+2026/track1/083,0,1,math_col3,0,3502.6,2006,0,0,ИТОГ c col3 refused time nodes 331745712 hits 26052 t 3500.0
+2026/track1/084,0,1,math_col3,0,3500.4,92,0,0,ИТОГ c col3 refused time nodes 258092613 hits 97 t 3500.0
+2026/track1/085,0,1,math_col3,0,3500.4,166,0,0,ИТОГ c col3 refused time nodes 333282959 hits 373 t 3500.0
