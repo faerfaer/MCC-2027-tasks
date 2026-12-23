@@ -1,0 +1,6 @@
+прогон 51416807568
+MCC-2027 b702f2bd347c66e3cb3cf4f2f0228f2342c505b6
+счётчики ganak
+флаги 
+лимит 3610 с, 14 ГиБ, по 1 задачи на машине, 5 машин, задачи: 2025/track1/mc2025_track1_115,2025/track1/mc2025_track1_122,2025/track1/mc2025_track1_128,2025/track1/mc2025_track1_129,2025/track1/mc2025_track1_134,2025/track1/mc2025_track1_146,2025/track1/mc2025_track1_148,2025/track1/mc2025_track1_152,2025/track1/mc2025_track1_154,2025/track1/mc2025_track1_157,2025/track1/mc2025_track1_158,2025/track1/mc2025_track1_161,2025/track1/mc2025_track1_166,2025/track1/mc2025_track1_180,2025/track1/mc2025_track1_181,2025/track1/mc2025_track1_194,2025/track1/mc2025_track1_195,2025/track1/mc2025_track1_198,2025/track1/mc2025_track1_199 
+20 ganak.csv
