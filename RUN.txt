@@ -1,0 +1,6 @@
+прогон 51399437552
+программа reshatel_run (ветка tools/compute)
+команда sh @DIR@/f01.sh @BIN@/integration27 @FILE@ 3500
+лимит 1.05 ч, 14 ГиБ по дереву процессов, одна задача на машину
+задачи: 2021/track1/mc2021_track1_091,2023/track1/mc2023_track1_179,2022/track1/mc2022_track1_167,2023/track1/mc2023_track1_020 
+кубов 1, сумма по: 

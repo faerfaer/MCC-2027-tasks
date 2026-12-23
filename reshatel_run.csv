@@ -1,0 +1,5 @@
+id,cube,ncubes,tool,rc,time_s,peak_mb,oom_kill,timeout,result
+2021/track1/mc2021_track1_091,0,1,reshatel_run,127,0.0,0,0,0,
+2022/track1/mc2022_track1_167,0,1,reshatel_run,127,0.0,0,0,0,
+2023/track1/mc2023_track1_020,0,1,reshatel_run,127,0.0,0,0,0,
+2023/track1/mc2023_track1_179,0,1,reshatel_run,127,0.0,0,0,0,
