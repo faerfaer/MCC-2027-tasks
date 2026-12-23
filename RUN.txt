@@ -1,0 +1,6 @@
+прогон 51356512003
+программа reshatel_run (ветка tools/compute)
+команда sh @DIR@/f01.sh @BIN@/integration27 @FILE@ 3500
+лимит 1.05 ч, 14 ГиБ по дереву процессов, одна задача на машину
+задачи: 2020/track1/mc2020_track1_055,2020/track1/mc2020_track1_062,2020/track1/mc2020_track1_073,2020/track1/mc2020_track1_076,2020/track1/mc2020_track1_099,2020/track1/mc2020_track1_101,2020/track1/mc2020_track1_109,2020/track1/mc2020_track1_120,2020/track1/mc2020_track1_126,2020/track1/mc2020_track1_133,2020/track1/mc2020_track1_144,2020/track1/mc2020_track1_149,2020/track1/mc2020_track1_150,2020/track1/mc2020_track1_173,2021/track1/mc2021_track1_024,2021/track1/mc2021_track1_080,2021/track1/mc2021_track1_091,2021/track1/mc2021_track1_114,2021/track1/mc2021_track1_141,2021/track1/mc2021_track1_157,2021/track1/mc2021_track1_174,2023/track1/mc2023_track1_125,2023/track1/mc2023_track1_143,2023/track1/mc2023_track1_174,2023/track1/mc2023_track1_179,2022/track1/mc2022_track1_167 
+кубов 1, сумма по: 
