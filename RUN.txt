@@ -1,0 +1,6 @@
+прогон 51343520869
+MCC-2027 c20e6e35f3bc97df5e905cc3296662e601b07ab6
+счётчики lisa
+флаги --time-limit 3600 --lp-route --force-route lp_route
+лимит 3600 с, 14 ГиБ, по 1 задачи на машине, 20 машин, задачи: 2026/track1/138,2026/track1/136 
+3 lisa.csv
