@@ -62,8 +62,9 @@ jobs:
           ls -la out; [ "$(ls out | wc -l)" -eq "$(wc -l < need.tsv)" ] || { echo "::error::не все"; exit 1; }
       - name: Ветка
         run: |
+          cd w
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
-          mkdir -p files && cp out/* files/
+          mkdir -p files && cp ../out/* files/
           git checkout -q --orphan itog && git rm -rfq --cached . && git add files && git commit -qm "WideFiles ${{ inputs.label }}"
           B="results/files-${{ inputs.label }}"
           if git ls-remote --exit-code --heads origin "$B" >/dev/null 2>&1; then B="$B-${{ github.run_id }}"; fi
