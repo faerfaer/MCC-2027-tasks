@@ -1,0 +1,9 @@
+id,cube,ncubes,tool,rc,time_s,peak_mb,oom_kill,timeout,result
+2021/track1/mc2021_track1_188,0,2,math_122prof,137,376.6,14336,5,0,
+2021/track1/mc2021_track1_188,1,2,math_122prof,137,335.4,14336,5,0,
+2022/track1/mc2022_track1_090,0,2,math_122prof,137,1972.6,14336,5,0,
+2022/track1/mc2022_track1_090,1,2,math_122prof,137,2489.7,14336,5,0,
+2025/track1/mc2025_track1_122,0,2,math_122prof,137,676.6,14336,5,0,
+2025/track1/mc2025_track1_122,1,2,math_122prof,137,223.7,14336,5,0,
+2025/track1/mc2025_track1_129,0,2,math_122prof,137,95.3,14336,5,0,
+2025/track1/mc2025_track1_129,1,2,math_122prof,0,561.6,12997,0,0,ИТОГ m122all mincfill refused:memory@part_k0.cnf free 377 sec 561
