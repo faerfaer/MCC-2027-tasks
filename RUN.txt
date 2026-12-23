@@ -1,0 +1,6 @@
+прогон 51249864009
+программа math_122 (ветка tools/compute)
+команда sh @DIR@/run.sh @FILE@ 0 @BIN@/integration27 3540 --force-route add_gc --add-gc-sec 3500 --add-gc-frac 1.0
+лимит 1.05 ч, 14 ГиБ по дереву процессов, одна задача на машину
+задачи: 2026/track1/122 
+кубов 1, сумма по: 
