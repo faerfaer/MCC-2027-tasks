@@ -1,0 +1,6 @@
+прогон 51320079885
+MCC-2027 912d300e34da1e9046f5eb33e761cade6338ab07
+счётчики integ
+флаги --time-limit 600 --wordbdd-route --force-route wordbdd_route
+лимит 600 с, 6 ГиБ, по 1 задачи на машине, 3 машин, задачи: 2021/track1/mc2021_track1_036,2023/track1/mc2023_track1_075,2025/track1/mc2025_track1_017 
+4 integ.csv
