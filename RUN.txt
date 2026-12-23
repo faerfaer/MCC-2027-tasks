@@ -1,0 +1,6 @@
+прогон 51416710004
+MCC-2027 b702f2bd347c66e3cb3cf4f2f0228f2342c505b6
+счётчики ganak
+флаги 
+лимит 3610 с, 14 ГиБ, по 1 задачи на машине, 10 машин, задачи: 2020/track1/mc2020_track1_116,2020/track1/mc2020_track1_151,2020/track1/mc2020_track1_167,2020/track1/mc2020_track1_181,2020/track1/mc2020_track1_182,2020/track1/mc2020_track1_187,2020/track1/mc2020_track1_188,2020/track1/mc2020_track1_195,2021/track1/mc2021_track1_052,2021/track1/mc2021_track1_094,2021/track1/mc2021_track1_181,2021/track1/mc2021_track1_183,2021/track1/mc2021_track1_184,2021/track1/mc2021_track1_185,2021/track1/mc2021_track1_187,2021/track1/mc2021_track1_188,2021/track1/mc2021_track1_192,2021/track1/mc2021_track1_194,2021/track1/mc2021_track1_195,2021/track1/mc2021_track1_196,2021/track1/mc2021_track1_197,2021/track1/mc2021_track1_199,2022/track1/mc2022_track1_131,2022/track1/mc2022_track1_157,2022/track1/mc2022_track1_161,2022/track1/mc2022_track1_162,2022/track1/mc2022_track1_163,2022/track1/mc2022_track1_177,2022/track1/mc2022_track1_178,2022/track1/mc2022_track1_179,2022/track1/mc2022_track1_182,2022/track1/mc2022_track1_183,2022/track1/mc2022_track1_184,2022/track1/mc2022_track1_185,2022/track1/mc2022_track1_186,2022/track1/mc2022_track1_188,2022/track1/mc2022_track1_189,2022/track1/mc2022_track1_190,2022/track1/mc2022_track1_191,2022/track1/mc2022_track1_198 
+41 ganak.csv
