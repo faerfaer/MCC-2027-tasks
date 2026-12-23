@@ -1,0 +1,9 @@
+id,cube,ncubes,tool,rc,time_s,peak_mb,oom_kill,timeout,result
+2020/track1/mc2020_track1_099,0,2,reshatel_run,3,212.1,360,0,0,
+2020/track1/mc2020_track1_099,1,2,reshatel_run,3,2561.2,1433,0,0,
+2020/track1/mc2020_track1_109,0,2,reshatel_run,3,1967.0,2565,0,0,
+2020/track1/mc2020_track1_109,1,2,reshatel_run,3,2566.9,2597,0,0,
+2020/track1/mc2020_track1_173,0,2,reshatel_run,3,1958.6,2033,0,0,
+2020/track1/mc2020_track1_173,1,2,reshatel_run,3,2561.5,1581,0,0,
+2023/track1/mc2023_track1_125,0,2,reshatel_run,3,996.4,4761,0,0,
+2023/track1/mc2023_track1_125,1,2,reshatel_run,3,1862.6,4793,0,0,
