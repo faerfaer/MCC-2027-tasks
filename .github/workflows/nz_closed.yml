@@ -101,10 +101,12 @@ jobs:
             for f in $(find old -name '*.enc'); do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:OLDK -in "$f" -out "olddec/$(basename "$f" .enc).csv"; done
           fi
           if [ -n "$FROM_RUN2" ]; then
-            mkdir -p old2 && gh run download "$FROM_RUN2" -R "${{ github.repository }}" -p 'nz-out-*' -D old2 || { echo "::error title=from_run2::не скачались части"; exit 1; }
-            export OLDK2=$(printf '%s' "$TOKEN:nz:$FROM_RUN2" | sha256sum | cut -c1-64)
-            mkdir -p olddec2
-            for f in $(find old2 -name '*.enc'); do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:OLDK2 -in "$f" -out "olddec2/$(basename "$f" .enc).csv"; done
+            q=0; for R2 in $FROM_RUN2; do q=$((q+1))   # несколько прогонов-проверок через пробел, по порядку: каждый следующий шёл по остатку предыдущих
+            mkdir -p old2_$q && gh run download "$R2" -R "${{ github.repository }}" -p 'nz-out-*' -D old2_$q || { echo "::error title=from_run2::не скачались части"; exit 1; }
+            export OLDK2=$(printf '%s' "$TOKEN:nz:$R2" | sha256sum | cut -c1-64)
+            mkdir -p olddec2_$q
+            for f in $(find old2_$q -name '*.enc'); do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:OLDK2 -in "$f" -out "olddec2_$q/$(basename "$f" .enc).csv" || exit 1; done
+            done
           fi
           unset TOKEN
           python3 - <<'PY'
@@ -118,10 +120,11 @@ jobs:
                       if r['our'] and not any(r.get(x) for x in riv0): known[int(r['k'])] = (r['our'], r['our_sec'])
               if os.environ.get('FROM_RUN2'):
                   # в прогоне-проверке k — номер внутри выбора; перевести в номер строки полного списка
-                  sel0 = sorted(known)
-                  for f in glob.glob('olddec2/*.csv'):
-                      for r in csv.DictReader(open(f)):
-                          if any(r.get(x) for x in riv0) and int(r['k']) < len(sel0): known.pop(sel0[int(r['k'])], None)
+                  for q in range(1, len(os.environ['FROM_RUN2'].split()) + 1):
+                      sel0 = sorted(known)
+                      for f in glob.glob(f'olddec2_{q}/*.csv'):
+                          for r in csv.DictReader(open(f)):
+                              if any(r.get(x) for x in riv0) and int(r['k']) < len(sel0): known.pop(sel0[int(r['k'])], None)
               os.environ['ROWS'] = ' '.join(str(k) for k in sorted(known))
               print('из прошлого прогона: взято нами и не сверено —', len(known))
           need = {'year', 'record', 'path'}
