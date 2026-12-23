@@ -51,6 +51,9 @@ on:
       from_run:
         description: "Номер прошлого закрытого прогона: взять из него только взятые нами, но не сверенные соперниками (наш счётчик заново не гоняется, число берётся из прошлого прогона). Пусто — обычный прогон"
         default: ""
+      from_run2:
+        description: "Номер прогона-проверки (его from_run — прогон по полному списку): из выбора убираются те, кого соперники там уже сверили. Пусто — не применять"
+        default: ""
       per_machine:
         description: "Задач на машину"
         default: "4"
@@ -86,6 +89,7 @@ jobs:
           ROWS: ${{ inputs.rows }}
           PM: ${{ inputs.per_machine }}
           FROM_RUN: ${{ inputs.from_run }}
+          FROM_RUN2: ${{ inputs.from_run2 }}
           TOKEN: ${{ secrets.MCC_READ }}
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -95,6 +99,12 @@ jobs:
             export OLDK=$(printf '%s' "$TOKEN:nz:$FROM_RUN" | sha256sum | cut -c1-64)
             mkdir -p olddec
             for f in $(find old -name '*.enc'); do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:OLDK -in "$f" -out "olddec/$(basename "$f" .enc).csv"; done
+          fi
+          if [ -n "$FROM_RUN2" ]; then
+            mkdir -p old2 && gh run download "$FROM_RUN2" -R "${{ github.repository }}" -p 'nz-out-*' -D old2 || { echo "::error title=from_run2::не скачались части"; exit 1; }
+            export OLDK2=$(printf '%s' "$TOKEN:nz:$FROM_RUN2" | sha256sum | cut -c1-64)
+            mkdir -p olddec2
+            for f in $(find old2 -name '*.enc'); do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:OLDK2 -in "$f" -out "olddec2/$(basename "$f" .enc).csv"; done
           fi
           unset TOKEN
           python3 - <<'PY'
@@ -106,6 +116,12 @@ jobs:
               for f in glob.glob('olddec/*.csv'):
                   for r in csv.DictReader(open(f)):
                       if r['our'] and not any(r.get(x) for x in riv0): known[int(r['k'])] = (r['our'], r['our_sec'])
+              if os.environ.get('FROM_RUN2'):
+                  # в прогоне-проверке k — номер внутри выбора; перевести в номер строки полного списка
+                  sel0 = sorted(known)
+                  for f in glob.glob('olddec2/*.csv'):
+                      for r in csv.DictReader(open(f)):
+                          if any(r.get(x) for x in riv0) and int(r['k']) < len(sel0): known.pop(sel0[int(r['k'])], None)
               os.environ['ROWS'] = ' '.join(str(k) for k in sorted(known))
               print('из прошлого прогона: взято нами и не сверено —', len(known))
           need = {'year', 'record', 'path'}
