@@ -1,0 +1,8 @@
+прогон 51302280986
+MCC-2027 fd8958cb1823bc9b423b1320d2cecfbf1b48742b
+счётчики integ,lisa
+флаги --lp-route --force-route lp_route
+лимит 3600 с, 14 ГиБ, по 1 задачи на машине, 2 машин, задачи: 2026/track1/138,2026/track1/136 
+  3 integ.csv
+  3 lisa.csv
+  6 total
