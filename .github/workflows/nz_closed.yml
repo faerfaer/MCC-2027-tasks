@@ -302,6 +302,8 @@ jobs:
               nums = {r[s] for s in riv if r.get(s)}
               if r['our']:
                   a['our'] += 1
+                  try: a['t1'] += float(r['our_sec']) < 1800; a['t2'] += 1800 <= float(r['our_sec']) < 3600
+                  except Exception: pass
                   if nums: a['chk'] += 1
                   if nums - {r['our']}: a['bad'] += 1
               else:
@@ -309,12 +311,12 @@ jobs:
                   if not nums: a['none'] += 1
                   for s in riv:
                       if r.get(s): a[s] += 1
-          hdr = ['семейство', 'задач', 'взято нашим', 'сверено с судьёй', 'расхождений', 'не взято'] + ['добрал ' + name[s] for s in riv] + ['никто']
+          hdr = ['семейство', 'задач', 'взято нашим', 'сверено с судьёй', 'расхождений', 'не взято'] + ['добрал ' + name[s] for s in riv] + ['никто', 'взято быстрее 1800 с', 'взято за 1800–3600 с']
           w = csv.writer(open('out/nz_families.csv', 'w', newline='')); w.writerow(hdr)
           tot = collections.Counter(); lines = []
           for f, a in fam.items():
-              row = [f, a['n'], a['our'], a['chk'], a['bad'], a['n'] - a['our']] + [a[s] for s in riv] + [a['none']]; w.writerow(row); lines.append(row); tot.update(a)
-          row = ['ВСЕГО', tot['n'], tot['our'], tot['chk'], tot['bad'], tot['n'] - tot['our']] + [tot[s] for s in riv] + [tot['none']]; w.writerow(row); lines.append(row)
+              row = [f, a['n'], a['our'], a['chk'], a['bad'], a['n'] - a['our']] + [a[s] for s in riv] + [a['none'], a['t1'], a['t2']]; w.writerow(row); lines.append(row); tot.update(a)
+          row = ['ВСЕГО', tot['n'], tot['our'], tot['chk'], tot['bad'], tot['n'] - tot['our']] + [tot[s] for s in riv] + [tot['none'], tot['t1'], tot['t2']]; w.writerow(row); lines.append(row)
           print('| ' + ' | '.join(hdr) + ' |'); print('|' + '---|' * len(hdr))
           for row in lines: print('| ' + ' | '.join(map(str, row)) + ' |')
           print(f"\nстрок с результатом: {len(rows)} из {os.environ['N']} по списку")
