@@ -1,0 +1,6 @@
+прогон 51460429361
+MCC-2027 b702f2bd347c66e3cb3cf4f2f0228f2342c505b6
+счётчики d4
+флаги 
+лимит 3610 с, 14 ГиБ, по 1 задачи на машине, 10 машин, задачи: 2022/track1/mc2022_track1_199,2023/track1/mc2023_track1_113,2023/track1/mc2023_track1_153,2023/track1/mc2023_track1_155,2023/track1/mc2023_track1_164,2023/track1/mc2023_track1_165,2023/track1/mc2023_track1_166,2023/track1/mc2023_track1_172,2023/track1/mc2023_track1_176,2023/track1/mc2023_track1_178,2023/track1/mc2023_track1_184,2023/track1/mc2023_track1_187,2023/track1/mc2023_track1_191,2023/track1/mc2023_track1_194,2023/track1/mc2023_track1_198,2025/track1/mc2025_track1_001,2025/track1/mc2025_track1_006,2025/track1/mc2025_track1_007,2025/track1/mc2025_track1_018,2025/track1/mc2025_track1_028,2025/track1/mc2025_track1_038,2025/track1/mc2025_track1_040,2025/track1/mc2025_track1_051,2025/track1/mc2025_track1_055,2025/track1/mc2025_track1_056,2025/track1/mc2025_track1_057,2025/track1/mc2025_track1_060,2025/track1/mc2025_track1_061,2025/track1/mc2025_track1_080,2025/track1/mc2025_track1_082,2025/track1/mc2025_track1_085,2025/track1/mc2025_track1_086,2025/track1/mc2025_track1_087,2025/track1/mc2025_track1_091,2025/track1/mc2025_track1_092,2025/track1/mc2025_track1_103,2025/track1/mc2025_track1_106,2025/track1/mc2025_track1_110,2025/track1/mc2025_track1_111,2025/track1/mc2025_track1_114 
+41 d4.csv
