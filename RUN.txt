@@ -1,0 +1,6 @@
+прогон 51481254748
+программа sovetnik_sotnya (ветка tools/compute)
+команда sh @DIR@/run_rival.sh @BIN@/integration27 lisa @CUBE@ 300
+лимит 1 ч, 14 ГиБ по дереву процессов, одна задача на машину
+задачи: 2023/track1/mc2023_track1_125 
+кубов 25, сумма по: 
