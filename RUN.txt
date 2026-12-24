@@ -1,0 +1,6 @@
+прогон 51568594782
+MCC-2027 306148400b620dedd43594e3a4ba7309d24492fb
+проход 1 (from_run ), стоп 300 с, заявлено 3600 с
+счётчики integ,ganak,d4
+ключи --e2 --route-plan BG --root-pool 0.15 --circ-enum --circ-cut --csp-count --color-count --sup-add-gc --padoa-elim --pair-csp --sdnf --latin-band --wide-split --uniq-count --pe-leaf 22 --early-fuse 0.2 --uniq-poor --pe-probe --medd-early --route-deadline --ham-front --perm-grid --kcol --gf2-route
+список lists/blind200.txt (count )
