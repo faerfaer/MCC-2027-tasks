@@ -1,0 +1,9 @@
+прогон 51828544149
+MCC-2027 370e18ad1cfded7f2eb4586c0c64cb8e845704f9
+счётчики ganak,d4
+флаги --time-limit 3600 --e2 --root-pool 0.15 --padoa-elim --pe-leaf 22 --early-fuse 0.2 --pe-probe --medd-early --no-f01-split --no-lp-route --no-ccsp-route --no-wordbdd-route --no-wide-split --no-color-split --no-gpt --no-hub --no-ie-branch --no-is-count --no-mixed --no-cp02 --no-cp03 --no-cp04 --no-cp05 --no-affine --no-card --no-twosat-ord --no-perm-grid --no-perm-csp --no-latin-band --no-rec-card --no-domain-lift --no-factor-medd --no-ham-front --no-uniq-count --no-pair-csp --no-sdnf --no-circ-cut --no-circ-enum --no-color-count --no-csp-count --no-sup-add-gc --no-add-gc --no-kcol-route --no-comp-route --no-padoa-direct --no-twocnf
+лимит 3610 с, 14 ГиБ, по 1 задачи на машине, 10 машин, задачи: 2022/track1/mc2022_track1_130,2022/track1/mc2022_track1_133,2022/track1/mc2022_track1_135,2022/track1/mc2022_track1_141,2022/track1/mc2022_track1_150,2022/track1/mc2022_track1_151,2022/track1/mc2022_track1_152,2022/track1/mc2022_track1_154,2022/track1/mc2022_track1_155,2022/track1/mc2022_track1_156,2022/track1/mc2022_track1_159,2022/track1/mc2022_track1_169,2022/track1/mc2022_track1_170,2022/track1/mc2022_track1_173,2022/track1/mc2022_track1_193,2023/track1/mc2023_track1_016,2023/track1/mc2023_track1_017,2023/track1/mc2023_track1_083,2023/track1/mc2023_track1_129,2023/track1/mc2023_track1_132 
+перемешивание: нет
+  21 d4.csv
+  21 ganak.csv
+  42 total
