@@ -1,0 +1,2 @@
+id,family,result,status,count,log10,time_s,rc,peak_mb,oom_kill
+2023/track1/mc2023_track1_113,F09,SOLVED,SAT,39916800,7.60115571803502,36.88,0,85,0
