@@ -1,0 +1,9 @@
+прогон 51828560535
+MCC-2027 370e18ad1cfded7f2eb4586c0c64cb8e845704f9
+счётчики ganak,d4
+флаги --time-limit 3600 --e2 --root-pool 0.15 --padoa-elim --pe-leaf 22 --early-fuse 0.2 --pe-probe --medd-early --no-f01-split --no-lp-route --no-ccsp-route --no-wordbdd-route --no-wide-split --no-color-split --no-gpt --no-hub --no-ie-branch --no-is-count --no-mixed --no-cp02 --no-cp03 --no-cp04 --no-cp05 --no-affine --no-card --no-twosat-ord --no-perm-grid --no-perm-csp --no-latin-band --no-rec-card --no-domain-lift --no-factor-medd --no-ham-front --no-uniq-count --no-pair-csp --no-sdnf --no-circ-cut --no-circ-enum --no-color-count --no-csp-count --no-sup-add-gc --no-add-gc --no-kcol-route --no-comp-route --no-padoa-direct --no-twocnf
+лимит 3610 с, 14 ГиБ, по 1 задачи на машине, 10 машин, задачи: 2025/track1/mc2025_track1_033,2025/track1/mc2025_track1_034,2025/track1/mc2025_track1_036,2025/track1/mc2025_track1_037,2025/track1/mc2025_track1_058,2025/track1/mc2025_track1_077,2025/track1/mc2025_track1_079,2025/track1/mc2025_track1_081,2025/track1/mc2025_track1_090,2025/track1/mc2025_track1_118,2025/track1/mc2025_track1_119,2025/track1/mc2025_track1_120,2025/track1/mc2025_track1_162,2025/track1/mc2025_track1_185,2026/track1/012,2026/track1/027,2026/track1/028,2026/track1/032,2026/track1/033,2026/track1/078 
+перемешивание: нет
+  21 d4.csv
+  21 ganak.csv
+  42 total
