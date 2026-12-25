@@ -1,0 +1,9 @@
+прогон 51710954909
+MCC-2027 370e18ad1cfded7f2eb4586c0c64cb8e845704f9
+счётчики ganak,d4
+флаги --time-limit 3600 --e2 --route-plan BG --root-pool 0.15 --circ-enum --circ-cut --csp-count --color-count --sup-add-gc --padoa-elim --pair-csp --sdnf --latin-band --wide-split --uniq-count --pe-leaf 22 --early-fuse 0.2 --uniq-poor --pe-probe --medd-early --route-deadline --ham-front --perm-grid --kcol
+лимит 3610 с, 14 ГиБ, по 1 задачи на машине, 10 машин, задачи: 2022/track1/mc2022_track1_197,2023/track1/mc2023_track1_139,2023/track1/mc2023_track1_159,2023/track1/mc2023_track1_160,2023/track1/mc2023_track1_168,2023/track1/mc2023_track1_169,2023/track1/mc2023_track1_181,2023/track1/mc2023_track1_182,2023/track1/mc2023_track1_185,2023/track1/mc2023_track1_190,2023/track1/mc2023_track1_197,2025/track1/mc2025_track1_002,2025/track1/mc2025_track1_062,2025/track1/mc2025_track1_063,2025/track1/mc2025_track1_089,2025/track1/mc2025_track1_112,2025/track1/mc2025_track1_117,2025/track1/mc2025_track1_133,2025/track1/mc2025_track1_149,2025/track1/mc2025_track1_179 
+перемешивание: нет
+  21 d4.csv
+  17 ganak.csv
+  38 total
