@@ -1,0 +1,290 @@
+name: Exam
+run-name: "Exam · ${{ inputs.label }} · проход ${{ inputs.pass }} · стоп ${{ inputs.stop }} с · ${{ inputs.ref }}"
+
+# Слепой экзамен (Контроль 24.12, приказ Главкома 23.12; слово владельца 13:36 — два прохода).
+# Каждый счётчик (наш integ, Ganak, d4) считает задачи списка независимо, одно ядро, одна задача на машине за раз.
+# Нашему счётчику ВСЕГДА заявлен срок declared (--time-limit 3600: доли бюджетов маршрутов считаются от него),
+# снаружи процесс снимается через stop секунд (run.py --timeout). Проход 1: все задачи, stop = 300.
+# Проход 2: from_run = номер прогона прохода 1; каждому счётчику — только задачи, которые ОН не взял в проходе 1; stop = 3600.
+# Наружу (ветка results/exam-<label>) — ТОЛЬКО итоги по семействам (правило 7 доски): задач, взято каждым до 300 с / до stop,
+# только мы / только соперники / никто, расхождений. Числа и строки по задачам — только в артефактах прогона (3 дня).
+
+on:
+  workflow_dispatch:
+    inputs:
+      shuffle:
+        description: "Перемешивание формул (зерно; пусто — без): перенумерация, порядок клауз и литералов; знаки не меняются"
+        required: false
+        default: ""
+      label:
+        description: "Имя итога: ветка results/exam-<label>"
+        default: "dry"
+      ref:
+        description: "Наш счётчик (MCC-2027): полный хеш"
+        default: "370e18ad1cfded7f2eb4586c0c64cb8e845704f9"
+      pass:
+        description: "1 — все задачи; 2 — только невзятые в проходе from_run (у каждого счётчика свои)"
+        default: "1"
+      from_run:
+        description: "Для прохода 2: номер прогона прохода 1"
+        default: ""
+      list:
+        description: "Файл списка в этом репозитории"
+        default: "lists/blind200.txt"
+      count:
+        description: "Сколько задач с начала списка (пусто — все)"
+        default: ""
+      solvers:
+        description: "Счётчики: integ, ganak, d4"
+        default: "integ,ganak,d4"
+      stop:
+        description: "Внешний останов, с (проход 1 — 300, проход 2 — 3600)"
+        default: "300"
+      declared:
+        description: "Срок, заявленный нашему счётчику (--time-limit)"
+        default: "3600"
+      extra:
+        description: "Ключи нашего счётчика (кроме --time-limit)"
+        default: "--e2 --route-plan BG --root-pool 0.15 --circ-enum --circ-cut --csp-count --color-count --sup-add-gc --padoa-elim --pair-csp --sdnf --latin-band --wide-split --uniq-count --pe-leaf 22 --early-fuse 0.2 --uniq-poor --pe-probe --medd-early --route-deadline --ham-front --perm-grid --kcol"
+      mem:
+        description: "Память на задачу, ГиБ (по дереву процессов)"
+        default: "14"
+      per_machine:
+        description: "Задач на машину (проход 2 при stop 3600 — не больше 4)"
+        default: "50"
+      max_parallel:
+        description: "Машин одновременно"
+        default: "20"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: lists
+      - name: Список по счётчикам
+        id: m
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PASS: ${{ inputs.pass }}
+          FROM_RUN: ${{ inputs.from_run }}
+          SOLVERS: ${{ inputs.solvers }}
+          LIST: ${{ inputs.list }}
+          COUNT: ${{ inputs.count }}
+          PM: ${{ inputs.per_machine }}
+        run: |
+          if [ "$PASS" = 2 ]; then
+            [ -n "$FROM_RUN" ] || { echo "::error title=from_run::для прохода 2 нужен номер прогона прохода 1"; exit 1; }
+            mkdir -p p1 && gh run download "$FROM_RUN" -R "${{ github.repository }}" -p 'exam-part-*' -D p1 || { echo "::error title=from_run::не скачались части прохода 1"; exit 1; }
+          fi
+          python3 - <<'PY'
+          import csv, glob, json, os, sys
+          ids = [x.strip() for x in open(os.environ['LIST']) if x.strip()]
+          if os.environ['COUNT'].strip(): ids = ids[:int(os.environ['COUNT'])]
+          sv = [s.strip() for s in os.environ['SOLVERS'].split(',') if s.strip()]
+          bad = [s for s in sv if s not in ('integ', 'ganak', 'd4')]
+          if bad or not sv: print('::error title=Счётчики::только integ, ganak, d4'); sys.exit(1)
+          lists = {s: list(ids) for s in sv}
+          if os.environ['PASS'] == '2':
+              took = {s: set() for s in sv}; seen = {s: set() for s in sv}
+              for f in glob.glob('p1/**/*.csv', recursive=True):
+                  s = os.path.basename(f).split('_')[0]
+                  if s not in took: continue
+                  for r in csv.DictReader(open(f)):
+                      seen[s].add(r['id'])
+                      if r['result'] == 'SOLVED': took[s].add(r['id'])
+              for s in sv:
+                  miss = [i for i in ids if i not in seen[s]]
+                  if miss: print(f'::warning title=Проход 1 неполон::{s}: нет строк у {len(miss)} задач — идут во второй проход')
+                  lists[s] = [i for i in ids if i not in took[s]]
+          pm = max(1, int(os.environ['PM'])); m = []
+          os.makedirs('sel', exist_ok=True)
+          for s in sv:
+              L = lists[s]; parts = (len(L) + pm - 1) // pm
+              for p in range(parts):
+                  open(f'sel/{s}_{p}.txt', 'w').write('\n'.join(L[p * pm:(p + 1) * pm]) + '\n'); m.append({'solver': s, 'part': p})
+              print(s, ': задач', len(L), '| машин', parts)
+          if not m: print('::notice::задач нет'); m = [{'solver': 'none', 'part': 0}]
+          open(os.environ['GITHUB_OUTPUT'], 'a').write('matrix=' + json.dumps({'include': m}) + '\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exam-sel
+          path: sel/
+          retention-days: 3
+
+  run:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        if: matrix.solver != 'none'
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        if: matrix.solver != 'none'
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - uses: actions/checkout@v4
+        if: matrix.solver == 'ganak' || matrix.solver == 'd4'
+        with:
+          repository: faerfaer/MCC-2027
+          ref: bin/${{ matrix.solver }}
+          token: ${{ secrets.MCC_READ }}
+          path: bin
+      - uses: actions/download-artifact@v4
+        if: matrix.solver != 'none'
+        with:
+          name: exam-sel
+          path: sel
+      - name: Сборка
+        if: matrix.solver == 'integ'
+        working-directory: mcc
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev >/dev/null 2>&1
+          if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано: $(git rev-parse HEAD)"; else echo "::error title=Сборка::не собрано"; exit 1; fi
+          if [ -f kernel/engine2/build_engine2_add.sh ]; then bash kernel/engine2/build_engine2_add.sh >/tmp/build_e2.log 2>&1 && echo "engine2_add собран" || { echo "::error title=engine2_add::не собран"; exit 1; }; fi
+          sha256sum build/integration27
+      - name: Память по дереву процессов (cgroup v2)
+        if: matrix.solver != 'none'
+        run: |
+          sudo mkdir -p /sys/fs/cgroup/stand/base
+          echo "+memory +pids" | sudo tee /sys/fs/cgroup/stand/cgroup.subtree_control >/dev/null
+          sudo chown -R "$(id -u):$(id -g)" /sys/fs/cgroup/stand
+      - name: Прогон
+        if: matrix.solver != 'none'
+        run: |
+          sudo sh -c "echo $$ > /sys/fs/cgroup/stand/base/cgroup.procs"
+          S=${{ matrix.solver }}; P=${{ matrix.part }}
+          python3 - <<PY
+          import csv
+          ids = [x.strip() for x in open('sel/${S}_${P}.txt') if x.strip()]
+          full = {r['id']: r for r in csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv'))}
+          miss = [i for i in ids if i not in full]
+          if miss: print(f'::error title=Нет в разметке::{len(miss)} задач'); raise SystemExit(1)
+          w = csv.DictWriter(open('shard.csv', 'w', newline=''), fieldnames=list(next(iter(full.values())).keys())); w.writeheader()
+          for i in ids: w.writerow(full[i])
+          print(len(ids), 'задач в части')
+          PY
+          case "$S" in
+            integ) CMD="mcc/build/integration27 {file} --time-limit ${{ inputs.declared }} ${{ inputs.extra }}" ;;
+            ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
+            d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
+          esac
+          MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))"); export CGRUN_CMD="${CMD//\{file\}/@FILE@}"
+          CMD="python3 $PWD/tasks/.github/ci/cgrun.py --mem-mb $MB --peaks $PWD/peak.tsv --tag {file} --env-cmd"
+          ALL=""; python3 mcc/stand/run.py --help 2>/dev/null | grep -q -- --all-copies && ALL="--all-copies"
+          if [ -n "${{ inputs.shuffle }}" ]; then python3 tasks/.github/ci/shuffle_shard.py "${{ inputs.shuffle }}" shard.csv tasks || { echo "::error title=Перемешивание::не удалось"; exit 1; }; fi
+          python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.stop }} \
+            --mem-gib ${{ inputs.mem }} --jobs 1 --out ${S}_${P}.csv $ALL 2> log.txt || true
+          python3 tasks/.github/ci/strip_tail.py ${S}_${P}.csv || true
+          python3 -c "import csv,collections; print(collections.Counter(r['result'] for r in csv.DictReader(open('${S}_${P}.csv'))))"
+      - uses: actions/upload-artifact@v4
+        if: matrix.solver != 'none'
+        with:
+          name: exam-part-${{ matrix.solver }}-${{ matrix.part }}
+          path: ${{ matrix.solver }}_${{ matrix.part }}.csv
+          retention-days: 3
+
+  summary:
+    needs: [plan, run]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: lists
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+          sparse-checkout: stand
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: exam-part-*
+          path: cur
+          merge-multiple: true
+      - name: Части прохода 1 (для итога прохода 2)
+        if: inputs.pass == '2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p p1 && gh run download "${{ inputs.from_run }}" -R "${{ github.repository }}" -p 'exam-part-*' -D p1
+      - name: Итог по семействам
+        env:
+          PASS: ${{ inputs.pass }}
+          STOP: ${{ inputs.stop }}
+          LIST: ${{ inputs.list }}
+          COUNT: ${{ inputs.count }}
+        run: |
+          mkdir -p out
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import csv, glob, os, collections
+          csv.field_size_limit(10**9)
+          fam = {r['id']: r.get('family') or '?' for r in csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv'))}
+          ids = [x.strip() for x in open(os.environ['LIST']) if x.strip()]
+          if os.environ['COUNT'].strip(): ids = ids[:int(os.environ['COUNT'])]
+          def load(d):
+              R = collections.defaultdict(dict)
+              for f in glob.glob(d + '/**/*.csv', recursive=True):
+                  s = os.path.basename(f).split('_')[0]
+                  for r in csv.DictReader(open(f)):
+                      if r['result'] == 'SOLVED':
+                          n = '0' if r.get('status') == 'UNSAT' else (r.get('count') or '')
+                          R[s][r['id']] = (n, float(r['time_s']))
+              return R
+          cur = load('cur'); p1 = load('p1') if os.environ['PASS'] == '2' else collections.defaultdict(dict)
+          S = ['integ', 'ganak', 'd4']; best = {s: {} for s in S}
+          for s in S:
+              for i, v in p1[s].items(): best[s][i] = v
+              for i, v in cur[s].items(): best[s].setdefault(i, v)
+          def grp(i): return ('2026 (открытый)' if i.startswith('2026/') else 'архив') + ' · ' + fam.get(i, '?')
+          T = collections.defaultdict(lambda: collections.Counter())
+          bad = 0
+          for i in ids:
+              g = grp(i); c = T[g]; c['задач'] += 1
+              got = {s: best[s].get(i) for s in S}
+              for s in S:
+                  if got[s]: c[s + ' ≤300'] += got[s][1] <= 300; c[s] += 1
+              us = bool(got['integ']); them = bool(got['ganak'] or got['d4'])
+              c['только мы'] += us and not them; c['только они'] += them and not us; c['никто'] += not us and not them
+              nums = {got[s][0] for s in S if got[s] and got[s][0]}
+              if len(nums) > 1: c['РАСХОЖДЕНИЙ'] += 1; bad += 1
+          cols = ['задач', 'integ ≤300', 'integ', 'ganak ≤300', 'ganak', 'd4 ≤300', 'd4', 'только мы', 'только они', 'никто', 'РАСХОЖДЕНИЙ']
+          tot = collections.Counter()
+          for c in T.values(): tot.update(c)
+          w = csv.writer(open('out/exam_families.csv', 'w', newline='')); w.writerow(['группа · семейство'] + cols)
+          for g in sorted(T): w.writerow([g] + [T[g][k] for k in cols])
+          w.writerow(['ВСЕГО'] + [tot[k] for k in cols])
+          print(f"Экзамен, проход {os.environ['PASS']} (стоп {os.environ['STOP']} с): задач {tot['задач']}; ВСЕГО — " + ', '.join(f'{k} {tot[k]}' for k in cols[1:]))
+          print('РАСХОЖДЕНИЙ: %d' % bad)
+          open('out/SUMMARY.txt', 'w').write(f"проход {os.environ['PASS']}, стоп {os.environ['STOP']} с; " + ', '.join(f'{k} {tot[k]}' for k in cols) + '\n')
+          PY
+      - name: Ветка results/exam-<label>
+        run: |
+          cd out
+          printf '%s\n' "прогон ${{ github.run_id }}" "MCC-2027 ${{ inputs.ref }}" "проход ${{ inputs.pass }} (from_run ${{ inputs.from_run }}), стоп ${{ inputs.stop }} с, заявлено ${{ inputs.declared }} с" "счётчики ${{ inputs.solvers }}" "ключи ${{ inputs.extra }}" "список ${{ inputs.list }} (count ${{ inputs.count }})" "перемешивание: ${{ inputs.shuffle || 'нет' }}" > RUN.txt
+          git init -q -b results/exam-${{ inputs.label }}
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          git add . && git commit -qm "Exam ${{ inputs.label }}: проход ${{ inputs.pass }}, прогон ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/exam-${{ inputs.label }}

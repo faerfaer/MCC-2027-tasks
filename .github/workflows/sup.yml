@@ -1,0 +1,64 @@
+name: SUP
+
+# Тесты и статическая сборка SUP — здесь, в публичном репозитории (Н-39, решение владельца 16.12 19:08:
+# за Actions в приватном MCC-2027 не платим; минуты публичного репозитория бесплатны).
+# Код SUP — из приватного faerfaer/MCC-2027 по токену MCC_READ (только чтение).
+# Утечки нет: исходники в журнал не печатаются (сборка и тесты молча, в журнал — «прошло / не прошло»),
+# бинарники наружу не выгружаются и ни в какую ветку не публикуются — репозиторий публичный.
+# Запуск (из чата): gh api -X POST repos/faerfaer/MCC-2027-tasks/actions/workflows/sup.yml/dispatches \
+#   -f ref=main -f 'inputs[ref]=<ветка или коммит MCC-2027>'
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Ветка или коммит MCC-2027"
+        default: "main"
+
+concurrency:
+  group: sup-${{ inputs.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - name: Коммит
+        working-directory: mcc
+        run: echo "MCC-2027 ${{ inputs.ref }} = $(git rev-parse --short HEAD)"
+      - name: Тесты SUP и статическая сборка (молча — исходники в журнал не попадают)
+        working-directory: mcc
+        run: |
+          if bash sup/tests/run_tests.sh >/tmp/sup.log 2>&1; then
+            echo "тесты прошли"
+            grep -aoE '[0-9]+ (прогон|провер|тест)[^|]{0,40}' /tmp/sup.log | tail -5 || true
+          else
+            echo "::error title=Тесты SUP::не прошли (строк с ошибками: $(grep -ac -i 'error\|FAIL\|не сошлось' /tmp/sup.log)); подробности — прогоном в чате"
+            exit 1
+          fi
+      - name: Проверка бинарника
+        working-directory: mcc
+        run: |
+          file build/sup
+          ! ldd build/sup 2>/dev/null | grep -q "=>"
+          ! ldd build/sup-check 2>/dev/null | grep -q "=>"
+          sha256sum build/sup build/sup-check
+          printf 'c t mc\np cnf 3 2\n1 2 0\n-1 3 0\n' > t.cnf
+          ./build/sup t.cnf -o o.cnf --stats && cat o.cnf
+      - name: Итог
+        run: |
+          echo "SUP ${{ inputs.ref }}: тесты и статическая сборка прошли."
+          echo "Бинарник здесь не публикуется (репозиторий публичный). Как его получать — решение владельца, строка Н-39 на доске."

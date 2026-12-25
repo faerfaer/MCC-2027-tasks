@@ -1,0 +1,21 @@
+name: Check
+
+# Проверка на каждый пуш: нет 2024 года, нет файлов больше 95 МБ, только .cnf.xz в папках лет.
+on: [push]
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Нет отложенной выборки
+        run: |
+          bad=$(git ls-files | grep -n '2024' || true)
+          if [ -n "$bad" ]; then echo "Найдены файлы 2024 года:"; echo "$bad"; exit 1; fi
+      - name: Размер файлов
+        run: |
+          big=$(find . -path ./.git -prune -o -type f -size +95M -print)
+          if [ -n "$big" ]; then echo "Слишком большие файлы:"; echo "$big"; exit 1; fi
+      - name: Сводка по годам
+        run: |
+          for y in 20*/; do [ -d "$y" ] && echo "$y $(find "$y" -name '*.cnf.xz' | wc -l)"; done

@@ -1,0 +1,40 @@
+name: Accept
+run-name: "Accept · автоприёмка acc2 ${{ inputs.only }}"
+
+# Автоприёмка сдач второго аккаунта (Сборщик, 25.12; acc2/AUTO_ACCEPT_SPEC_2512.md). Раз в 20 минут и вручную.
+# Ставит Stand-прогоны accbase/acc-*-off/-on/-shuf и, когда готовы, пишет results/accept-<sha8>/VERDICT.md.
+# Не вливает, не подтверждает. Чисел решений в итог не пишет.
+
+on:
+  # schedule:            # включить по слову Главкома/Контроля (очередь стенда)
+  #   - cron: "7,27,47 * * * *"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Только эта ветка acc2/… или sha8 (пусто — все новые)"
+        default: ""
+      dry:
+        description: "1 — только напечатать"
+        default: "0"
+
+concurrency:
+  group: accept
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  step:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - name: Шаг автоприёмки
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MCC_READ: ${{ secrets.MCC_READ }}
+        run: python3 tools/accept.py ${{ inputs.only }} $([ "${{ inputs.dry }}" = "1" ] && echo --dry)

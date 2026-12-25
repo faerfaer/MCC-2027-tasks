@@ -1,0 +1,74 @@
+name: WideFiles
+run-name: "WideFiles · ${{ inputs.label }} · ${{ inputs.ids }}"
+
+# Выложить в ветку results/files-<label> формулы выбранных задач широкого набора (открытые данные конкурсов 2020–2023,
+# качаются из Zenodo). Список wide_1712.csv — из ветки results/wide-1712. Набор 2024 не берётся.
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Имя ветки results/files-<label>"
+        default: "wide-soniya"
+      ids:
+        description: "Номера строк wide_1712.csv (с нуля) через запятую, например 413,336"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  files:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: results/wide-1712
+          path: w
+      - name: Достать
+        run: |
+          set +x
+          python3 - <<'PY'
+          import csv, os
+          R = list(csv.DictReader(open('w/stand/wide/wide_1712.csv')))
+          ids = [int(x) for x in '${{ inputs.ids }}'.replace(',', ' ').split()]
+          bad = [i for i in ids if R[i]['year'] not in {'2020', '2021', '2022', '2023', '2025'}]
+          assert not bad, 'год не из разрешённых'
+          with open('need.tsv', 'w') as f:
+              for i in ids: f.write('\t'.join([R[i]['year'], R[i]['record'], R[i]['path'], f"w{i:04d}"]) + '\n')
+          PY
+          mkdir -p out
+          for pair in $(cut -f1,2 need.tsv | sort -u | tr '\t' ':'); do
+            y=${pair%%:*}; rid=${pair##*:}; key="mc${y}-track1-mc_collected.tar"; ok=0
+            for a in 1 2 3 4 5; do
+              for u in "https://zenodo.org/api/records/$rid/files/$key/content" "https://zenodo.org/records/$rid/files/$key?download=1"; do
+                if curl -fsS -L --retry 3 --retry-all-errors -o t.tar "$u" 2>/dev/null && tar -tf t.tar >/dev/null 2>&1; then ok=1; break; fi
+              done
+              [ $ok = 1 ] && break; sleep $((a*60))
+            done
+            [ $ok = 1 ] || { echo "::error::$y не скачался"; exit 1; }
+            rm -rf x y && mkdir x && tar -xf t.tar -C x; rm -f t.tar; mkdir -p y
+            for inner in $(find x -name '*.tar*' ! -name '._*' | sort); do
+              base=$(basename "$inner"); base=${base%.tar}; base=${base%.tar.gz}; base=${base%.tar.xz}
+              mkdir -p "y/$base" && tar -xaf "$inner" -C "y/$base" 2>/dev/null || true
+            done
+            rm -rf x
+            awk -F'\t' -v Y="$y" -v R="$rid" '$1==Y && $2==R {print $3"\t"$4}' need.tsv | while IFS=$'\t' read -r path id; do
+              src="y/$path"; [ -f "$src" ] || { echo "::warning::нет файла $id"; continue; }
+              case "$src" in *.xz) cp "$src" "out/$y-$id.cnf.xz" ;; *.gz) gzip -dc "$src" | xz -6 > "out/$y-$id.cnf.xz" ;; *.bz2) bzip2 -dc "$src" | xz -6 > "out/$y-$id.cnf.xz" ;; *) xz -6 -c "$src" > "out/$y-$id.cnf.xz" ;; esac
+            done
+            rm -rf y
+          done
+          ls -la out; [ "$(ls out | wc -l)" -eq "$(wc -l < need.tsv)" ] || { echo "::error::не все"; exit 1; }
+      - name: Ветка
+        run: |
+          cd w
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          mkdir -p files && cp ../out/* files/
+          git checkout -q --orphan itog && git rm -rfq --cached . && git add files && git commit -qm "WideFiles ${{ inputs.label }}"
+          B="results/files-${{ inputs.label }}"
+          if git ls-remote --exit-code --heads origin "$B" >/dev/null 2>&1; then B="$B-${{ github.run_id }}"; fi
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B"
+          echo "ветка $B" | tee -a "$GITHUB_STEP_SUMMARY"

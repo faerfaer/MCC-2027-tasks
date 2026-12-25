@@ -1,0 +1,382 @@
+name: NZClosed
+run-name: "NZClosed · ${{ inputs.label }} · ${{ inputs.ref }} · T=${{ inputs.timeout }}"
+
+# Закрытый прогон НЗ (приказ Главкома 22.12 14:52, слово владельца). Список задач лежит в закрытой ветке, формулы машина
+# качает сама из архивов Zenodo 2020–2023 (НАБОР 2024 НЕ БЕРЁТСЯ). Наружу — в журналы шагов и в ветку results/nz-<label> —
+# уходит ТОЛЬКО итог по семействам: задач, взято, сверено, расхождений, сколько добрал каждый соперник. Ни путей, ни имён
+# файлов, ни чисел, ни поштучных строк. Между заданиями всё ходит зашифрованным (AES-256, ключ из секрета и номера прогона);
+# поштучная таблица запечатывается открытым ключом Инфраструктуры (seal.sh) и кладётся рядом с итогом.
+# Этап 1: наш счётчик (ref), по одной задаче на машине. Этап 2 — тут же, на той же машине: на невзятых задачах соперники
+# по rival_sec секунд; на взятых (verify = 1) — Ganak и d4 для сверки числа.
+
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Имя итога: ветка results/nz-<label>"
+        default: "nz1"
+      ref:
+        description: "Ветка или полный хеш MCC-2027 (наш счётчик)"
+        default: "b702f2bd347c66e3cb3cf4f2f0228f2342c505b6"
+      list_repo:
+        description: "Где список: faerfaer/MCC-2027 (закрытый) или faerfaer/MCC-2027-tasks (проба на открытом наборе)"
+        default: "faerfaer/MCC-2027"
+      list_ref:
+        description: "Ветка со списком"
+        default: "stand/nz1"
+      list_path:
+        description: "Файл списка (CSV: year, record, path, family)"
+        default: "lists/nz1.csv"
+      rows:
+        description: "Только эти строки списка (номера с нуля через запятую). Пусто — все"
+        default: ""
+      timeout:
+        description: "Срок нашему счётчику на задачу, с"
+        default: "3600"
+      mem:
+        description: "Память на задачу, ГиБ"
+        default: "14"
+      extra:
+        description: "Ключи нашего счётчика (к --time-limit)"
+        default: "--e2 --route-plan BG --root-pool 0.15 --circ-enum --circ-cut --csp-count --color-count --sup-add-gc --padoa-elim --pair-csp --sdnf --latin-band --wide-split --uniq-count --pe-leaf 22 --early-fuse 0.2 --uniq-poor --pe-probe --medd-early --route-deadline --ham-front --perm-grid --kcol"
+      rivals:
+        description: "Соперники этапа 2"
+        default: "ganak d4 sharpsattd tididi cara"
+      rival_sec:
+        description: "Секунд сопернику на задачу"
+        default: "30"
+      verify:
+        description: "1 — на взятых задачах сверить число с Ganak и d4 (по rival_sec секунд)"
+        default: "1"
+      from_run:
+        description: "Номер прошлого закрытого прогона: взять из него только взятые нами, но не сверенные соперниками (наш счётчик заново не гоняется, число берётся из прошлого прогона). Пусто — обычный прогон"
+        default: ""
+      from_run2:
+        description: "Номер прогона-проверки (его from_run — прогон по полному списку): из выбора убираются те, кого соперники там уже сверили. Пусто — не применять"
+        default: ""
+      per_machine:
+        description: "Задач на машину"
+        default: "4"
+      max_parallel:
+        description: "Машин одновременно"
+        default: "38"
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  RIVALS_KEY: rivals-v1-0c234c1-e7a379a-
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    outputs:
+      parts: ${{ steps.plan.outputs.parts }}
+      n: ${{ steps.plan.outputs.n }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.list_repo }}
+          ref: ${{ inputs.list_ref }}
+          token: ${{ inputs.list_repo == github.repository && github.token || secrets.MCC_READ }}
+          path: lst
+      - name: Список и заслон 2024
+        id: plan
+        env:
+          LIST: lst/${{ inputs.list_path }}
+          ROWS: ${{ inputs.rows }}
+          PM: ${{ inputs.per_machine }}
+          FROM_RUN: ${{ inputs.from_run }}
+          FROM_RUN2: ${{ inputs.from_run2 }}
+          TOKEN: ${{ secrets.MCC_READ }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +x
+          if [ -n "$FROM_RUN" ]; then
+            mkdir -p old && gh run download "$FROM_RUN" -R "${{ github.repository }}" -p 'nz-out-*' -D old || { echo "::error title=from_run::не скачались части прошлого прогона"; exit 1; }
+            export OLDK=$(printf '%s' "$TOKEN:nz:$FROM_RUN" | sha256sum | cut -c1-64)
+            mkdir -p olddec
+            for f in $(find old -name '*.enc'); do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:OLDK -in "$f" -out "olddec/$(basename "$f" .enc).csv"; done
+          fi
+          if [ -n "$FROM_RUN2" ]; then
+            q=0; for R2 in $FROM_RUN2; do q=$((q+1))   # несколько прогонов-проверок через пробел, по порядку: каждый следующий шёл по остатку предыдущих
+            mkdir -p old2_$q && gh run download "$R2" -R "${{ github.repository }}" -p 'nz-out-*' -D old2_$q || { echo "::error title=from_run2::не скачались части"; exit 1; }
+            export OLDK2=$(printf '%s' "$TOKEN:nz:$R2" | sha256sum | cut -c1-64)
+            mkdir -p olddec2_$q
+            for f in $(find old2_$q -name '*.enc'); do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:OLDK2 -in "$f" -out "olddec2_$q/$(basename "$f" .enc).csv" || exit 1; done
+            done
+          fi
+          unset TOKEN
+          python3 - <<'PY'
+          import csv, os, sys, json, glob
+          rows = list(csv.DictReader(open(os.environ['LIST'])))
+          known = {}
+          if os.environ.get('FROM_RUN'):
+              riv0 = ['ganak', 'd4', 'sharpsattd', 'tididi', 'cara']
+              for f in glob.glob('olddec/*.csv'):
+                  for r in csv.DictReader(open(f)):
+                      if r['our'] and not any(r.get(x) for x in riv0): known[int(r['k'])] = (r['our'], r['our_sec'])
+              if os.environ.get('FROM_RUN2'):
+                  # в прогоне-проверке k — номер внутри выбора; перевести в номер строки полного списка
+                  for q in range(1, len(os.environ['FROM_RUN2'].split()) + 1):
+                      sel0 = sorted(known)
+                      for f in glob.glob(f'olddec2_{q}/*.csv'):
+                          for r in csv.DictReader(open(f)):
+                              if any(r.get(x) for x in riv0) and int(r['k']) < len(sel0): known.pop(sel0[int(r['k'])], None)
+              os.environ['ROWS'] = ' '.join(str(k) for k in sorted(known))
+              print('из прошлого прогона: взято нами и не сверено —', len(known))
+          need = {'year', 'record', 'path'}
+          if not rows or not need <= set(rows[0]): print('::error title=Список::нужны столбцы year, record, path, family'); sys.exit(1)
+          for r in rows: r['family'] = r.get('family') or r.get('set') or '?'
+          if os.environ['ROWS'].strip(): rows = [rows[int(x)] for x in os.environ['ROWS'].replace(',', ' ').split()]
+          bad = [r for r in rows if r['year'] == '2024' or r['record'] in {'14969231', '14249068'} or 'mc2024' in r['path'].lower() or r['year'] not in {'2020', '2021', '2022', '2023'}]
+          if bad: print(f'::error title=2024::в списке {len(bad)} строк не из 2020–2023 — стоп'); sys.exit(1)
+          pm = int(os.environ['PM']); n = len(rows)
+          sel = [int(x) for x in os.environ['ROWS'].replace(',', ' ').split()] if os.environ['ROWS'].strip() else list(range(len(rows)))
+          w = csv.writer(open('plan.csv', 'w', newline='')); w.writerow(['k', 'part', 'family', 'year', 'record', 'path', 'our_known', 'our_sec_known'])
+          for k, r in enumerate(rows): w.writerow([k, k // pm, r['family'], r['year'], r['record'], r['path'], known.get(sel[k], ('', ''))[0] if known else '', known.get(sel[k], ('', ''))[1] if known else ''])
+          parts = (n + pm - 1) // pm
+          open(os.environ['GITHUB_OUTPUT'], 'a').write(f'parts={json.dumps(list(range(parts)))}\nn={n}\n')
+          print('задач:', n, '| машин:', parts, '| набора 2024 нет')
+          PY
+      - name: Достать формулы (без имён в журнале)
+        run: |
+          set +x
+          mkdir -p bundle
+          for pair in $(python3 -c "import csv; print(' '.join(sorted({r['year']+':'+r['record'] for r in csv.DictReader(open('plan.csv'))})))"); do
+            y=${pair%%:*}; rid=${pair##*:}; key="mc${y}-track1-mc_collected.tar"
+            echo "=== $y"
+            ok=0
+            for a in 1 2 3 4 5; do
+              for u in "https://zenodo.org/api/records/$rid/files/$key/content" "https://zenodo.org/records/$rid/files/$key?download=1"; do
+                if curl -fsS -L --retry 3 --retry-all-errors -o t.tar "$u" 2>/dev/null && tar -tf t.tar >/dev/null 2>&1; then ok=1; break; fi
+              done
+              [ $ok = 1 ] && break
+              echo "::warning title=Zenodo::$y: попытка $a не удалась, жду $((a*60)) с"; sleep $((a*60))
+            done
+            [ $ok = 1 ] || { echo "::error title=Zenodo::$y: архив не скачался за 5 попыток"; exit 1; }
+            rm -rf x y && mkdir x && tar -xf t.tar -C x 2>/dev/null; rm -f t.tar
+            mkdir -p y
+            for inner in $(find x -name '*.tar*' ! -name '._*' | sort); do
+              base=$(basename "$inner"); base=${base%.tar}; base=${base%.tar.gz}; base=${base%.tar.xz}
+              mkdir -p "y/$base" && tar -xaf "$inner" -C "y/$base" 2>/dev/null || true
+            done
+            rm -rf x
+            Y="$y" R="$rid" python3 - <<'PY'
+          import csv, os, subprocess
+          for r in csv.DictReader(open('plan.csv')):
+              if r['year'] != os.environ['Y'] or r['record'] != os.environ['R']: continue
+              src = 'y/' + r['path']
+              if not os.path.isfile(src): continue
+              dst = f"bundle/{r['k']}.cnf.xz"
+              dec = {'.xz': 'xz -dc', '.gz': 'gzip -dc', '.bz2': 'bzip2 -dc'}.get(os.path.splitext(src)[1], 'cat')
+              subprocess.run(f'{dec} "$S" | xz -0 > "$D"', shell=True, env={**os.environ, 'S': src, 'D': dst}, stderr=subprocess.DEVNULL)
+          PY
+            rm -rf y
+          done
+          have=$(find bundle -name '*.cnf.xz' -size +0 | wc -l)
+          echo "достали формул: $have из ${{ steps.plan.outputs.n }}"
+          [ "$have" -eq "${{ steps.plan.outputs.n }}" ] || { echo "::error title=Неполно::достали не все формулы"; exit 1; }
+          du -sh bundle | cut -f1
+      - name: Запечатать свёрток
+        env:
+          TOKEN: ${{ secrets.MCC_READ }}
+        run: |
+          cp plan.csv bundle/
+          K=$(printf '%s' "$TOKEN:nz:${{ github.run_id }}" | sha256sum | cut -c1-64)
+          tar -cf - bundle | K="$K" openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:K -out nz-bundle.enc
+          rm -rf bundle plan.csv lst; ls -la nz-bundle.enc | awk '{print $5}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nz-bundle
+          path: nz-bundle.enc
+          retention-days: 1
+          compression-level: 0
+
+  run:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix:
+        part: ${{ fromJSON(needs.prepare.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tasks
+          sparse-checkout: .github
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: bin/ganak
+          token: ${{ secrets.MCC_READ }}
+          path: bing
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: bin/d4
+          token: ${{ secrets.MCC_READ }}
+          path: bind
+      - uses: actions/cache/restore@v4
+        with:
+          path: rivals
+          key: ${{ env.RIVALS_KEY }}k
+          restore-keys: ${{ env.RIVALS_KEY }}
+      - name: Сборка нашего счётчика
+        working-directory: mcc
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev libmpfr-dev >/dev/null
+          if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано: $(git rev-parse --short HEAD)"; else echo "::error title=Сборка::не собрано (исходники в журнал не выводятся)"; exit 1; fi
+          if [ -f kernel/engine2/build_engine2_add.sh ]; then if bash kernel/engine2/build_engine2_add.sh >/tmp/build_e2.log 2>&1; then echo "engine2_add собран"; else echo "::warning title=engine2_add::не собран — маршрут --e2 на этом прогоне не работает"; fi; fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: nz-bundle
+      - name: Память по дереву процессов (cgroup v2)
+        run: |
+          sudo mkdir -p /sys/fs/cgroup/stand/base
+          echo "+memory +pids" | sudo tee /sys/fs/cgroup/stand/cgroup.subtree_control >/dev/null
+          sudo chown -R "$(id -u):$(id -g)" /sys/fs/cgroup/stand
+      - name: Прогон (этап 1 и этап 2)
+        env:
+          TOKEN: ${{ secrets.MCC_READ }}
+          PART: ${{ matrix.part }}
+          T: ${{ inputs.timeout }}
+          MEM: ${{ inputs.mem }}
+          EXTRA: ${{ inputs.extra }}
+          RIVALS: ${{ inputs.rivals }}
+          RSEC: ${{ inputs.rival_sec }}
+          VERIFY: ${{ inputs.verify }}
+        run: |
+          set +x
+          sudo sh -c "echo $$ > /sys/fs/cgroup/stand/base/cgroup.procs"
+          export K=$(printf '%s' "$TOKEN:nz:${{ github.run_id }}" | sha256sum | cut -c1-64); unset TOKEN
+          openssl enc -d -aes-256-cbc -pbkdf2 -pass env:K -in nz-bundle.enc | tar -xf - ; rm -f nz-bundle.enc
+          chmod +x bing/ganak bind/d4 bind/lib/d4.bin 2>/dev/null || true
+          python3 - <<'PY'
+          import csv, os, re, subprocess, time, lzma, shutil, signal, tempfile
+          W = os.getcwd(); R = W + '/rivals'; part = os.environ['PART']; T = int(os.environ['T']); rs = int(os.environ['RSEC'])
+          mb = int(float(os.environ['MEM']) * 1024); cg = ['python3', f'{W}/tasks/.github/ci/cgrun.py', '--mem-mb', str(mb), '--peaks', '/tmp/peaks.tsv', '--tag', 'x', '--']
+          def rcmd(s, f, w, t):
+              if s == 'ganak':      return f'{W}/bing/ganak --prob 0 {f}', W
+              if s == 'd4':         return f'{W}/bind/d4 -i {f} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456', W
+              if s == 'sharpsattd': return f'./sharpSAT -decot {max(1, min(120, t // 6))} -decow 100 -tmpdir {w} -cs 3500 {f}', R + '/sharpsattd'
+              if s == 'tididi':     return f'./tididi {f}', R + '/tididi'
+              if s == 'cara':       return f'LD_LIBRARY_PATH=. ./Cara -cs -nsm 3 -i {f}', R + '/cara'
+          exe = {'ganak': W + '/bing/ganak', 'd4': W + '/bind/d4', 'sharpsattd': R + '/sharpsattd/sharpSAT', 'tididi': R + '/tididi/tididi', 'cara': R + '/cara/Cara'}
+          rivals = [s for s in os.environ['RIVALS'].split() if s in exe]
+          missing = [s for s in rivals if not os.access(exe[s], os.X_OK)]
+          if missing: print('::warning title=Соперники::нет сборки: ' + ' '.join(missing))
+          rivals = [s for s in rivals if s not in missing]
+          rx = re.compile(r'(?:^c s exact arb int|^s mc|model count:)\s*(\d+)\s*$', re.M)
+          def run(c, d, t):
+              t0 = time.time()
+              p = subprocess.Popen(cg + ['/bin/sh', '-c', c], cwd=d, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, errors='replace', start_new_session=True)
+              try: out, _ = p.communicate(timeout=t); rc = p.returncode
+              except subprocess.TimeoutExpired:
+                  os.killpg(p.pid, signal.SIGKILL); out, _ = p.communicate(); rc = 'время'
+              m = rx.findall(out)
+              n = m[-1] if m else ('0' if re.search(r'^s UNSATISFIABLE', out, re.M) else '')
+              return rc, f'{time.time() - t0:.1f}', n
+          rows = [r for r in csv.DictReader(open('bundle/plan.csv')) if r['part'] == part]
+          fields = ['k', 'family', 'year', 'path', 'our_rc', 'our_sec', 'our'] + [x for s in exe for x in (s, s + '_sec')]
+          w = csv.DictWriter(open('part.csv', 'w', newline=''), fieldnames=fields); w.writeheader()
+          for r in rows:
+              f = f"/tmp/nz_{r['k']}.cnf"
+              with lzma.open(f"bundle/{r['k']}.cnf.xz", 'rb') as a, open(f, 'wb') as b: shutil.copyfileobj(a, b)
+              o = {'k': r['k'], 'family': r['family'], 'year': r['year'], 'path': r['path']}
+              if r.get('our_known'):
+                  o['our_rc'], o['our_sec'], o['our'] = 0, r['our_sec_known'], r['our_known']; who = rivals
+              else:
+                  o['our_rc'], o['our_sec'], o['our'] = run(f"{W}/mcc/build/integration27 {f} --time-limit {T} {os.environ['EXTRA']}", W, T + 30)
+                  who = rivals if not o['our'] else ([s for s in ('ganak', 'd4') if s in rivals] if os.environ['VERIFY'] == '1' else [])
+              for s in who:
+                  tmp = tempfile.mkdtemp(); c, d = rcmd(s, f, tmp, rs); _, o[s + '_sec'], o[s] = run(c, d, rs); shutil.rmtree(tmp, ignore_errors=True)
+              w.writerow(o); os.remove(f)
+          print('часть', part, ': задач', len(rows), '— готово')
+          PY
+          rm -rf bundle
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:K -in part.csv -out nz-out-${{ matrix.part }}.enc; rm -f part.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nz-out-${{ matrix.part }}
+          path: nz-out-${{ matrix.part }}.enc
+          retention-days: 3
+          if-no-files-found: warn
+
+  summary:
+    needs: [prepare, run]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nz-out-*
+          path: parts
+          merge-multiple: true
+      - name: Итог по семействам
+        env:
+          TOKEN: ${{ secrets.MCC_READ }}
+          N: ${{ needs.prepare.outputs.n }}
+        run: |
+          set +x
+          export K=$(printf '%s' "$TOKEN:nz:${{ github.run_id }}" | sha256sum | cut -c1-64); unset TOKEN
+          mkdir -p out dec
+          for f in parts/*.enc; do [ -f "$f" ] && openssl enc -d -aes-256-cbc -pbkdf2 -pass env:K -in "$f" -out "dec/$(basename "$f" .enc).csv"; done
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import csv, glob, os, collections
+          rows = [r for f in sorted(glob.glob('dec/*.csv')) for r in csv.DictReader(open(f))]
+          riv = ['ganak', 'd4', 'sharpsattd', 'tididi', 'cara']; name = {'ganak': 'Ganak', 'd4': 'd4', 'sharpsattd': 'SharpSAT-TD', 'tididi': 'TiDiDi', 'cara': 'Cara'}
+          fam = collections.OrderedDict()
+          for r in sorted(rows, key=lambda r: r['family']):
+              a = fam.setdefault(r['family'], collections.Counter()); a['n'] += 1
+              nums = {r[s] for s in riv if r.get(s)}
+              if r['our']:
+                  a['our'] += 1
+                  try: a['t1'] += float(r['our_sec']) < 1800; a['t2'] += 1800 <= float(r['our_sec']) < 3600
+                  except Exception: pass
+                  if nums: a['chk'] += 1
+                  if nums - {r['our']}: a['bad'] += 1
+              else:
+                  if len(nums) > 1: a['bad'] += 1
+                  if not nums: a['none'] += 1
+                  for s in riv:
+                      if r.get(s): a[s] += 1
+          hdr = ['семейство', 'задач', 'взято нашим', 'сверено с судьёй', 'расхождений', 'не взято'] + ['добрал ' + name[s] for s in riv] + ['никто', 'взято быстрее 1800 с', 'взято за 1800–3600 с']
+          w = csv.writer(open('out/nz_families.csv', 'w', newline='')); w.writerow(hdr)
+          tot = collections.Counter(); lines = []
+          for f, a in fam.items():
+              row = [f, a['n'], a['our'], a['chk'], a['bad'], a['n'] - a['our']] + [a[s] for s in riv] + [a['none'], a['t1'], a['t2']]; w.writerow(row); lines.append(row); tot.update(a)
+          row = ['ВСЕГО', tot['n'], tot['our'], tot['chk'], tot['bad'], tot['n'] - tot['our']] + [tot[s] for s in riv] + [tot['none'], tot['t1'], tot['t2']]; w.writerow(row); lines.append(row)
+          print('| ' + ' | '.join(hdr) + ' |'); print('|' + '---|' * len(hdr))
+          for row in lines: print('| ' + ' | '.join(map(str, row)) + ' |')
+          print(f"\nстрок с результатом: {len(rows)} из {os.environ['N']} по списку")
+          fields = list(rows[0].keys()) if rows else ['k']
+          wi = csv.DictWriter(open('nz_items.csv', 'w', newline=''), fieldnames=fields); wi.writeheader(); wi.writerows(rows)
+          PY
+          rm -rf dec parts
+          bash .github/ci/seal.sh nz_items.csv; mv nz_items.csv.enc nz_items.csv.key.enc out/ 2>/dev/null || true; rm -f nz_items.csv
+      - name: Ветка с итогом
+        run: |
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          mkdir -p stand/nz && cp out/* stand/nz/
+          printf 'NZClosed · %s · счётчик %s · T %s · память %s ГиБ · соперникам по %s с · задач по списку %s\n' "${{ inputs.label }}" "${{ inputs.ref }}" "${{ inputs.timeout }}" "${{ inputs.mem }}" "${{ inputs.rival_sec }}" "${{ needs.prepare.outputs.n }}" > stand/nz/RUN.txt
+          git checkout -q --orphan itog && git rm -rfq --cached . && git add stand/nz && git commit -qm "NZClosed: ${{ inputs.label }}"
+          B="results/nz-${{ inputs.label }}"
+          if git ls-remote --exit-code --heads origin "$B" >/dev/null 2>&1; then B="$B-${{ github.run_id }}"; echo "::warning title=Ветка занята::пишу в $B"; fi
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B"
+          echo "итог: ветка $B" | tee -a "$GITHUB_STEP_SUMMARY"
