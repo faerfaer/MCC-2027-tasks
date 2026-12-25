@@ -1,0 +1,6 @@
+прогон 51611996512
+MCC-2027 370e18ad1cfded7f2eb4586c0c64cb8e845704f9
+счётчики integ
+флаги --time-limit 3600 --e2 --route-plan BG --root-pool 0.15 --circ-enum --circ-cut --csp-count --color-count --sup-add-gc --padoa-elim --pair-csp --sdnf --latin-band --wide-split --uniq-count --pe-leaf 22 --early-fuse 0.2 --uniq-poor --pe-probe --medd-early --route-deadline --ham-front --perm-grid --kcol
+лимит 3610 с, 14 ГиБ, по 1 задачи на машине, 10 машин, задачи: 2025/track1/mc2025_track1_163,2025/track1/mc2025_track1_164,2025/track1/mc2025_track1_165,2025/track1/mc2025_track1_166,2025/track1/mc2025_track1_170,2025/track1/mc2025_track1_179,2025/track1/mc2025_track1_180,2025/track1/mc2025_track1_181,2025/track1/mc2025_track1_184,2025/track1/mc2025_track1_186,2025/track1/mc2025_track1_189,2025/track1/mc2025_track1_191,2025/track1/mc2025_track1_192,2025/track1/mc2025_track1_193,2025/track1/mc2025_track1_195,2025/track1/mc2025_track1_196,2025/track1/mc2025_track1_197,2025/track1/mc2025_track1_198,2025/track1/mc2025_track1_199,2026/track1/004,2026/track1/011,2026/track1/012,2026/track1/016,2026/track1/017,2026/track1/018,2026/track1/028,2026/track1/029,2026/track1/030,2026/track1/032,2026/track1/036,2026/track1/039,2026/track1/045,2026/track1/047,2026/track1/048,2026/track1/049,2026/track1/050,2026/track1/051,2026/track1/052,2026/track1/053,2026/track1/054 
+41 integ.csv
