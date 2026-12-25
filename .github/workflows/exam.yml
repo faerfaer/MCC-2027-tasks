@@ -12,6 +12,10 @@ run-name: "Exam · ${{ inputs.label }} · проход ${{ inputs.pass }} · с�
 on:
   workflow_dispatch:
     inputs:
+      shuffle:
+        description: "Перемешивание формул (зерно; пусто — без): перенумерация, порядок клауз и литералов; знаки не меняются"
+        required: false
+        default: ""
       label:
         description: "Имя итога: ветка results/exam-<label>"
         default: "dry"
@@ -185,6 +189,7 @@ jobs:
           MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))"); export CGRUN_CMD="${CMD//\{file\}/@FILE@}"
           CMD="python3 $PWD/tasks/.github/ci/cgrun.py --mem-mb $MB --peaks $PWD/peak.tsv --tag {file} --env-cmd"
           ALL=""; python3 mcc/stand/run.py --help 2>/dev/null | grep -q -- --all-copies && ALL="--all-copies"
+          if [ -n "${{ inputs.shuffle }}" ]; then python3 tasks/.github/ci/shuffle_shard.py "${{ inputs.shuffle }}" shard.csv tasks || { echo "::error title=Перемешивание::не удалось"; exit 1; }; fi
           python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.stop }} \
             --mem-gib ${{ inputs.mem }} --jobs 1 --out ${S}_${P}.csv $ALL 2> log.txt || true
           python3 tasks/.github/ci/strip_tail.py ${S}_${P}.csv || true
@@ -278,7 +283,7 @@ jobs:
       - name: Ветка results/exam-<label>
         run: |
           cd out
-          printf '%s\n' "прогон ${{ github.run_id }}" "MCC-2027 ${{ inputs.ref }}" "проход ${{ inputs.pass }} (from_run ${{ inputs.from_run }}), стоп ${{ inputs.stop }} с, заявлено ${{ inputs.declared }} с" "счётчики ${{ inputs.solvers }}" "ключи ${{ inputs.extra }}" "список ${{ inputs.list }} (count ${{ inputs.count }})" > RUN.txt
+          printf '%s\n' "прогон ${{ github.run_id }}" "MCC-2027 ${{ inputs.ref }}" "проход ${{ inputs.pass }} (from_run ${{ inputs.from_run }}), стоп ${{ inputs.stop }} с, заявлено ${{ inputs.declared }} с" "счётчики ${{ inputs.solvers }}" "ключи ${{ inputs.extra }}" "список ${{ inputs.list }} (count ${{ inputs.count }})" "перемешивание: ${{ inputs.shuffle || 'нет' }}" > RUN.txt
           git init -q -b results/exam-${{ inputs.label }}
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
           git add . && git commit -qm "Exam ${{ inputs.label }}: проход ${{ inputs.pass }}, прогон ${{ github.run_id }}"

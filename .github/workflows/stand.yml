@@ -10,6 +10,10 @@ run-name: "Stand · ${{ inputs.label }} · ${{ inputs.ref }} · ${{ inputs.solve
 on:
   workflow_dispatch:
     inputs:
+      shuffle:
+        description: "Перемешивание формул (зерно; пусто — без): перенумерация, порядок клауз и литералов; знаки не меняются"
+        required: false
+        default: ""
       ref:
         description: "Ветка или коммит MCC-2027"
         default: "main"
@@ -189,6 +193,7 @@ jobs:
           # явный список задач: run.py по умолчанию выбрасывает дубли (--unique-only) — названные дубли считать (21.12: терялись №034, №130, 12 задач замера)
           if [ -n "${{ inputs.ids }}${{ inputs.ids_file }}" ] && python3 mcc/stand/run.py --help 2>/dev/null | grep -q -- --all-copies; then ERRARG="$ERRARG --all-copies"; fi
           if [ "${{ inputs.cgroup }}" = 1 ]; then MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))"); export CGRUN_CMD="${CMD//\{file\}/@FILE@}"; CMD="python3 $PWD/tasks/.github/ci/cgrun.py --mem-mb $MB --peaks $PWD/peak_${{ matrix.solver }}_${{ matrix.part }}.tsv --tag {file} --env-cmd"; fi
+          if [ -n "${{ inputs.shuffle }}" ]; then python3 tasks/.github/ci/shuffle_shard.py "${{ inputs.shuffle }}" shard.csv tasks || { echo "::error title=Перемешивание::не удалось"; exit 1; }; fi
           python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
             --mem-gib ${{ inputs.mem }} --jobs ${{ inputs.jobs }} --out ${{ matrix.solver }}_${{ matrix.part }}.csv $ERRARG 2> log.txt || true
           [ -d err ] && tar -cf err_${{ matrix.solver }}_${{ matrix.part }}.tar err || true
@@ -250,6 +255,7 @@ jobs:
           PY
           printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nфлаги %s\nлимит %s с, %s ГиБ, по %s задачи на машине, %s машин, задачи: %s\n' \
             "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.extra }}" "${{ inputs.timeout }}" "${{ inputs.mem }}" "${{ inputs.jobs }}" "${{ inputs.machines }}" "${{ inputs.ids }} ${{ inputs.ids_file }}" > RUN.txt
+          echo "перемешивание: ${{ inputs.shuffle || 'нет' }}" >> RUN.txt
           wc -l *.csv >> RUN.txt
           git init -q -b results/stand-${{ inputs.label }}
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
