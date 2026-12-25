@@ -1,0 +1,7 @@
+прогон 51790782173
+MCC-2027 370e18ad1cfded7f2eb4586c0c64cb8e845704f9
+счётчики integ
+флаги --time-limit 3600 --e2 --root-pool 0.15 --padoa-elim --pe-leaf 22 --early-fuse 0.2 --pe-probe --medd-early --no-f01-split --no-lp-route --no-ccsp-route --no-wordbdd-route --no-wide-split --no-color-split --no-gpt --no-hub --no-ie-branch --no-is-count --no-mixed --no-cp02 --no-cp03 --no-cp04 --no-cp05 --no-affine --no-card --no-twosat-ord --no-perm-grid --no-perm-csp --no-latin-band --no-rec-card --no-domain-lift --no-factor-medd --no-ham-front --no-uniq-count --no-pair-csp --no-sdnf --no-circ-cut --no-circ-enum --no-color-count --no-csp-count --no-sup-add-gc --no-add-gc --no-kcol-route --no-comp-route --no-padoa-direct --no-twocnf
+лимит 3610 с, 14 ГиБ, по 1 задачи на машине, 10 машин, задачи: 2026/track1/143,2026/track1/158,2026/track1/159,2026/track1/160,2026/track1/161,2026/track1/163,2026/track1/164,2026/track1/165,2026/track1/166,2026/track1/169,2026/track1/170,2026/track1/171,2026/track1/172,2026/track1/173,2026/track1/175,2026/track1/176,2026/track1/177,2026/track1/178,2026/track1/180,2026/track1/181,2026/track1/182,2026/track1/183,2026/track1/184,2026/track1/185,2026/track1/186,2026/track1/187,2026/track1/188,2026/track1/189,2026/track1/190,2026/track1/191,2026/track1/192,2026/track1/193,2026/track1/194,2026/track1/195,2026/track1/196,2026/track1/197,2026/track1/198,2026/track1/199 
+перемешивание: нет
+39 integ.csv
