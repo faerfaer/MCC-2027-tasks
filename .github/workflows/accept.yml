@@ -33,6 +33,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: tools
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: main
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+          fetch-depth: 1
+          filter: blob:none
       - name: Шаг автоприёмки
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

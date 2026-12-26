@@ -26,19 +26,24 @@ def sh(*a, ok=False):
     return r.stdout if r.returncode == 0 else ''
 def gh(*a, ok=False): return sh('gh', 'api', *a, ok=ok)
 def src_url(): return f'https://x-access-token:{TOK}@github.com/{SRC}' if TOK else f'https://github.com/{SRC}'
+# 26.12: в потоке ветки MCC-2027 читаются через checkout (папка mcc, его доступ); ls-remote по URL с токеном давал «Repository not found»
+MCCDIR = os.environ.get('ACC_MCC_DIR', 'mcc')
+def lsr(pat):
+    if os.path.isdir(f'{MCCDIR}/.git'): return sh('git', '-C', MCCDIR, 'ls-remote', 'origin', pat)
+    return sh('git', 'ls-remote', src_url(), pat)
 
 def heads():
     out = {}
-    for line in sh('git', 'ls-remote', src_url(), 'refs/heads/acc2/*').splitlines():
+    for line in lsr('refs/heads/acc2/*').splitlines():
         sha, ref = line.split('\t'); out[ref[len('refs/heads/'):]] = sha
     return out
 
 def resolve(ref):
-    for line in sh('git', 'ls-remote', src_url(), f'refs/heads/{ref}').splitlines(): return line.split('\t')[0]
+    for line in lsr(f'refs/heads/{ref}').splitlines(): return line.split('\t')[0]
     return ref if re.fullmatch(r'[0-9a-f]{40}', ref) else None
 
 def latest_seal():
-    seals = [l.split('refs/heads/')[1] for l in sh('git', 'ls-remote', src_url(), 'refs/heads/seal/*').splitlines()]
+    seals = [l.split('refs/heads/')[1] for l in lsr('refs/heads/seal/*').splitlines()]
     return max(seals, key=lambda x: [int(t) if t.isdigit() else t for t in re.split(r'[/-]', x)]) if seals else 'seal/2512-02'
 
 def from_latest(sha, seal):
@@ -49,14 +54,18 @@ def from_latest(sha, seal):
 def accept_file(sha, branch=''):
     d = f'/tmp/acc-{sha[:8]}'
     if not os.path.isdir(d):
-        sh('git', 'init', '-q', d); sh('git', '-C', d, 'fetch', '-q', '--depth', '1', '--filter=blob:none', src_url(), sha)
-    files = [f for f in sh('git', '-C', d, 'ls-tree', '-r', '--name-only', 'FETCH_HEAD').splitlines()
+        if os.path.isdir(f'{MCCDIR}/.git'):
+            sh('git', '-C', MCCDIR, 'fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', sha); os.makedirs(d, exist_ok=True)
+        else:
+            sh('git', 'init', '-q', d); sh('git', '-C', d, 'fetch', '-q', '--depth', '1', '--filter=blob:none', src_url(), sha)
+    R, REF = (MCCDIR, sha) if os.path.isdir(f'{MCCDIR}/.git') else (d, 'FETCH_HEAD')
+    files = [f for f in sh('git', '-C', R, 'ls-tree', '-r', '--name-only', REF).splitlines()
              if f.startswith('acc2/') and f.endswith('/ACCEPT')]
     own = f'acc2/{branch[5:]}/ACCEPT' if branch.startswith('acc2/') else ''
     files = [f for f in files if f == own] or ([] if own else files)   # 26.12: только ACCEPT своей папки (раньше брался первый попавшийся — чужой ключ)
     cfg = {'key': os.environ.get('ACC_KEY', ''), 'base': os.environ.get('ACC_BASE', '') or latest_seal(), 'gate': [], 'file': files[0] if files else None}
     if files:
-        for line in sh('git', '-C', d, 'show', f'FETCH_HEAD:{files[0]}').splitlines():
+        for line in sh('git', '-C', R, 'show', f'{REF}:{files[0]}').splitlines():
             m = re.match(r'\s*(key|base|gate)\s*:\s*(.*\S)', line)
             if m:
                 if m[1] == 'gate': cfg['gate'].append(m[2])
