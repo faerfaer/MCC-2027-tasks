@@ -281,6 +281,14 @@ jobs:
           w.writerow(['ВСЕГО'] + [tot[k] for k in cols])
           print(f"Экзамен, проход {os.environ['PASS']} (стоп {os.environ['STOP']} с): задач {tot['задач']}; ВСЕГО — " + ', '.join(f'{k} {tot[k]}' for k in cols[1:]))
           print('РАСХОЖДЕНИЙ: %d' % bad)
+          na = collections.Counter()
+          for f in glob.glob('cur/**/*.csv', recursive=True):
+              for r in csv.DictReader(open(f)):
+                  if r['result'] in ('NO_ANSWER', 'NOT_COMPUTED', 'ERROR'): na[os.path.basename(f).split('_')[0]] += 1
+          if na:
+              msg = 'NO_ANSWER / NOT_COMPUTED / ERROR: ' + ', '.join(f'{k} {v}' for k, v in na.items()) + ' — проход мог быть пустым, проверь ключи и сборку'
+              print(f'::error title=Пустые ответы::{msg}'); print(f'\n**:red_circle: {msg}**')
+              open('out/NO_ANSWER.txt', 'w').write(msg + '\n')
           open('out/SUMMARY.txt', 'w').write(f"проход {os.environ['PASS']}, стоп {os.environ['STOP']} с; " + ', '.join(f'{k} {tot[k]}' for k in cols) + '\n')
           PY
       - name: Ветка results/exam-<label>

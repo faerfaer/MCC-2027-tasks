@@ -171,6 +171,7 @@ jobs:
           w=csv.DictWriter(open('shard.csv','w',newline=''),fieldnames=fields); w.writeheader(); w.writerows(rows)
           print(len(rows),'задач в части')
           PY
+          EX='${{ inputs.extra }}'; set -- $EX; if [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; then echo "::error title=Ключи::строка ключей должна начинаться с --, а начинается с «$1»"; exit 1; fi   # Сборщик 26.12
           case "${{ matrix.solver }}" in
             lisa)  CMD="mcc/build/lisa27 {file} ${{ inputs.extra }}" ;;
             integ) CMD="mcc/build/integration27 {file} ${{ inputs.extra }}" ;;
