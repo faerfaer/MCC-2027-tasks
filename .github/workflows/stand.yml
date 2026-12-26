@@ -1,0 +1,263 @@
+name: Stand
+run-name: "Stand · ${{ inputs.label }} · ${{ inputs.ref }} · ${{ inputs.solvers }} · T=${{ inputs.timeout }} ${{ inputs.extra }}"
+
+# Полный прогон стенда (stand/run.py) по уникальным задачам Track 1 (разметка v2.1, без 2024),
+# здесь, в публичном репозитории: минуты Actions бесплатны.
+# Код счётчиков и стенда — из приватного faerfaer/MCC-2027 по токену MCC_READ (только чтение).
+# Наружу — только CSV с ответами, в ветку results/stand-<label>.
+# Запуск: Actions → Stand → Run workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      shuffle:
+        description: "Перемешивание формул (зерно; пусто — без): перенумерация, порядок клауз и литералов; знаки не меняются"
+        required: false
+        default: ""
+      ref:
+        description: "Ветка или коммит MCC-2027"
+        default: "main"
+      label:
+        description: "Имя прогона (ветка results/stand-<label>)"
+        default: "run02"
+      solvers:
+        description: "Счётчики через запятую: lisa, integ, ganak, ganakp1 (Ganak --prob 1, только планка времени), d4, supganak, supganakshow, supd4 (sup перед Ganak / d4; supganakshow — Ganak считает проекцию на носитель sup), supcert (sup --cert + sup-check, итог — в stderr), supwcert (то же с --width, SUP-W), gptcp09 (вычислитель GPT CP09; ref — ветка import/gpt-cp09; бюджет = min(timeout,180))"
+        default: "lisa,integ"
+      timeout:
+        description: "Секунд на задачу"
+        default: "30"
+      extra:
+        description: "Доп. флаги наших счётчиков (например --no-sup), пусто — без флагов"
+        default: ""
+      ids:
+        description: "Только эти задачи (id через запятую, как в разметке), пусто — все"
+        default: ""
+      cgroup:
+        description: "1 — память по дереву процессов (cgroup v2): потолок mem на всё дерево, пик в peak_*.tsv"
+        default: "0"
+      mem:
+        description: "Лимит памяти на задачу, ГиБ"
+        default: "2.5"
+      ids_file:
+        description: "Список задач файлом из ветки stand/glavkom-1712 MCC-2027 (ids/…; через запятую или по строкам) — вместо длинного ids"
+        default: ""
+      jobs:
+        description: "Задач одновременно на машине (по умолчанию 2; судья тяжёлых — 1 при mem 14)"
+        default: "2"
+      machines:
+        description: "Машин на прогон (20 — все машины аккаунта; днём 12 — 8 машин остаются вливаниям). Частей на счётчик = min(10, machines / счётчиков)"
+        default: "20"
+
+permissions:
+  contents: read
+
+jobs:
+  # Матрица по плану: только выбранные счётчики (раньше 10 × 10 = 100 заданий, из них 80 пустых
+  # занимали очередь аккаунта). При machines=20 и двух счётчиках — те же 10 частей, что раньше.
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      parts: ${{ steps.m.outputs.parts }}
+    steps:
+      - id: m
+        env:
+          SOLVERS: ${{ inputs.solvers }}
+          MACHINES: ${{ inputs.machines }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          ok = ['lisa', 'integ', 'ganak', 'ganakp1', 'd4', 'supganak', 'supganakshow', 'supd4', 'supcert', 'supwcert', 'gptcp09']
+          sv = [s.strip() for s in os.environ['SOLVERS'].split(',') if s.strip()]
+          bad = [s for s in sv if s not in ok]
+          for b in bad: print(f"::error title=Нет счётчика::{b}")
+          if bad or not sv: sys.exit(1)
+          parts = max(1, min(10, int(os.environ['MACHINES'] or 20) // len(sv)))
+          m = [{'solver': s, 'part': str(p)} for s in sv for p in range(parts)]
+          print(len(sv), 'счётчиков ×', parts, 'частей =', len(m), 'машин')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('matrix=' + json.dumps({'include': m}) + '\n'); f.write(f'parts={parts}\n')
+          PY
+
+  run:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Нужен ли этот счётчик
+        id: need
+        run: |
+          case ",${{ inputs.solvers }}," in *",${{ matrix.solver }},"*) echo "go=1" >> $GITHUB_OUTPUT ;; *) echo "go=0" >> $GITHUB_OUTPUT ;; esac
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1' && matrix.solver != 'lisa' && matrix.solver != 'integ' && matrix.solver != 'supcert' && matrix.solver != 'supwcert' && matrix.solver != 'gptcp09'
+        with:
+          repository: faerfaer/MCC-2027
+          ref: bin/${{ (matrix.solver == 'ganak' || matrix.solver == 'ganakp1' || matrix.solver == 'supganak' || matrix.solver == 'supganakshow') && 'ganak' || 'd4' }}
+          token: ${{ secrets.MCC_READ }}
+          path: bin
+      - name: Сборка GPT CP09
+        if: steps.need.outputs.go == '1' && matrix.solver == 'gptcp09'
+        working-directory: mcc
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list || true
+          for i in 1 2 3; do sudo apt-get update -qq >/dev/null 2>&1 && break; sleep 10; done
+          sudo apt-get install -y -qq libboost-dev >/dev/null 2>&1
+          if (cd gpt_cp09/src && bash BUILD_CP09.sh) >/tmp/gpt.log 2>&1; then sha256sum gpt_cp09/src/UNIFIED/bin/addams; else echo "::error title=Сборка CP09::не собрано (журнал не выводится)"; exit 1; fi
+      - name: Сборка
+        if: steps.need.outputs.go == '1' && (matrix.solver == 'lisa' || matrix.solver == 'integ')
+        working-directory: mcc
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
+          if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано"; else echo "::error title=Сборка::не собрано (исходники в журнал не выводятся)"; exit 1; fi
+          # маршрут --e2 ищет engine2_add рядом со счётчиком; без него маршрут молча пропускается (урок 21.12)
+          if [ -f kernel/engine2/build_engine2_add.sh ]; then if bash kernel/engine2/build_engine2_add.sh >/tmp/build_e2.log 2>&1; then echo "engine2_add собран"; sha256sum build/engine2_add; else echo "::warning title=engine2_add::не собран — маршрут --e2 на этом прогоне не работает"; fi; fi
+      # sup (SUP_PROGRAM.md, этап 1): своя сборка, без внешних библиотек; Ganak / d4 считают его выход
+      - name: Сборка sup
+        if: steps.need.outputs.go == '1' && (matrix.solver == 'supganak' || matrix.solver == 'supganakshow' || matrix.solver == 'supd4' || matrix.solver == 'supcert' || matrix.solver == 'supwcert')
+        working-directory: mcc
+        run: |
+          mkdir -p build && g++ -std=c++17 -O2 -DNDEBUG -static -Isup/vendor sup/sup_cli.cpp -o build/sup >/tmp/sup.log 2>&1 && sha256sum build/sup || { echo "::error title=Сборка sup::не собрано"; exit 1; }
+          if [ -f sup/check/sup_check.cpp ]; then g++ -std=c++17 -O2 -DNDEBUG -static sup/check/sup_check.cpp -o build/sup-check >/tmp/supc.log 2>&1 && sha256sum build/sup-check || { echo "::error title=Сборка sup-check::не собрано"; exit 1; }; fi
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1' && inputs.ids_file != ''
+        with:
+          repository: faerfaer/MCC-2027
+          ref: stand/glavkom-1712
+          token: ${{ secrets.MCC_READ }}
+          path: lists
+          sparse-checkout: ids
+      - name: Память по дереву процессов (cgroup v2)
+        if: steps.need.outputs.go == '1' && inputs.cgroup == '1'
+        run: |
+          sudo mkdir -p /sys/fs/cgroup/stand/base
+          echo "+memory +pids" | sudo tee /sys/fs/cgroup/stand/cgroup.subtree_control >/dev/null
+          sudo chown -R "$(id -u):$(id -g)" /sys/fs/cgroup/stand
+      - name: Прогон
+        if: steps.need.outputs.go == '1'
+        run: |
+          if [ "${{ inputs.cgroup }}" = 1 ]; then sudo sh -c "echo $$ > /sys/fs/cgroup/stand/base/cgroup.procs"; fi
+          python3 - <<'PY'
+          import csv, os
+          full=list(csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv')))
+          ids=[x.strip() for x in "${{ inputs.ids }}".split(',') if x.strip()]
+          if "${{ inputs.ids_file }}":
+              ids+=[x.strip() for x in open(os.path.join('lists/ids',"${{ inputs.ids_file }}")).read().replace('\n',',').split(',') if x.strip()]
+          if ids:
+              # Явный список: берём ровно названные задачи, в том числе дубли (раньше дубль
+              # молча выпадал — так терялись 2022 №101 и №113 у судьи). Дубль помечаем.
+              byid={r['id']:r for r in full}
+              for x in ids:
+                  if x not in byid: print(f"::error title=Нет задачи::{x} нет в разметке v2.1")
+                  elif byid[x].get('canonical',x)!=x: print(f"::notice title=Дубль::{x} = {byid[x]['canonical']} (та же формула), считаем как названо")
+              allrows=[r for r in full if r['id'] in ids]
+          else:
+              allrows=[r for r in full if r['id']==r.get('canonical',r['id'])]
+          rows=[r for i,r in enumerate(allrows) if i % ${{ needs.plan.outputs.parts }} == ${{ matrix.part }}]
+          fields=list(csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv')).fieldnames)
+          w=csv.DictWriter(open('shard.csv','w',newline=''),fieldnames=fields); w.writeheader(); w.writerows(rows)
+          print(len(rows),'задач в части')
+          PY
+          case "${{ matrix.solver }}" in
+            lisa)  CMD="mcc/build/lisa27 {file} ${{ inputs.extra }}" ;;
+            integ) CMD="mcc/build/integration27 {file} ${{ inputs.extra }}" ;;
+            ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
+            # Ganak в конкурсном режиме по умолчанию (вероятностное хеширование) — только планка времени, не эталон
+            ganakp1) chmod +x bin/ganak; CMD="bin/ganak --prob 1 {file}" ;;
+            d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
+            # sup пишет сокращённую формулу (или вход без изменений) во временный файл
+            supganak) chmod +x bin/ganak; CMD='W=$(mktemp -d); mcc/build/sup {file} -o $W/o.cnf --budget 10 --stats && bin/ganak --prob 0 $W/o.cnf; r=$?; rm -rf $W; exit $r' ;;
+            # --show: строка c p show с носителем sup — Ganak считает проекцию на носитель (проверка носителя; медленнее)
+            supganakshow) chmod +x bin/ganak; CMD='W=$(mktemp -d); mcc/build/sup {file} -o $W/o.cnf --budget 10 --show --stats && bin/ganak --prob 0 $W/o.cnf; r=$?; rm -rf $W; exit $r' ;;
+            # sup с сертификатом и независимая проверка; итог (s VERIFIED / s NOT VERIFIED) — в stderr_tail, результат NO_ANSWER
+            gptcp09) B=$(( ${{ inputs.timeout }} < 180 ? ${{ inputs.timeout }} : 180 )); CMD="ADDAMS_BUDGET=$B mcc/gpt_cp09/src/UNIFIED/bin/addams {file} | sed -n 's/^\([0-9][0-9]*\)\$/s mc \1/p'" ;;
+            supwcert) CMD='W=$(mktemp -d); mcc/build/sup {file} -o $W/o.cnf --budget 10 --width --cert $W/c.cert && mcc/build/sup-check {file} $W/o.cnf $W/c.cert >&2; r=$?; rm -rf $W; exit $r' ;;
+            supcert) CMD='W=$(mktemp -d); mcc/build/sup {file} -o $W/o.cnf --budget 10 --cert $W/c.cert && mcc/build/sup-check {file} $W/o.cnf $W/c.cert >&2; r=$?; rm -rf $W; exit $r' ;;
+            supd4) chmod +x bin/d4 bin/lib/d4.bin; CMD='W=$(mktemp -d); mcc/build/sup {file} -o $W/o.cnf --budget 10 --stats && bin/d4 -i $W/o.cnf --cache-size-first-page 1073741824 --cache-size-additional-page 268435456; r=$?; rm -rf $W; exit $r' ;;
+          esac
+          # полный stderr по задачам (если run.py умеет --stderr-dir) — для разбора «почему не решено» (tools/infoparse.py)
+          ERRARG=""; if python3 mcc/stand/run.py --help 2>/dev/null | grep -q -- --stderr-dir; then ERRARG="--stderr-dir err/${{ matrix.solver }}"; fi
+          # явный список задач: run.py по умолчанию выбрасывает дубли (--unique-only) — названные дубли считать (21.12: терялись №034, №130, 12 задач замера)
+          if [ -n "${{ inputs.ids }}${{ inputs.ids_file }}" ] && python3 mcc/stand/run.py --help 2>/dev/null | grep -q -- --all-copies; then ERRARG="$ERRARG --all-copies"; fi
+          if [ "${{ inputs.cgroup }}" = 1 ]; then MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))"); export CGRUN_CMD="${CMD//\{file\}/@FILE@}"; CMD="python3 $PWD/tasks/.github/ci/cgrun.py --mem-mb $MB --peaks $PWD/peak_${{ matrix.solver }}_${{ matrix.part }}.tsv --tag {file} --env-cmd"; fi
+          if [ -n "${{ inputs.shuffle }}" ]; then python3 tasks/.github/ci/shuffle_shard.py "${{ inputs.shuffle }}" shard.csv tasks || { echo "::error title=Перемешивание::не удалось"; exit 1; }; fi
+          python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
+            --mem-gib ${{ inputs.mem }} --jobs ${{ inputs.jobs }} --out ${{ matrix.solver }}_${{ matrix.part }}.csv $ERRARG 2> log.txt || true
+          [ -d err ] && tar -cf err_${{ matrix.solver }}_${{ matrix.part }}.tar err || true
+          bash tasks/.github/ci/seal.sh err_${{ matrix.solver }}_${{ matrix.part }}.tar
+          python3 tasks/.github/ci/strip_tail.py ${{ matrix.solver }}_${{ matrix.part }}.csv
+          tail -3 log.txt
+      - uses: actions/upload-artifact@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          retention-days: 1
+          name: stand-${{ matrix.solver }}-${{ matrix.part }}
+          path: |
+            ${{ matrix.solver }}_${{ matrix.part }}.csv
+            err_${{ matrix.solver }}_${{ matrix.part }}.tar.*
+            peak_${{ matrix.solver }}_${{ matrix.part }}.tsv
+
+  collect:
+    permissions:
+      contents: write
+    needs: run
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          merge-multiple: true
+      - name: Ветка results/stand-<label>
+        run: |
+          mkdir out && cd out
+          for s in lisa integ ganak ganakp1 d4 supganak supganakshow supd4 supcert supwcert gptcp09; do
+            ls ../parts/${s}_*.csv >/dev/null 2>&1 || continue
+            f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
+            for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
+          done
+          # Репозиторий публичный (решение владельца 16.12: минуты Actions бесплатны только здесь).
+          # Поэтому наружу уходят только ответы и времена. Внутренняя телеметрия счётчиков
+          # (имена маршрутов, их параметры, счётчики узлов и кэша) из публикуемых таблиц срезается,
+          # полные журналы остаются в артефактах прогона. Решение владельца 16.12 20:20.
+          python3 - <<'PY'
+          import csv, glob, os
+          csv.field_size_limit(10**9)
+          for f in glob.glob('*.csv'):
+              rows = list(csv.DictReader(open(f, newline='')))
+              if not rows: continue
+              # память по дереву процессов (cgroup=1): пик и снятие группы — по имени файла задачи
+              pk = {}
+              for t in glob.glob(f"../parts/peak_{f[:-4]}_*.tsv"):
+                  for l in open(t):
+                      tag, mb, oom, rc = l.rstrip('\n').split('\t')
+                      pk[os.path.basename(tag).rsplit('.cnf', 1)[0]] = (mb, oom)
+              if pk:
+                  for r in rows:
+                      r['peak_mb'], r['oom_kill'] = pk.get(r['id'].split('/')[-1], ('', ''))
+              keep = [c for c in rows[0].keys() if c != 'stderr_tail']
+              w = csv.DictWriter(open(f, 'w', newline=''), fieldnames=keep, extrasaction='ignore')
+              w.writeheader(); w.writerows(rows)
+              print(f, 'телеметрия срезана' if 'stderr_tail' not in keep else '')
+          PY
+          printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nфлаги %s\nлимит %s с, %s ГиБ, по %s задачи на машине, %s машин, задачи: %s\n' \
+            "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.extra }}" "${{ inputs.timeout }}" "${{ inputs.mem }}" "${{ inputs.jobs }}" "${{ inputs.machines }}" "${{ inputs.ids }} ${{ inputs.ids_file }}" > RUN.txt
+          echo "перемешивание: ${{ inputs.shuffle || 'нет' }}" >> RUN.txt
+          wc -l *.csv >> RUN.txt
+          git init -q -b results/stand-${{ inputs.label }}
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          git add . && git commit -qm "Стенд ${{ inputs.label }}: ${{ inputs.ref }}, ${{ inputs.timeout }} с, прогон ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/stand-${{ inputs.label }}

@@ -1,0 +1,158 @@
+name: WideGap
+
+# Разбор 142 задач широкого набора, где Ganak решает, а мы нет (распоряжение Главкома 18.12 01:14, доска 3e5070a).
+# Не стенд и не метрика: только Лиза, полные журналы. Формулы — из артефакта прогона WideStand (Zenodo не трогаем).
+# Журналы и формулы наружу не публикуются (решение владельца 16.12 20:20 и Н-40): итог шифруется открытым ключом
+# Инфраструктуры (widegap/infra_pub.pem), в ветку уходит только шифровка. Ветку после разбора удалить.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Полный хеш MCC-2027"
+        default: "72490609ef4530ebd8be6dc66d60e236254c5d1a"
+      wide_run:
+        description: "Прогон WideStand с артефактом wide-tasks"
+        default: "50177597697"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: wide-tasks
+          path: sel
+          run-id: ${{ inputs.wide_run }}
+          github-token: ${{ github.token }}
+      - name: Отобрать 142
+        run: |
+          python3 - <<'PY'
+          import csv, os, shutil
+          rows=list(csv.DictReader(open('sel/wide_tasks.csv')))
+          short={}
+          for i,r in enumerate(rows):
+              short[f"{r['id'].split('/')[1]}/wide/w{i:04d}"]=r
+          gap=list(csv.DictReader(open('widegap/gap142.csv')))
+          os.makedirs('g',exist_ok=True)
+          w=csv.writer(open('g/tasks.csv','w',newline='')); w.writerow(['id','family','wide_id','nvars','nclauses'])
+          miss=0
+          for g in gap:
+              r=short.get(g['id'])
+              if not r: print('нет', g['id']); miss+=1; continue
+              src=f"sel/{r['id']}.cnf.xz"; dst=f"g/{g['id']}.cnf.xz"
+              os.makedirs(os.path.dirname(dst),exist_ok=True); shutil.copy(src,dst)
+              assert g['family'] in r['family'], (g, r['family'])
+              w.writerow([g['id'],g['family'],r['id'],r['nvars'],r['nclauses']])
+          print('отобрано', len(gap)-miss, 'из', len(gap))
+          if miss: raise SystemExit(1)
+          PY
+          du -sh g
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gap-tasks
+          path: g
+          retention-days: 1
+
+  run:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {t: "30", part: "0", parts: "6"}
+          - {t: "30", part: "1", parts: "6"}
+          - {t: "30", part: "2", parts: "6"}
+          - {t: "30", part: "3", parts: "6"}
+          - {t: "30", part: "4", parts: "6"}
+          - {t: "30", part: "5", parts: "6"}
+          - {t: "120", part: "0", parts: "4"}
+          - {t: "120", part: "1", parts: "4"}
+          - {t: "120", part: "2", parts: "4"}
+          - {t: "120", part: "3", parts: "4"}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - uses: actions/download-artifact@v4
+        with:
+          name: gap-tasks
+          path: g
+      - name: Сборка
+        working-directory: mcc
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
+          bash kernel/build_counters.sh >/tmp/build.log 2>&1 || { tail -30 /tmp/build.log; exit 1; }
+      - name: Доля
+        run: |
+          python3 - <<'PY'
+          import csv
+          rows=list(csv.DictReader(open('g/tasks.csv')))
+          if "${{ matrix.t }}"=="120":
+              pick=set(l.strip() for l in open('tasks/widegap/pick20.txt') if l.strip())
+              rows=[r for r in rows if r['id'] in pick]
+              assert len(rows)==20, len(rows)
+          k,p=int("${{ matrix.part }}"),int("${{ matrix.parts }}")
+          mine=[r for i,r in enumerate(rows) if i%p==k]
+          w=csv.DictWriter(open('shard.csv','w',newline=''),fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(mine)
+          print('доля', len(mine))
+          PY
+      - name: Лиза ${{ matrix.t }} с, полный журнал
+        run: |
+          python3 mcc/stand/run.py --cmd "mcc/build/lisa27 {file} --time-limit ${{ matrix.t }}" --tasks shard.csv --root g \
+            --timeout ${{ matrix.t }} --mem-gib 2.5 --jobs 2 --out lisa_t${{ matrix.t }}_${{ matrix.part }}.csv \
+            --stderr-dir err_t${{ matrix.t }} 2> run.log || true
+          tail -3 run.log
+          [ -s lisa_t${{ matrix.t }}_${{ matrix.part }}.csv ] || { tail -20 run.log; exit 1; }
+          tar -cf part_t${{ matrix.t }}_${{ matrix.part }}.tar lisa_t${{ matrix.t }}_${{ matrix.part }}.csv err_t${{ matrix.t }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-t${{ matrix.t }}-${{ matrix.part }}
+          path: part_t${{ matrix.t }}_${{ matrix.part }}.tar
+          retention-days: 1
+
+  collect:
+    permissions:
+      contents: write
+    needs: run
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          pattern: "part-*"
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: gap-tasks
+          path: g
+      - name: Шифровать и выложить
+        run: |
+          mkdir b && cd b && for f in ../parts/*.tar; do tar -xf "$f"; done && cp -r ../g formulas && cd ..
+          ls b | head; ls b/err_t30 | wc -l
+          tar -cJf bundle.tar.xz b && ls -la bundle.tar.xz
+          head -c 32 /dev/urandom | base64 > key.txt
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in bundle.tar.xz -out bundle.enc -pass file:key.txt
+          openssl pkeyutl -encrypt -pubin -inkey widegap/infra_pub.pem -in key.txt -out key.enc
+          rm -f key.txt bundle.tar.xz
+          mkdir out && mv bundle.enc key.enc out/ && cd out
+          printf 'WideGap прогон %s, MCC-2027 %s. Шифровка ключом Инфраструктуры.\n' "${{ github.run_id }}" "${{ inputs.ref }}" > RUN.txt
+          git init -q -b results/widegap142-1812
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          git add . && git commit -qm "WideGap 142: шифровка, прогон ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/widegap142-1812

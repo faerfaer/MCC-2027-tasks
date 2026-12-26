@@ -1,0 +1,97 @@
+name: QC
+
+# Семейство QC (квантовые схемы MQT Bench через Quokka#): Лиза 27, Интеграция 27, Ganak --mode 6.
+# Идёт здесь, в публичном репозитории: минуты Actions бесплатны.
+# Код счётчиков берётся из приватного faerfaer/MCC-2027 по токену MCC_READ (секрет этого репозитория,
+# только чтение). Бинарники и исходники наружу не выкладываются: в артефакты и ветку результатов
+# попадают только CSV с ответами.
+# Запуск: Actions → QC → Run workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Ветка или коммит MCC-2027, из которого собирать счётчики"
+        default: "main"
+      timeout:
+        description: "Секунд на задачу"
+        default: "300"
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        solver: [lisa, integ, ganak]
+        part: ["0", "1", "2", "3"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qc
+          path: tasks
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - uses: actions/checkout@v4
+        if: matrix.solver == 'ganak'
+        with:
+          repository: faerfaer/MCC-2027
+          ref: bin/ganak
+          token: ${{ secrets.MCC_READ }}
+          path: ganak-bin
+      - name: Сборка
+        if: matrix.solver != 'ganak'
+        working-directory: mcc
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
+          bash kernel/build_counters.sh
+      - name: Прогон
+        run: |
+          case "${{ matrix.solver }}" in
+            lisa)  B=mcc/build/lisa27 ;;
+            integ) B=mcc/build/integration27 ;;
+            ganak) chmod +x ganak-bin/ganak; B=ganak-bin/ganak ;;
+          esac
+          python3 mcc/tools/quokka/qcrun.py --solver ${{ matrix.solver }} --bin $B --list tasks/qc/QC.csv \
+            --root tasks --timeout ${{ inputs.timeout }} --mem-gib 2.5 --jobs 2 --part ${{ matrix.part }}/4 \
+            --out qc_${{ matrix.solver }}_${{ matrix.part }}.csv 2> log.txt
+          tail -3 log.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          retention-days: 1
+          name: qc-${{ matrix.solver }}-${{ matrix.part }}
+          path: qc_${{ matrix.solver }}_${{ matrix.part }}.csv
+
+  collect:
+    permissions:
+      contents: write
+    needs: run
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          merge-multiple: true
+      - name: Ветка results/qc
+        run: |
+          mkdir out && cd out
+          for s in lisa integ ganak; do
+            f=$(ls ../parts/qc_${s}_*.csv 2>/dev/null | head -1) || true
+            [ -n "$f" ] || continue
+            head -1 "$f" > qc_${s}.csv
+            for p in ../parts/qc_${s}_*.csv; do tail -n +2 "$p" >> qc_${s}.csv; done
+          done
+          echo "прогон ${{ github.run_id }}, MCC-2027 ${{ inputs.ref }}, ${{ inputs.timeout }} с" > RUN.txt; wc -l *.csv >> RUN.txt
+          git init -q -b results/qc
+          git config user.name "qc-bot"; git config user.email "qc-bot@users.noreply.github.com"
+          git add . && git commit -qm "QC ${{ inputs.timeout }} с: прогон ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/qc

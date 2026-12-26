@@ -1,0 +1,399 @@
+name: WideStand
+run-name: "WideStand · ${{ inputs.run_label }} · ${{ inputs.ref }} · ${{ inputs.solvers }} · T=${{ inputs.timeout }} ${{ inputs.extra }}"
+
+# Н-40, второй шаг: прогон по широкому набору (список от потока WideSet).
+# Задачи в репозитории не лежат: готовящее задание качает те же архивы с Zenodo, достаёт из них
+# ровно отобранные формулы и передаёт их остальным заданиям одним свёртком. НАБОР 2024 НЕ БЕРЁТСЯ.
+# Это НЕ метрика зачёта: главная цифра остаётся по нашим 1042. Смысл прогона — проверка на подгонку.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Ветка или полный хеш MCC-2027"
+        default: "main"
+      label:
+        description: "Какой список брать: stand/wide/wide_<label>.csv из ветки stand/wide-<label>"
+        default: "1712"
+      run_label:
+        description: "Имя итога: ветка results/wide-<run_label>. Пусто — <label>-<номер прогона>. Существующую ветку не перезаписывает"
+        default: ""
+      solvers:
+        description: "Счётчики через запятую: lisa, integ, ganak"
+        default: "lisa,integ,ganak"
+      timeout:
+        description: "Лимит на задачу, с"
+        default: "30"
+      cgroup:
+        description: "1 — память по дереву процессов (cgroup v2): потолок mem на всё дерево, пик в peak_*.tsv"
+        default: "0"
+      mem:
+        description: "Память на задачу, ГиБ"
+        default: "2.5"
+      extra:
+        description: "Доп. флаги наших счётчиков (например --no-add-gc), к --time-limit <timeout>"
+        default: ""
+      ids_file:
+        description: "Список коротких id файлом из ветки stand/glavkom-1712 MCC-2027 (ids/…)"
+        default: ""
+      ids:
+        description: "Только эти задачи: короткие id <год>/wide/wNNNN через запятую или пробел. Пусто — все"
+        default: ""
+      machines:
+        description: "Машин на прогон (всего на все счётчики). Частей на счётчик = min(10, machines / счётчиков)"
+        default: "20"
+
+concurrency:
+  group: widestand
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: stand/wide-${{ inputs.label }}
+      - name: Заслон 2024
+        run: |
+          # Проверяем столбцы, а не текст целиком: «2024» встречается внутри имён файлов и в числах
+          # (у одной задачи ровно 2024 переменные) — это не год набора. Год и запись Zenodo решают.
+          python3 - <<'PY'
+          import csv, sys
+          from collections import Counter
+          rows = list(csv.DictReader(open('stand/wide/wide_${{ inputs.label }}.csv')))
+          bad2024 = {'14969231', '14249068'}        # записи MCC 2024 на Zenodo
+          years, recs = Counter(r['year'] for r in rows), Counter(r['record'] for r in rows)
+          wrong = [r for r in rows if r['year'] == '2024' or r['record'] in bad2024
+                   or 'mc2024' in r['path'].lower()]
+          print('строк:', len(rows), '| годы:', dict(years), '| записи:', dict(recs))
+          if wrong:
+              print(f"::error title=2024::в списке {len(wrong)} строк из набора 2024 — стоп")
+              sys.exit(1)
+          print('набора 2024 в списке нет')
+          PY
+      - name: Кэш отобранных формул (повтор прогона не ходит на Zenodo)
+        id: selcache
+        uses: actions/cache@v4
+        with:
+          path: sel
+          key: wide-sel-${{ inputs.label }}-${{ hashFiles(format('stand/wide/wide_{0}.csv', inputs.label)) }}
+      - name: Достать отобранные формулы
+        if: steps.selcache.outputs.cache-hit != 'true'
+        run: |
+          python3 - <<'PY' > need.tsv
+          import csv
+          seen=set()
+          for r in csv.DictReader(open('stand/wide/wide_${{ inputs.label }}.csv')):
+              seen.add((r['year'], r['record']))
+              print('\t'.join([r['year'], r['record'], r['path'], r['id']]))
+          PY
+          mkdir -p sel
+          for pair in $(cut -f1,2 need.tsv | sort -u | tr '\t' ':'); do
+            y=${pair%%:*}; rid=${pair##*:}
+            [ "$y" = 2024 ] && { echo "::error title=2024::стоп"; exit 1; }
+            # Имена архивов известны по WideSet (перепись 17.12); API записи не спрашиваем — 19:48 Zenodo
+            # отдал на него не-JSON (JSONDecodeError), и весь прогон упал на первом же годе.
+            case "$y" in
+              2020|2021|2022|2023) key="mc${y}-track1-mc_collected.tar" ;;
+              *) echo "::error title=Год::$y — нет известного архива"; exit 1 ;;
+            esac
+            echo "=== $y: запись $rid, файл $key"
+            ok=0
+            for a in 1 2 3 4 5; do
+              # первый адрес сработал 17.12 15:13 (прогон 50085444901), второй — запасной
+              for u in "https://zenodo.org/api/records/$rid/files/$key/content" "https://zenodo.org/records/$rid/files/$key?download=1"; do
+                if curl -fsS -L --retry 3 --retry-all-errors -o t.tar "$u" && tar -tf t.tar >/dev/null 2>&1; then ok=1; break; fi
+              done
+              [ $ok = 1 ] && break
+              echo "::warning title=Zenodo::$y: попытка $a не удалась, жду $((a*60)) с"; sleep $((a*60))
+            done
+            [ $ok = 1 ] || { echo "::error title=Zenodo::$y: архив не скачался за 5 попыток"; exit 1; }
+            rm -rf x y && mkdir x && tar -xf t.tar -C x 2>/dev/null; rm -f t.tar
+            mkdir -p y
+            for inner in $(find x -name '*.tar*' ! -name '._*' | sort); do
+              base=$(basename "$inner"); base=${base%.tar}; base=${base%.tar.gz}; base=${base%.tar.xz}
+              mkdir -p "y/$base" && tar -xaf "$inner" -C "y/$base" 2>/dev/null || true
+            done
+            rm -rf x
+            awk -F'\t' -v Y="$y" -v R="$rid" '$1==Y && $2==R {print $3"\t"$4}' need.tsv | while IFS=$'\t' read -r path id; do
+              src="y/$path"; [ -f "$src" ] || { echo "::warning title=Нет файла::$id"; continue; }
+              dst="sel/$id"; mkdir -p "$(dirname "$dst")"
+              case "$src" in
+                *.xz) xz -dc "$src" | xz -0 > "$dst.cnf.xz" ;;
+                *.gz) gzip -dc "$src" | xz -0 > "$dst.cnf.xz" ;;
+                *.bz2) bzip2 -dc "$src" | xz -0 > "$dst.cnf.xz" ;;
+                *) xz -0 -c "$src" > "$dst.cnf.xz" ;;
+              esac
+            done
+            rm -rf y
+          done
+          echo "достали формул: $(find sel -name '*.cnf.xz' | wc -l) из $(wc -l < need.tsv)"
+          # неполный набор не кэшируем и не гоняем
+          [ "$(find sel -name '*.cnf.xz' | wc -l)" -eq "$(wc -l < need.tsv)" ] || { echo "::error title=Неполно::достали не все формулы"; exit 1; }
+          du -sh sel
+      - name: Разметка для стенда
+        run: |
+          python3 - <<'PY'
+          import csv, os
+          rows=[r for r in csv.DictReader(open('stand/wide/wide_${{ inputs.label }}.csv'))]
+          w=csv.writer(open('sel/wide_tasks.csv','w',newline=''))
+          w.writerow(['id','family','nvars','nclauses'])
+          n=0
+          for r in rows:
+              if os.path.exists(os.path.join('sel', r['id']+'.cnf.xz')):
+                  w.writerow([r['id'], r['set'], r['nvars'], r['nclauses']]); n+=1
+          print('в разметке задач:', n)
+          PY
+      - name: Проекция в заголовке (c ind / c p show)
+        run: |
+          # 18.12: у 5 задач RoboticPlanning строка «c ind 1 … 10» — Ganak считал проекцию, мы полное число (Track 1 = MC).
+          # Такие задачи помечаем; в сравнении с Ganak они не участвуют.
+          python3 - <<'PY'
+          import csv, lzma
+          rows=list(csv.DictReader(open('sel/wide_tasks.csv')))
+          w=csv.writer(open('sel/proj.csv','w',newline='')); w.writerow(['short','id','kind'])
+          n=0
+          for i,r in enumerate(rows):
+              kind=''
+              with lzma.open(f"sel/{r['id']}.cnf.xz",'rt',errors='replace') as f:
+                  for line in f:              # «c ind» бывает и после строки «p cnf» — читаем весь файл
+                      if line[:1]!='c': continue
+                      if line.startswith('c ind') or line.startswith('c p show'): kind='show'
+                      elif line.startswith('c t ') and line.split()[2:3]!=['mc']: kind=kind or line.split()[2]
+              if kind:
+                  w.writerow([f"{r['id'].split('/')[1]}/wide/w{i:04d}", r['id'], kind]); n+=1
+          print('задач с проекцией/не-MC в заголовке:', n)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wide-tasks
+          path: sel
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wide-proj
+          path: sel/proj.csv
+          retention-days: 1
+
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      parts: ${{ steps.m.outputs.parts }}
+    steps:
+      - id: m
+        env:
+          SOLVERS: ${{ inputs.solvers }}
+          MACHINES: ${{ inputs.machines }}
+        run: |
+          python3 - <<'PYX'
+          import json, os, sys
+          ok = ['lisa', 'integ', 'ganak']
+          sv = [s.strip() for s in os.environ['SOLVERS'].split(',') if s.strip()]
+          bad = [s for s in sv if s not in ok]
+          for b in bad: print(f"::error title=Нет счётчика::{b}")
+          if bad or not sv: sys.exit(1)
+          parts = max(1, min(10, int(os.environ['MACHINES'] or 20) // len(sv)))
+          m = [{'solver': s, 'part': str(p)} for s in sv for p in range(parts)]
+          print(len(sv), 'счётчиков ×', parts, 'частей =', len(m), 'машин')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('matrix=' + json.dumps({'include': m}) + '\n'); f.write(f'parts={parts}\n')
+          PYX
+
+  run:
+    needs: [prepare, plan]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Нужен ли этот счётчик
+        id: need
+        run: |
+          case ",${{ inputs.solvers }}," in *",${{ matrix.solver }},"*) echo "go=1" >> $GITHUB_OUTPUT ;; *) echo "go=0" >> $GITHUB_OUTPUT ;; esac
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1' && matrix.solver == 'ganak'
+        with:
+          repository: faerfaer/MCC-2027
+          ref: bin/ganak
+          token: ${{ secrets.MCC_READ }}
+          path: bin
+      - uses: actions/download-artifact@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          name: wide-tasks
+          path: sel
+      - name: Сборка
+        if: steps.need.outputs.go == '1' && matrix.solver != 'ganak'
+        working-directory: mcc
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
+          if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано"; else echo "::error title=Сборка::не собрано"; exit 1; fi
+          # маршрут --e2 ищет engine2_add рядом со счётчиком; без него маршрут молча пропускается (урок 21.12)
+          if [ -f kernel/engine2/build_engine2_add.sh ]; then if bash kernel/engine2/build_engine2_add.sh >/tmp/build_e2.log 2>&1; then echo "engine2_add собран"; sha256sum build/engine2_add; else echo "::warning title=engine2_add::не собран — маршрут --e2 на этом прогоне не работает"; fi; fi
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1' && inputs.ids_file != ''
+        with:
+          repository: faerfaer/MCC-2027
+          ref: stand/glavkom-1712
+          token: ${{ secrets.MCC_READ }}
+          path: lists
+          sparse-checkout: ids
+      - name: Своя доля задач
+        if: steps.need.outputs.go == '1'
+        run: |
+          python3 - <<'PY'
+          import csv
+          rows=list(csv.DictReader(open('sel/wide_tasks.csv')))
+          import os
+          part=int("${{ matrix.part }}")
+          # stand/run.py понимает только id вида <год>/<трек>/<имя>; у широкого набора id — длинный
+          # путь из архива. Даём короткий id <год>/wide/wNNNN (ссылка на тот же файл), длинный — в wide_id.
+          only=set("${{ inputs.ids }}".replace(',',' ').split())
+          if "${{ inputs.ids_file }}":
+              only|=set(open("lists/ids/${{ inputs.ids_file }}").read().replace(',',' ').split())
+          mine=[]
+          for i,r in enumerate(rows):
+              if i%int("${{ needs.plan.outputs.parts }}")!=part: continue
+              year=r['id'].split('/')[1]
+              short=f"{year}/wide/w{i:04d}"
+              if only and short not in only: continue
+              os.makedirs(f"sel/{year}/wide", exist_ok=True)
+              os.symlink(os.path.abspath(f"sel/{r['id']}.cnf.xz"), f"sel/{short}.cnf.xz")
+              mine.append({**r, 'wide_id': r['id'], 'id': short})
+          w=csv.DictWriter(open('shard.csv','w',newline=''), fieldnames=list(rows[0].keys())+['wide_id']); w.writeheader(); w.writerows(mine)
+          print('моя доля:', len(mine))
+          PY
+      - name: Память по дереву процессов (cgroup v2)
+        if: steps.need.outputs.go == '1' && inputs.cgroup == '1'
+        run: |
+          sudo mkdir -p /sys/fs/cgroup/stand/base
+          echo "+memory +pids" | sudo tee /sys/fs/cgroup/stand/cgroup.subtree_control >/dev/null
+          sudo chown -R "$(id -u):$(id -g)" /sys/fs/cgroup/stand
+      - name: Прогон
+        if: steps.need.outputs.go == '1'
+        run: |
+          if [ "${{ inputs.cgroup }}" = 1 ]; then sudo sh -c "echo $$ > /sys/fs/cgroup/stand/base/cgroup.procs"; fi
+          case "${{ matrix.solver }}" in
+            lisa)  CMD="mcc/build/lisa27 {file} --time-limit ${{ inputs.timeout }} ${{ inputs.extra }}" ;;
+            integ) CMD="mcc/build/integration27 {file} --time-limit ${{ inputs.timeout }} ${{ inputs.extra }}" ;;
+            ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
+          esac
+          if [ "${{ inputs.cgroup }}" = 1 ]; then MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))"); export CGRUN_CMD="${CMD//\{file\}/@FILE@}"; CMD="python3 $PWD/tasks/.github/ci/cgrun.py --mem-mb $MB --peaks $PWD/peak_${{ matrix.solver }}_${{ matrix.part }}.tsv --tag {file} --env-cmd"; fi
+          python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root sel --timeout ${{ inputs.timeout }} \
+            --mem-gib ${{ inputs.mem }} --jobs 2 --out part_${{ matrix.solver }}_${{ matrix.part }}.csv 2> run.log || true
+          tail -2 run.log
+          # Падение самого стенда — ошибка задания, а не «0 решено» (17.12 так прошёл пустой прогон 50085444901)
+          if grep -q Traceback run.log || [ ! -s part_${{ matrix.solver }}_${{ matrix.part }}.csv ]; then
+            tail -20 run.log; echo "::error title=Стенд::run.py упал или не дал строк"; exit 1; fi
+          grep -c 'нет файла для' run.log && echo "::warning title=Нет файла::$(grep -c 'нет файла для' run.log) задач не найдено" || true
+      - uses: actions/upload-artifact@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          retention-days: 1
+          name: wide-${{ matrix.solver }}-${{ matrix.part }}
+          path: |
+            part_${{ matrix.solver }}_${{ matrix.part }}.csv
+            peak_${{ matrix.solver }}_${{ matrix.part }}.tsv
+
+  collect:
+    permissions:
+      contents: write
+    needs: run
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: stand/wide-${{ inputs.label }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          pattern: "wide-*-*"
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: wide-proj
+          path: sel
+      - name: Свести и сравнить
+        run: |
+          mkdir -p out
+          python3 - <<'PY'
+          import csv, glob, os
+          csv.field_size_limit(10**9)
+          res={}
+          for f in glob.glob('parts/part_*.csv'):
+              s=os.path.basename(f).split('_')[1]
+              for r in csv.DictReader(open(f,newline='')):
+                  res.setdefault(s,{})[r['id']]=r
+          # наружу — без телеметрии (репозиторий публичный)
+          for s,d in res.items():
+              pk={}
+              for t in glob.glob(f'parts/peak_{s}_*.tsv'):
+                  for l in open(t):
+                      tag,mb,oom,rc=l.rstrip('\n').split('\t'); pk[os.path.basename(tag).rsplit('.cnf',1)[0]]=(mb,oom)
+              if pk:
+                  for k,v in d.items(): v['peak_mb'],v['oom_kill']=pk.get(k.split('/')[-1],('',''))
+              rows=list(d.values())
+              keep=[c for c in rows[0].keys() if c!='stderr_tail']
+              w=csv.DictWriter(open(f'out/{s}.csv','w',newline=''), fieldnames=keep, extrasaction='ignore')
+              w.writeheader(); w.writerows(rows)
+          if not res or not any(res.values()):
+              print("::error title=Пусто::ни одного результата — прогон не состоялся"); raise SystemExit(1)
+          def solved(s): return {k for k,v in res.get(s,{}).items() if v['result']=='SOLVED'}
+          proj={r['short']:r['kind'] for r in csv.DictReader(open('sel/proj.csv'))} if os.path.exists('sel/proj.csv') else {}
+          L,I,G = solved('lisa'), solved('integ'), solved('ganak')
+          ours = L|I
+          Gm = G - set(proj)                        # Ganak на задачах с проекцией считал другое — в сравнение не берём
+          cnt = lambda s,k: res[s][k]['count'].strip()
+          # 18.12: расхождение — только между двумя SOLVED-ответами (раньше брался ответ Лизы и при её тайм-ауте)
+          bad=[(k,s) for s in ('lisa','integ') for k in (solved(s)&Gm) if cnt(s,k)!=cnt('ganak',k)]
+          li=[k for k in L&I if cnt('lisa',k)!=cnt('integ',k)]
+          with open('out/report.md','w') as f:
+              f.write("# Н-40: прогон по широкому набору (НЕ метрика зачёта)\n\n")
+              f.write(f"- задач в наборе: **{len(set().union(*[set(d) for d in res.values()]) if res else [])}**\n")
+              f.write(f"- Лиза: **{len(L)}** · Интеграция: **{len(I)}** · вместе: **{len(ours)}** · Ganak: **{len(G)}**\n")
+              f.write(f"- **расхождений с Ganak: {len(bad)}** (сравниваются только два SOLVED-ответа) · **Лиза ≠ Интеграция: {len(li)}**\n")
+              for k,s in bad[:20]: f.write(f"  - РАСХОЖДЕНИЕ {k} ({s} {cnt(s,k)} / Ganak {cnt('ganak',k)})\n")
+              for k in li[:20]: f.write(f"  - ЛИЗА≠ИНТЕГРАЦИЯ {k}\n")
+              f.write(f"- берём мы, не берёт Ganak: {len(ours-Gm-set(proj))} · берёт Ganak, не берём мы: {len(Gm-ours)}\n")
+              if proj:
+                  f.write(f"- **с проекцией/не-MC в заголовке: {len(proj)}** — Ganak там считал другое, в сравнение не входят: "
+                          + ", ".join(sorted(proj)[:30]) + ("…" if len(proj)>30 else "") + "\n")
+          import shutil
+          if os.path.exists('sel/proj.csv'): shutil.copy('sel/proj.csv','out/proj.csv')
+          print(open('out/report.md').read())
+          if bad or li: print("::error title=Расхождение::числа разошлись — стоп и владельцу"); raise SystemExit(1)
+          PY
+      - name: Ветка с итогом
+        if: always()
+        run: |
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          mkdir -p stand/wide/results && cp out/* stand/wide/results/ 2>/dev/null || true
+          git add stand/wide/results && git commit -qm "Н-40: итог прогона по широкому набору ${{ inputs.label }}" || true
+          RL="${{ inputs.run_label }}"; [ -n "$RL" ] || RL="${{ inputs.label }}-${{ github.run_id }}"
+          B="results/wide-$RL"
+          # 17.12: push -f в results/wide-<label> стирал итог предыдущего прогона с тем же списком
+          if git ls-remote --exit-code --heads origin "$B" >/dev/null 2>&1; then
+            B="$B-${{ github.run_id }}"; echo "::warning title=Ветка занята::results/wide-$RL уже есть — пишу в $B"
+          fi
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B"
+          echo "итог: ветка $B" | tee -a "$GITHUB_STEP_SUMMARY"

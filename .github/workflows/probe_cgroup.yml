@@ -1,0 +1,29 @@
+name: ProbeCgroup
+# Проверка cgrun.py на машине стенда: подготовка шага, дерево процессов, пик, снятие при превышении
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Подготовка cgroup (как в Stand)
+        run: |
+          sudo mkdir -p /sys/fs/cgroup/stand/base
+          echo "+memory +pids" | sudo tee /sys/fs/cgroup/stand/cgroup.subtree_control >/dev/null
+          sudo chown -R "$(id -u):$(id -g)" /sys/fs/cgroup/stand
+      - name: Дерево процессов
+        shell: bash {0}
+        run: |
+          sudo sh -c "echo $$ > /sys/fs/cgroup/stand/base/cgroup.procs"; cat /proc/self/cgroup
+          C=.github/ci/cgrun.py
+          python3 $C --mem-mb 300 --peaks p.tsv --tag small -- python3 -c "a=bytearray(100<<20)"; echo "rc=$?"
+          # дерево: родитель 150 МиБ + ребёнок 150 МиБ = 300+ — снимается вся группа
+          python3 $C --mem-mb 300 --peaks p.tsv --tag tree -- python3 -c "
+          import os,time
+          a=bytearray(150<<20); a[::4096]=b'x'*len(a[::4096])
+          pid=os.fork()
+          if pid==0:
+              b=bytearray(200<<20); b[::4096]=b'y'*len(b[::4096]); time.sleep(1); os._exit(0)
+          os.waitpid(pid,0)"; echo "rc=$?"
+          python3 $C --mem-mb 300 --peaks p.tsv --tag big -- python3 -c "a=bytearray(600<<20)"; echo "rc=$?"
+          cat p.tsv; ls /sys/fs/cgroup/stand

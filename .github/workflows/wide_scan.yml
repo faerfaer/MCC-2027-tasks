@@ -1,0 +1,116 @@
+name: WideScan
+run-name: "WideScan · ${{ inputs.label }} · ${{ inputs.tool }} · ${{ inputs.src_ref }}"
+
+# Отсев широкого набора (wide-1712, 1500 формул 2020–2023, без 2024) распознавателем из tools/compute:
+# сколько задач узнаёт механизм. Приказ Главкома 22.12 12:46; правило владельца 12:29 — охват считать по всем наборам.
+# Формулы — из артефакта wide-tasks уже прошедшего прогона WideStand (Zenodo не трогаем; артефакт живёт 1 день —
+# брать последний прогон WideStand). Программа — из закрытой ветки MCC-2027 (каталог <tool>/ с build.sh), как в Compute.
+# Наружу (ветка results/widescan-<label>) — по одной строке на задачу: короткий id, набор, код, время и первая строка stdout
+# по шаблону result_regex. Формулы, журналы и исходники не публикуются. Одна машина. Это НЕ счёт и НЕ метрика.
+
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Имя итога: ветка results/widescan-<label>"
+        default: "s1"
+      tool:
+        description: "Каталог программы в ветке src_ref (там build.sh)"
+        default: "kontrol_ham"
+      args:
+        description: "Команда: @DIR@ — каталог программы, @FILE@ — распакованная формула .cnf"
+        default: "python3 @DIR@/hamscreen.py @FILE@"
+      src_ref:
+        description: "Закрытая ветка MCC-2027 с программой"
+        default: "tools/compute"
+      wide_run:
+        description: "Прогон WideStand с артефактом wide-tasks"
+        default: "51004256332"
+      sec:
+        description: "Секунд на одну формулу"
+        default: "60"
+      result_regex:
+        description: "Какую строку stdout публиковать (первая подходящая; регулярное выражение Python)"
+        default: "."
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: wide-tasks
+          path: sel
+          run-id: ${{ inputs.wide_run }}
+          github-token: ${{ github.token }}
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.src_ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: src
+      - name: Сборка программы
+        env:
+          TOOL: ${{ inputs.tool }}
+        run: |
+          case "$TOOL" in *..*|/*|"") echo "::error title=Имя::плохое имя каталога"; exit 1 ;; esac
+          test -f "src/$TOOL/build.sh" || { echo "::error title=Нет программы::src/$TOOL/build.sh"; exit 1; }
+          (cd "src/$TOOL" && bash build.sh)
+      - name: Отсев
+        env:
+          TOOL: ${{ inputs.tool }}
+          ARGS: ${{ inputs.args }}
+          SEC: ${{ inputs.sec }}
+          RX: ${{ inputs.result_regex }}
+        run: |
+          mkdir -p out
+          python3 - <<'PY'
+          import csv, os, re, subprocess, time, lzma, shutil
+          rows = list(csv.DictReader(open('sel/wide_tasks.csv')))
+          rx = re.compile(os.environ['RX']); sec = int(os.environ['SEC']); d = os.path.abspath('src/' + os.environ['TOOL'])
+          f = '/tmp/scan.cnf'
+          w = csv.writer(open('out/scan.csv', 'w', newline='')); w.writerow(['id', 'set', 'nvars', 'nclauses', 'rc', 'sec', 'line'])
+          n = miss = 0
+          for i, r in enumerate(rows):
+              short = f"{r['id'].split('/')[1]}/wide/w{i:04d}"
+              src = f"sel/{r['id']}.cnf.xz"
+              if not os.path.exists(src): miss += 1; w.writerow([short, r['family'], r['nvars'], r['nclauses'], '', '', 'НЕТ ФАЙЛА']); continue
+              with lzma.open(src, 'rb') as a, open(f, 'wb') as b: shutil.copyfileobj(a, b)
+              cmd = os.environ['ARGS'].replace('@DIR@', d).replace('@FILE@', f)
+              t = time.time()
+              try:
+                  p = subprocess.run(['/bin/sh', '-c', cmd], capture_output=True, text=True, errors='replace', timeout=sec); rc, out = p.returncode, p.stdout
+              except subprocess.TimeoutExpired as e:
+                  rc, out = 'время', (e.stdout or b'').decode(errors='replace') if isinstance(e.stdout, bytes) else (e.stdout or '')
+              line = next((l for l in out.splitlines() if rx.search(l)), '')
+              line = line.replace(f, '').replace('\t', ' | ').strip(' |')[:300]
+              w.writerow([short, r['family'], r['nvars'], r['nclauses'], rc, f'{time.time() - t:.1f}', line]); n += 1
+          print('формул:', n, '| нет файла:', miss)
+          if not n: raise SystemExit('пусто — прогон не состоялся')
+          PY
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import csv, collections
+          c = collections.Counter(r['line'].split(' | ')[0][:60] for r in csv.DictReader(open('out/scan.csv')))
+          for k, v in c.most_common(12): print(f'{v:5d}  {k}')
+          PY
+      - name: Ветка с итогом
+        run: |
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          mkdir -p stand/wide/scan && cp out/scan.csv stand/wide/scan/
+          printf 'WideScan · %s · %s · %s · wide_run %s · %s с на формулу\n' "${{ inputs.label }}" "${{ inputs.tool }}" "${{ inputs.src_ref }}" "${{ inputs.wide_run }}" "${{ inputs.sec }}" > stand/wide/scan/RUN.txt
+          git add stand/wide/scan && git commit -qm "WideScan: ${{ inputs.label }}"
+          B="results/widescan-${{ inputs.label }}"
+          if git ls-remote --exit-code --heads origin "$B" >/dev/null 2>&1; then
+            B="$B-${{ github.run_id }}"; echo "::warning title=Ветка занята::пишу в $B"
+          fi
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B"
+          echo "итог: ветка $B" | tee -a "$GITHUB_STEP_SUMMARY"
