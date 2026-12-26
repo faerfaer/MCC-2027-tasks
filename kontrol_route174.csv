@@ -1,0 +1,175 @@
+id,cube,ncubes,tool,rc,time_s,peak_mb,oom_kill,timeout,result
+2020/track1/mc2020_track1_023,0,1,kontrol_route174,0,150.0,26,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_031,0,1,kontrol_route174,0,90.1,116,0,0,ROUTE 90.1 ОТКАЗ время
+2020/track1/mc2020_track1_045,0,1,kontrol_route174,0,105.9,25,0,0,ROUTE 105.8 ОТКАЗ время
+2020/track1/mc2020_track1_055,0,1,kontrol_route174,0,150.1,105,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_062,0,1,kontrol_route174,0,150.1,142,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_073,0,1,kontrol_route174,0,150.0,99,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_076,0,1,kontrol_route174,0,150.1,114,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_086,0,1,kontrol_route174,0,90.2,312,0,0,ROUTE 90.1 ОТКАЗ время
+2020/track1/mc2020_track1_099,0,1,kontrol_route174,0,150.0,134,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_101,0,1,kontrol_route174,0,150.1,119,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_109,0,1,kontrol_route174,0,150.1,147,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_116,0,1,kontrol_route174,0,129.3,28,0,0,ROUTE 129.3 ОТКАЗ время
+2020/track1/mc2020_track1_118,0,1,kontrol_route174,0,90.2,177,0,0,ROUTE 90.1 ОТКАЗ время
+2020/track1/mc2020_track1_120,0,1,kontrol_route174,0,150.1,165,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_126,0,1,kontrol_route174,0,150.1,151,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_130,0,1,kontrol_route174,0,90.2,144,0,0,ROUTE 90.1 ОТКАЗ время
+2020/track1/mc2020_track1_133,0,1,kontrol_route174,0,150.1,133,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_144,0,1,kontrol_route174,0,150.1,151,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_149,0,1,kontrol_route174,0,150.0,161,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_150,0,1,kontrol_route174,0,150.1,145,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_151,0,1,kontrol_route174,0,90.2,195,0,0,ROUTE 90.1 ОТКАЗ время
+2020/track1/mc2020_track1_173,0,1,kontrol_route174,0,150.1,125,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_181,0,1,kontrol_route174,0,90.4,647,0,0,ROUTE 90.4 ОТКАЗ время
+2020/track1/mc2020_track1_182,0,1,kontrol_route174,0,150.1,195,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_188,0,1,kontrol_route174,0,90.2,254,0,0,ROUTE 90.2 ОТКАЗ время
+2020/track1/mc2020_track1_194,0,1,kontrol_route174,0,90.2,194,0,0,ROUTE 90.1 ОТКАЗ время
+2020/track1/mc2020_track1_195,0,1,kontrol_route174,0,150.0,52,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2020/track1/mc2020_track1_199,0,1,kontrol_route174,0,90.2,150,0,0,ROUTE 90.1 ОТКАЗ время
+2021/track1/mc2021_track1_011,0,1,kontrol_route174,0,124.9,28,0,0,ROUTE 124.8 ОТКАЗ время
+2021/track1/mc2021_track1_013,0,1,kontrol_route174,0,90.1,123,0,0,ROUTE 90.1 ОТКАЗ время
+2021/track1/mc2021_track1_017,0,1,kontrol_route174,0,90.3,482,0,0,ROUTE 90.3 ОТКАЗ время
+2021/track1/mc2021_track1_024,0,1,kontrol_route174,0,150.0,167,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2021/track1/mc2021_track1_042,0,1,kontrol_route174,0,85.1,156,0,0,"ROUTE 85.1 ОТКАЗ: время на выводе, шаг 1081 (переменных 1055), в очереди 868, узлов 2996200"
+2021/track1/mc2021_track1_052,0,1,kontrol_route174,0,113.2,30,0,0,ROUTE 113.1 ОТКАЗ время
+2021/track1/mc2021_track1_080,0,1,kontrol_route174,0,150.1,155,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2021/track1/mc2021_track1_091,0,1,kontrol_route174,0,150.1,133,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2021/track1/mc2021_track1_094,0,1,kontrol_route174,0,90.2,236,0,0,ROUTE 90.2 ОТКАЗ время
+2021/track1/mc2021_track1_099,0,1,kontrol_route174,0,90.2,241,0,0,ROUTE 90.2 ОТКАЗ время
+2021/track1/mc2021_track1_114,0,1,kontrol_route174,0,150.0,128,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2021/track1/mc2021_track1_121,0,1,kontrol_route174,0,90.2,122,0,0,ROUTE 90.1 ОТКАЗ время
+2021/track1/mc2021_track1_126,0,1,kontrol_route174,0,90.2,131,0,0,ROUTE 90.1 ОТКАЗ время
+2021/track1/mc2021_track1_127,0,1,kontrol_route174,0,90.2,132,0,0,ROUTE 90.1 ОТКАЗ время
+2021/track1/mc2021_track1_141,0,1,kontrol_route174,0,150.1,99,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2021/track1/mc2021_track1_157,0,1,kontrol_route174,0,150.1,117,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2021/track1/mc2021_track1_174,0,1,kontrol_route174,0,150.1,97,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2021/track1/mc2021_track1_181,0,1,kontrol_route174,0,90.1,184,0,0,ROUTE 90.1 ОТКАЗ время
+2021/track1/mc2021_track1_183,0,1,kontrol_route174,0,90.1,152,0,0,ROUTE 90.1 ОТКАЗ время
+2021/track1/mc2021_track1_184,0,1,kontrol_route174,0,90.2,174,0,0,ROUTE 90.1 ОТКАЗ время
+2021/track1/mc2021_track1_185,0,1,kontrol_route174,0,90.2,184,0,0,ROUTE 90.1 ОТКАЗ время
+2021/track1/mc2021_track1_186,0,1,kontrol_route174,0,90.2,214,0,0,ROUTE 90.2 ОТКАЗ время
+2021/track1/mc2021_track1_187,0,1,kontrol_route174,0,88.0,226,0,0,"ROUTE 87.9 ОТКАЗ: время на выводе, шаг 112 (переменных 389), в очереди 296, узлов 16718"
+2021/track1/mc2021_track1_188,0,1,kontrol_route174,0,90.2,209,0,0,ROUTE 90.1 ОТКАЗ время
+2021/track1/mc2021_track1_189,0,1,kontrol_route174,0,90.1,137,0,0,ROUTE 90.1 ОТКАЗ время
+2021/track1/mc2021_track1_192,0,1,kontrol_route174,0,90.2,131,0,0,ROUTE 90.1 ОТКАЗ время
+2021/track1/mc2021_track1_194,0,1,kontrol_route174,0,90.1,135,0,0,ROUTE 90.1 ОТКАЗ время
+2021/track1/mc2021_track1_195,0,1,kontrol_route174,0,90.4,419,0,0,ROUTE 90.3 ОТКАЗ время
+2021/track1/mc2021_track1_196,0,1,kontrol_route174,0,90.1,109,0,0,ROUTE 90.1 ОТКАЗ время
+2021/track1/mc2021_track1_197,0,1,kontrol_route174,0,87.8,518,0,0,"ROUTE 87.7 ОТКАЗ: время на выводе, шаг 1 (переменных 709), в очереди 708, узлов 7072"
+2021/track1/mc2021_track1_199,0,1,kontrol_route174,0,90.4,452,0,0,ROUTE 90.3 ОТКАЗ время
+2022/track1/mc2022_track1_084,0,1,kontrol_route174,0,90.3,418,0,0,ROUTE 90.3 ОТКАЗ время
+2022/track1/mc2022_track1_090,0,1,kontrol_route174,0,88.2,216,0,0,"ROUTE 88.2 ОТКАЗ: время на выводе, шаг 2678 (переменных 7182), в очереди 4504, узлов 2740236"
+2022/track1/mc2022_track1_131,0,1,kontrol_route174,0,150.1,71,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2022/track1/mc2022_track1_135,0,1,kontrol_route174,0,90.1,182,0,0,ROUTE 90.1 ОТКАЗ время
+2022/track1/mc2022_track1_141,0,1,kontrol_route174,0,90.1,121,0,0,ROUTE 90.1 ОТКАЗ время
+2022/track1/mc2022_track1_152,0,1,kontrol_route174,0,90.2,120,0,0,ROUTE 90.1 ОТКАЗ время
+2022/track1/mc2022_track1_153,0,1,kontrol_route174,0,90.2,140,0,0,ROUTE 90.1 ОТКАЗ время
+2022/track1/mc2022_track1_157,0,1,kontrol_route174,0,90.2,158,0,0,ROUTE 90.1 ОТКАЗ время
+2022/track1/mc2022_track1_160,0,1,kontrol_route174,0,150.0,27,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2022/track1/mc2022_track1_161,0,1,kontrol_route174,0,90.2,200,0,0,ROUTE 90.2 ОТКАЗ время
+2022/track1/mc2022_track1_162,0,1,kontrol_route174,0,90.3,407,0,0,ROUTE 90.2 ОТКАЗ время
+2022/track1/mc2022_track1_163,0,1,kontrol_route174,0,86.9,154,0,0,"ROUTE 86.9 ОТКАЗ: время на выводе, шаг 16958 (переменных 11072), в очереди 1872, узлов 175797"
+2022/track1/mc2022_track1_167,0,1,kontrol_route174,0,90.4,495,0,0,ROUTE 90.4 ОТКАЗ время
+2022/track1/mc2022_track1_175,0,1,kontrol_route174,0,90.1,215,0,0,ROUTE 90.1 ОТКАЗ время
+2022/track1/mc2022_track1_177,0,1,kontrol_route174,0,90.2,145,0,0,ROUTE 90.1 ОТКАЗ время
+2022/track1/mc2022_track1_178,0,1,kontrol_route174,0,90.2,181,0,0,ROUTE 90.2 ОТКАЗ время
+2022/track1/mc2022_track1_179,0,1,kontrol_route174,0,90.1,160,0,0,ROUTE 90.1 ОТКАЗ время
+2022/track1/mc2022_track1_182,0,1,kontrol_route174,0,90.2,199,0,0,ROUTE 90.2 ОТКАЗ время
+2022/track1/mc2022_track1_183,0,1,kontrol_route174,0,150.0,184,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2022/track1/mc2022_track1_184,0,1,kontrol_route174,0,90.1,129,0,0,ROUTE 90.1 ОТКАЗ время
+2022/track1/mc2022_track1_185,0,1,kontrol_route174,0,90.1,131,0,0,ROUTE 90.1 ОТКАЗ время
+2022/track1/mc2022_track1_186,0,1,kontrol_route174,0,150.1,34,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2022/track1/mc2022_track1_188,0,1,kontrol_route174,0,150.1,85,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2022/track1/mc2022_track1_189,0,1,kontrol_route174,0,90.2,156,0,0,ROUTE 90.1 ОТКАЗ время
+2022/track1/mc2022_track1_190,0,1,kontrol_route174,0,150.1,52,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2022/track1/mc2022_track1_191,0,1,kontrol_route174,0,90.4,367,0,0,ROUTE 90.3 ОТКАЗ время
+2022/track1/mc2022_track1_193,0,1,kontrol_route174,0,90.1,161,0,0,ROUTE 90.1 ОТКАЗ время
+2022/track1/mc2022_track1_198,0,1,kontrol_route174,0,86.8,216,0,0,"ROUTE 86.8 ОТКАЗ: время на выводе, шаг 973 (переменных 17605), в очереди 16632, узлов 50575"
+2022/track1/mc2022_track1_199,0,1,kontrol_route174,0,87.3,289,0,0,"ROUTE 87.2 ОТКАЗ: время на выводе, шаг 2374 (переменных 1110), в очереди 288, узлов 2529851"
+2023/track1/mc2023_track1_113,0,1,kontrol_route174,0,103.9,89,0,0,ROUTE 103.8 ОТКАЗ время
+2023/track1/mc2023_track1_125,0,1,kontrol_route174,0,150.1,97,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2023/track1/mc2023_track1_133,0,1,kontrol_route174,0,90.2,268,0,0,ROUTE 90.2 ОТКАЗ время
+2023/track1/mc2023_track1_139,0,1,kontrol_route174,0,90.3,253,0,0,ROUTE 90.2 ОТКАЗ время
+2023/track1/mc2023_track1_143,0,1,kontrol_route174,0,150.1,126,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2023/track1/mc2023_track1_148,0,1,kontrol_route174,0,88.3,173,0,0,"ROUTE 88.3 ОТКАЗ: время на выводе, шаг 9046 (переменных 10864), в очереди 3347, узлов 708557"
+2023/track1/mc2023_track1_153,0,1,kontrol_route174,0,150.0,97,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2023/track1/mc2023_track1_155,0,1,kontrol_route174,0,90.3,369,0,0,ROUTE 90.2 ОТКАЗ время
+2023/track1/mc2023_track1_157,0,1,kontrol_route174,0,90.2,218,0,0,ROUTE 90.1 ОТКАЗ время
+2023/track1/mc2023_track1_159,0,1,kontrol_route174,0,150.0,42,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2023/track1/mc2023_track1_164,0,1,kontrol_route174,0,103.2,1234,0,0,ROUTE 103.2 ОТКАЗ время
+2023/track1/mc2023_track1_165,0,1,kontrol_route174,0,90.2,289,0,0,ROUTE 90.2 ОТКАЗ время
+2023/track1/mc2023_track1_166,0,1,kontrol_route174,0,90.2,156,0,0,ROUTE 90.1 ОТКАЗ время
+2023/track1/mc2023_track1_169,0,1,kontrol_route174,0,90.1,125,0,0,ROUTE 90.1 ОТКАЗ время
+2023/track1/mc2023_track1_170,0,1,kontrol_route174,0,90.2,219,0,0,ROUTE 90.1 ОТКАЗ время
+2023/track1/mc2023_track1_172,0,1,kontrol_route174,0,90.2,176,0,0,ROUTE 90.1 ОТКАЗ время
+2023/track1/mc2023_track1_174,0,1,kontrol_route174,0,150.1,146,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2023/track1/mc2023_track1_176,0,1,kontrol_route174,0,92.2,107,0,0,ROUTE 92.1 ОТКАЗ время
+2023/track1/mc2023_track1_178,0,1,kontrol_route174,0,90.5,618,0,0,ROUTE 90.5 ОТКАЗ время
+2023/track1/mc2023_track1_179,0,1,kontrol_route174,0,150.1,133,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2023/track1/mc2023_track1_184,0,1,kontrol_route174,0,90.3,258,0,0,ROUTE 90.2 ОТКАЗ время
+2023/track1/mc2023_track1_185,0,1,kontrol_route174,0,90.1,129,0,0,ROUTE 90.1 ОТКАЗ время
+2023/track1/mc2023_track1_187,0,1,kontrol_route174,0,90.2,237,0,0,ROUTE 90.2 ОТКАЗ время
+2023/track1/mc2023_track1_191,0,1,kontrol_route174,0,90.6,560,0,0,ROUTE 90.6 ОТКАЗ время
+2023/track1/mc2023_track1_194,0,1,kontrol_route174,0,150.0,161,0,0,ROUTE 150.0 ОТКАЗ внешний стоп
+2023/track1/mc2023_track1_197,0,1,kontrol_route174,0,90.1,144,0,0,ROUTE 90.1 ОТКАЗ время
+2023/track1/mc2023_track1_198,0,1,kontrol_route174,0,90.3,226,0,0,ROUTE 90.3 ОТКАЗ время
+2025/track1/mc2025_track1_001,0,1,kontrol_route174,0,90.2,129,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_006,0,1,kontrol_route174,0,89.1,121,0,0,"ROUTE 89.0 ОТКАЗ: время на выводе, шаг 532 (переменных 596), в очереди 282, узлов 887146"
+2025/track1/mc2025_track1_009,0,1,kontrol_route174,0,85.1,109,0,0,"ROUTE 85.1 ОТКАЗ: время на выводе, шаг 906 (переменных 1776), в очереди 1501, узлов 219209"
+2025/track1/mc2025_track1_018,0,1,kontrol_route174,0,90.2,180,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_028,0,1,kontrol_route174,0,90.4,559,0,0,ROUTE 90.4 ОТКАЗ время
+2025/track1/mc2025_track1_031,0,1,kontrol_route174,0,90.2,132,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_038,0,1,kontrol_route174,0,90.2,125,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_040,0,1,kontrol_route174,0,117.9,107,0,0,ROUTE 117.9 ОТКАЗ время
+2025/track1/mc2025_track1_048,0,1,kontrol_route174,0,90.1,190,0,0,ROUTE 90.0 ОТКАЗ время
+2025/track1/mc2025_track1_051,0,1,kontrol_route174,0,90.2,309,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_055,0,1,kontrol_route174,0,90.2,116,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_056,0,1,kontrol_route174,0,90.2,109,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_057,0,1,kontrol_route174,0,90.1,106,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_060,0,1,kontrol_route174,0,90.2,298,0,0,ROUTE 90.2 ОТКАЗ время
+2025/track1/mc2025_track1_061,0,1,kontrol_route174,0,150.1,679,0,0,ROUTE 150.1 ОТКАЗ внешний стоп
+2025/track1/mc2025_track1_063,0,1,kontrol_route174,0,90.4,521,0,0,ROUTE 90.4 ОТКАЗ время
+2025/track1/mc2025_track1_079,0,1,kontrol_route174,0,90.2,162,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_080,0,1,kontrol_route174,0,90.1,156,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_082,0,1,kontrol_route174,0,90.2,105,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_085,0,1,kontrol_route174,0,90.2,115,0,0,ROUTE 90.2 ОТКАЗ время
+2025/track1/mc2025_track1_086,0,1,kontrol_route174,0,90.2,151,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_087,0,1,kontrol_route174,0,90.2,136,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_089,0,1,kontrol_route174,0,90.2,130,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_090,0,1,kontrol_route174,0,90.1,150,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_091,0,1,kontrol_route174,0,90.2,126,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_092,0,1,kontrol_route174,0,90.1,129,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_096,0,1,kontrol_route174,0,89.9,376,0,0,"ROUTE 89.9 ОТКАЗ: время на выводе, шаг 5070 (переменных 1547), в очереди 722, узлов 1185781"
+2025/track1/mc2025_track1_103,0,1,kontrol_route174,0,90.1,244,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_106,0,1,kontrol_route174,0,90.2,179,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_108,0,1,kontrol_route174,0,90.2,204,0,0,ROUTE 90.2 ОТКАЗ время
+2025/track1/mc2025_track1_110,0,1,kontrol_route174,0,90.3,417,0,0,ROUTE 90.3 ОТКАЗ время
+2025/track1/mc2025_track1_111,0,1,kontrol_route174,0,90.3,384,0,0,ROUTE 90.3 ОТКАЗ время
+2025/track1/mc2025_track1_112,0,1,kontrol_route174,0,90.2,277,0,0,ROUTE 90.2 ОТКАЗ время
+2025/track1/mc2025_track1_114,0,1,kontrol_route174,0,90.5,566,0,0,ROUTE 90.4 ОТКАЗ время
+2025/track1/mc2025_track1_115,0,1,kontrol_route174,0,90.2,312,0,0,ROUTE 90.2 ОТКАЗ время
+2025/track1/mc2025_track1_118,0,1,kontrol_route174,0,90.2,401,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_119,0,1,kontrol_route174,0,90.2,387,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_122,0,1,kontrol_route174,0,90.2,552,0,0,ROUTE 90.2 ОТКАЗ время
+2025/track1/mc2025_track1_129,0,1,kontrol_route174,0,90.1,155,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_130,0,1,kontrol_route174,0,89.4,139,0,0,"ROUTE 89.3 ОТКАЗ: время на выводе, шаг 8559 (переменных 8607), в очереди 58, узлов 60132"
+2025/track1/mc2025_track1_134,0,1,kontrol_route174,0,90.2,110,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_144,0,1,kontrol_route174,0,90.2,184,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_146,0,1,kontrol_route174,0,90.2,1971,0,0,ROUTE 90.2 ОТКАЗ время
+2025/track1/mc2025_track1_148,0,1,kontrol_route174,0,90.2,251,0,0,ROUTE 90.2 ОТКАЗ время
+2025/track1/mc2025_track1_152,0,1,kontrol_route174,0,90.1,129,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_154,0,1,kontrol_route174,0,90.1,383,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_157,0,1,kontrol_route174,0,90.2,242,0,0,ROUTE 90.2 ОТКАЗ время
+2025/track1/mc2025_track1_158,0,1,kontrol_route174,0,90.1,108,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_161,0,1,kontrol_route174,0,90.2,105,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_166,0,1,kontrol_route174,0,90.1,134,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_170,0,1,kontrol_route174,0,90.2,143,0,0,ROUTE 90.2 ОТКАЗ время
+2025/track1/mc2025_track1_177,0,1,kontrol_route174,0,90.2,237,0,0,ROUTE 90.2 ОТКАЗ время
+2025/track1/mc2025_track1_179,0,1,kontrol_route174,0,90.3,314,0,0,ROUTE 90.2 ОТКАЗ время
+2025/track1/mc2025_track1_180,0,1,kontrol_route174,0,90.2,225,0,0,ROUTE 90.2 ОТКАЗ время
+2025/track1/mc2025_track1_181,0,1,kontrol_route174,0,90.3,333,0,0,ROUTE 90.2 ОТКАЗ время
+2025/track1/mc2025_track1_194,0,1,kontrol_route174,0,90.2,99,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_195,0,1,kontrol_route174,0,86.0,619,0,0,ROUTE 86.0 ОТКАЗ время
+2025/track1/mc2025_track1_198,0,1,kontrol_route174,0,90.2,98,0,0,ROUTE 90.1 ОТКАЗ время
+2025/track1/mc2025_track1_199,0,1,kontrol_route174,0,117.6,2571,0,0,ROUTE 117.5 ОТКАЗ время
