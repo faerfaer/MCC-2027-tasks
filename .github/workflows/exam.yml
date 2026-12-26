@@ -79,7 +79,10 @@ jobs:
           LIST: ${{ inputs.list }}
           COUNT: ${{ inputs.count }}
           PM: ${{ inputs.per_machine }}
+          EXTRA: ${{ inputs.extra }}
         run: |
+          # Сборщик 26.12: лишнее слово в начале строки ключей счётчик принимает за файл задачи ("чи --e2 …" → NOT_COMPUTED input open)
+          set -- $EXTRA; if [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; then echo "::error title=Ключи::строка ключей должна начинаться с --, а начинается с «$1»"; exit 1; fi
           if [ "$PASS" = 2 ]; then
             [ -n "$FROM_RUN" ] || { echo "::error title=from_run::для прохода 2 нужен номер прогона прохода 1"; exit 1; }
             mkdir -p p1 && gh run download "$FROM_RUN" -R "${{ github.repository }}" -p 'exam-part-*' -D p1 || { echo "::error title=from_run::не скачались части прохода 1"; exit 1; }
