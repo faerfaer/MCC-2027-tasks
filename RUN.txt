@@ -1,0 +1,7 @@
+прогон 51919546476
+MCC-2027 96d50accb4472c7d9cd7e0c2e1352c7898691f32
+счётчики lisa
+флаги --time-limit 3600 --core-pre --core-pre-early
+лимит 3610 с, 14 ГиБ, по 1 задачи на машине, 17 машин, задачи: 2023/track1/mc2023_track1_139,2023/track1/mc2023_track1_155,2023/track1/mc2023_track1_164,2023/track1/mc2023_track1_165,2023/track1/mc2023_track1_178,2023/track1/mc2023_track1_184,2025/track1/mc2025_track1_106,2025/track1/mc2025_track1_110,2025/track1/mc2025_track1_111,2025/track1/mc2025_track1_112,2025/track1/mc2025_track1_114,2025/track1/mc2025_track1_179,2025/track1/mc2025_track1_180,2025/track1/mc2025_track1_181,2025/track1/mc2025_track1_018,2026/track1/116,2026/track1/118 
+перемешивание: нет
+18 lisa.csv
