@@ -116,6 +116,13 @@ jobs:
           for img in ubuntu:20.04 debian:11 rockylinux:8 alpine:3.19; do
             echo "== $img"; docker run --rm -v "$PWD/t:/t" $img sh /t/check.sh refs8.txt || { echo "::error title=Перенос::$img"; exit 1; }
           done | tee -a CHECKS.txt
+      - name: 4б. Образ SoSy Lab (среда машин соревнования MC 2026, если доступен)
+        run: |
+          IMG=registry.gitlab.com/sosy-lab/benchmarking/competition-scripts/user:latest
+          if docker pull -q $IMG >/dev/null 2>&1; then
+            docker run --rm -v "$PWD/t:/t" $IMG sh /t/check.sh refs8.txt | tee -a CHECKS.txt; test ${PIPESTATUS[0]} -eq 0 || { echo "::error title=SoSy Lab::$IMG"; exit 1; }
+            echo "4б. образ SoSy Lab $IMG: ok" >> CHECKS.txt
+          else echo "4б. образ SoSy Lab: не скачался — не проверено" | tee -a CHECKS.txt; fi
       - name: 5. Тесная среда — без /dev/shm, корень только для чтения, без сети, 4 ГБ
         run: |
           set -o pipefail
