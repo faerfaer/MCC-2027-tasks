@@ -225,6 +225,10 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tasks
+          sparse-checkout: .github/ci
       - uses: actions/download-artifact@v4
         with:
           path: parts
@@ -234,6 +238,7 @@ jobs:
         env:
           TOOL: ${{ inputs.tool }}
           SRX: ${{ inputs.sum_regex }}
+          RESULT_SALT: ${{ secrets.RESULT_SALT }}
         run: |
           mkdir out && cd out
           python3 - <<'PY'
@@ -260,6 +265,26 @@ jobs:
               w = csv.DictWriter(open('SUM.csv', 'w', newline=''), fieldnames=list(out[0].keys())); w.writeheader(); w.writerows(out)
               for o in out: print(o)
           PY
+          # Числа наружу не идут (Главком 26.12 21:04; Сборщик): при секрете RESULT_SALT result и sum → хеш (sha256(соль+строка)[:16]), полные таблицы — шифровкой
+          if [ -n "$RESULT_SALT" ]; then
+            tar -cf full.tar *.csv && k=$(mktemp) && openssl rand -hex 32 > "$k" && \
+              openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:"$k" -in full.tar -out full.tar.enc && \
+              openssl pkeyutl -encrypt -pubin -inkey ../tasks/.github/ci/results_pub.pem -in "$k" -out full.key.enc && rm -f full.tar "$k" || { echo "::error title=Шифровка::не вышла"; exit 1; }
+            python3 - <<'PY'
+          import csv, glob, hashlib, os
+          csv.field_size_limit(10**9); salt = os.environ['RESULT_SALT']
+          H = lambda x: hashlib.sha256((salt + x).encode()).hexdigest()[:16] if x else ''
+          for f in glob.glob('*.csv'):
+              rows = list(csv.DictReader(open(f, newline='')))
+              if not rows: continue
+              cols = [c for c in ('result', 'sum') if c in rows[0]]
+              for r in rows:
+                  for c in cols: r[c + '_h'] = H(r.pop(c))
+              keep = [(c + '_h' if c in cols else c) for c in csv.DictReader(open(f, newline='')).fieldnames]
+              w = csv.DictWriter(open(f, 'w', newline=''), fieldnames=keep, extrasaction='ignore'); w.writeheader(); w.writerows(rows)
+          print('result/sum заменены хешами')
+          PY
+          else echo "::warning title=Числа::нет секрета RESULT_SALT — числа публикуются как раньше"; fi
           printf 'прогон %s\nпрограмма %s (ветка %s)\nкоманда %s\nлимит %s ч, %s ГиБ по дереву процессов, одна задача на машину\nзадачи: %s %s\n' \
             "${{ github.run_id }}" "${{ inputs.tool }}" "${{ inputs.src_ref }}" "${{ inputs.args }}" "${{ inputs.hours }}" "${{ inputs.mem }}" "${{ inputs.ids }}" "${{ inputs.ids_file }}" > RUN.txt
           echo "кубов ${{ inputs.cubes }}, сумма по: ${{ inputs.sum_regex }}" >> RUN.txt
