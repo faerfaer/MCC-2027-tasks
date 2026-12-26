@@ -304,6 +304,25 @@ jobs:
           printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nфлаги %s\nлимит %s с, %s ГиБ, по %s задачи на машине, %s машин, задачи: %s\n' \
             "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.extra }}" "${{ inputs.timeout }}" "${{ inputs.mem }}" "${{ inputs.jobs }}" "${{ inputs.machines }}" "${{ inputs.ids }} ${{ inputs.ids_file }}" > RUN.txt
           echo "перемешивание: ${{ inputs.shuffle || 'нет' }}" >> RUN.txt
+          # Срок (правило 26.12 10:53, Сборщик): «опоздание» = время конца − заявленный срок; ответ позже срока не засчитывается
+          EXTRA='${{ inputs.extra }}' TOUT='${{ inputs.timeout }}' python3 - <<'PY' | tee -a RUN.txt "$GITHUB_STEP_SUMMARY"
+          import csv, glob, os, re
+          ex = os.environ['EXTRA']; m = re.search(r'--time-limit\s+([0-9.]+)', ex)
+          for f in sorted(glob.glob('*.csv')):
+              s = f[:-4]
+              if s not in ('integ', 'lisa', 'pkg'): continue
+              T = float(os.environ['TOUT']) - 10 if s == 'pkg' else (float(m.group(1)) if m else None)
+              if s != 'pkg' and '--route-deadline' not in ex and '@SUBMIT' not in ex:
+                  print(f"::warning title=Срок::{s}: нет --route-deadline — прогон по правилу недействителен для времени"); print(f"{s}: ВНИМАНИЕ — без --route-deadline")
+              if T is None: print(f"{s}: срок не заявлен (нет --time-limit) — опоздания не считаются"); continue
+              late = []
+              for r in csv.DictReader(open(f, newline='')):
+                  try: t = float(r.get('time_s') or 0)
+                  except ValueError: continue
+                  if t - T > 2: late.append(t - T)
+              print(f"{s}: кончили позже срока: {len(late)}, худшее опоздание: {max(late) if late else 0:.1f} с (срок {T:g} с)")
+              if late: print(f"::error title=Срок::{s}: кончили позже срока {len(late)}, худшее {max(late):.1f} с")
+          PY
           wc -l *.csv >> RUN.txt
           git init -q -b results/stand-${{ inputs.label }}
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"

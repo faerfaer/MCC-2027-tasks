@@ -239,6 +239,8 @@ jobs:
         env:
           PASS: ${{ inputs.pass }}
           STOP: ${{ inputs.stop }}
+          DECL: ${{ inputs.declared }}
+          EXK: ${{ inputs.extra }}
           LIST: ${{ inputs.list }}
           COUNT: ${{ inputs.count }}
         run: |
@@ -291,6 +293,17 @@ jobs:
               msg = 'NO_ANSWER / NOT_COMPUTED / ERROR: ' + ', '.join(f'{k} {v}' for k, v in na.items()) + ' — проход мог быть пустым, проверь ключи и сборку'
               print(f'::error title=Пустые ответы::{msg}'); print(f'\n**:red_circle: {msg}**')
               open('out/NO_ANSWER.txt', 'w').write(msg + '\n')
+          # Срок (правило 26.12 10:53, Сборщик): опоздание = конец − заявленный срок; > 2 с — красным
+          D = float(os.environ.get('DECL') or 0); late = []
+          for f in glob.glob('cur/**/integ_*.csv', recursive=True):
+              for r in csv.DictReader(open(f)):
+                  try: t = float(r.get('time_s') or 0)
+                  except ValueError: continue
+                  if D and t - D > 2: late.append(t - D)
+          print(f"integ: кончили позже срока: {len(late)}, худшее опоздание: {max(late) if late else 0:.1f} с (заявлено {D:g} с)")
+          if late: print(f"::error title=Срок::кончили позже срока {len(late)}, худшее {max(late):.1f} с")
+          ex = os.environ.get('EXK', '')
+          if '--route-deadline' not in ex and '@SUBMIT' not in ex: print("::warning title=Срок::нет --route-deadline — время прогона по правилу не засчитывается"); print("**ВНИМАНИЕ: без --route-deadline**")
           open('out/SUMMARY.txt', 'w').write(f"проход {os.environ['PASS']}, стоп {os.environ['STOP']} с; " + ', '.join(f'{k} {tot[k]}' for k in cols) + '\n')
           PY
       - name: Ветка results/exam-<label>
