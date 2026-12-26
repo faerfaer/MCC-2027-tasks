@@ -184,8 +184,10 @@ jobs:
           for i in ids: w.writerow(full[i])
           print(len(ids), 'задач в части')
           PY
+          # @SUBMIT = kernel/SUBMIT_KEYS этой версии (Сборщик 26.12)
+          XK='${{ inputs.extra }}'; if printf '%s' "$XK" | grep -q '@SUBMIT'; then [ -s mcc/kernel/SUBMIT_KEYS ] || { echo "::error title=Ключи::в этой версии нет kernel/SUBMIT_KEYS"; exit 1; }; XK="${XK//@SUBMIT/$(cat mcc/kernel/SUBMIT_KEYS)}"; fi
           case "$S" in
-            integ) CMD="mcc/build/integration27 {file} --time-limit ${{ inputs.declared }} ${{ inputs.extra }}" ;;
+            integ) CMD="mcc/build/integration27 {file} --time-limit ${{ inputs.declared }} $XK" ;;
             ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
             d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
           esac
