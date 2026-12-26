@@ -1,0 +1,138 @@
+name: Polygon
+run-name: "Polygon · ${{ inputs.kind == 'acc' && '[acc] ' || '' }}${{ inputs.label }} · ${{ inputs.ref }} · T=${{ inputs.T }} · ${{ inputs.kinds }} · mem ${{ inputs.mem_gb }} · cores ${{ inputs.cores }} · cpu ${{ inputs.slow }}%"
+
+# Полигон, оси 1–3 (Главком 26.12 11:41; Сборщик): машина (ядра, память, придушенный процессор), срок, вид файла (tools/reshape.py).
+# Исход по правилу полигона: ВЕРНО · ОТКАЗ · МОЛЧАНИЕ · НЕВЕРНО · ПАДЕНИЕ · ПОСЛЕ_СРОКА · ОБОРВАН. Счёт: «неверных 0 · падений 0 · после срока 0».
+# Публикуется только таблица исходов (без чисел и хешей чисел); полная — в артефактах. Хозяин таблицы осей — Контроль (kontrol/POLYGON.md).
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Полный хеш или ветка MCC-2027 (с tools/reshape.py)"
+        default: "main"
+      label:
+        description: "Имя (ветка results/polygon-<label>)"
+        default: "poly"
+      ids:
+        description: "Задачи через запятую (2026/track1/031,...); пусто — 40 задач 2026 через пять"
+        default: ""
+      kinds:
+        description: "Виды файла через запятую (same, safe, perm, signs, clauses, lits, dup, dupl, taut, gaps, extra, header, notype, crlf, longline, split, comments, empty, noclause; сцепка видов — через +)"
+        default: "same,safe,clauses,lits,header,empty,extra,crlf+longline"
+      T:
+        description: "Сроки через запятую (none — срок не передаётся)"
+        default: "60"
+      stop:
+        description: "Снятие для T=none, с"
+        default: "300"
+      mem_gb:
+        description: "Предел памяти, ГБ (cgroup memory.max); 0 — без предела"
+        default: "14"
+      cores:
+        description: "Ядра (taskset -c), например 0 или 0,1; пусто — все"
+        default: "0"
+      slow:
+        description: "Процессор, % (cgroup cpu.max; 50 — придушен вдвое); 100 — как есть"
+        default: "100"
+      keys:
+        description: "Строка ключей integration27 (@SUBMIT = kernel/SUBMIT_KEYS этой версии)"
+        default: "@SUBMIT"
+      machines:
+        description: "Машин"
+        default: "4"
+      kind:
+        description: "acc — приёмка (в имени [acc]); search — поиск (правило очереди машин)"
+        default: "search"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        run: |
+          N=${{ inputs.machines }}; python3 -c "import json;print('matrix='+json.dumps({'part':list(range(max(1,min(20,$N))))}))" >> $GITHUB_OUTPUT
+  run:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - name: Сборка
+        working-directory: mcc
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libboost-dev libgmp-dev liblzma-dev zlib1g-dev >/dev/null
+          [ -f tools/reshape.py ] || { echo "::error title=reshape::в этой версии нет tools/reshape.py"; exit 1; }
+          if [ -f build.sh ]; then bash build.sh >/tmp/b.log 2>&1 && echo "BIN=$PWD/build/compete/integration27" >> $GITHUB_ENV || { grep ОШИБКА /tmp/b.log | head -3; echo "::error title=Сборка::не собрано"; exit 1; }
+          else bash kernel/build_counters.sh >/tmp/b.log 2>&1 && bash kernel/engine2/build_engine2_add.sh >/tmp/e.log 2>&1 && echo "BIN=$PWD/build/integration27" >> $GITHUB_ENV || { echo "::error title=Сборка::не собрано"; exit 1; }; fi
+      - name: Машина (cgroup v2)
+        run: |
+          # poly/base — оболочка прогона, poly/run — счётчик с пределами (процессы только в листьях)
+          sudo mkdir -p /sys/fs/cgroup/poly/base /sys/fs/cgroup/poly/run
+          echo "+memory +cpu" | sudo tee /sys/fs/cgroup/poly/cgroup.subtree_control >/dev/null
+          M=${{ inputs.mem_gb }}; if [ "$M" != 0 ]; then python3 -c "print(int(float('$M')*1024**3))" | sudo tee /sys/fs/cgroup/poly/run/memory.max >/dev/null; fi
+          S=${{ inputs.slow }}; if [ "$S" -lt 100 ]; then echo "$((S*1000)) 100000" | sudo tee /sys/fs/cgroup/poly/run/cpu.max >/dev/null; fi
+          sudo chown -R "$(id -u):$(id -g)" /sys/fs/cgroup/poly
+          echo "память $(cat /sys/fs/cgroup/poly/run/memory.max), процессор $(cat /sys/fs/cgroup/poly/run/cpu.max)"
+      - name: Прогон
+        run: |
+          sudo sh -c "echo $$ > /sys/fs/cgroup/poly/base/cgroup.procs"
+          K='${{ inputs.keys }}'; if printf '%s' "$K" | grep -q '@SUBMIT'; then K="${K//@SUBMIT/$(cat mcc/kernel/SUBMIT_KEYS)}"; fi
+          IDS='${{ inputs.ids }}'; [ -n "$IDS" ] || IDS=$(python3 -c "print(','.join(f'2026/track1/{i:03d}' for i in range(0,200,5)))")
+          MY=$(python3 -c "ids=[x for x in '$IDS'.split(',') if x.strip()]; n=${{ inputs.machines }}; print(','.join(ids[${{ matrix.part }}::max(1,min(20,n))]))")
+          [ -n "$MY" ] || exit 0
+          python3 tasks/.github/ci/polygon_run.py --bin "$BIN" --keys "$K" --tasks "$MY" --root tasks --kinds '${{ inputs.kinds }}' --T '${{ inputs.T }}' \
+            --stop ${{ inputs.stop }} --cores '${{ inputs.cores }}' --cg /sys/fs/cgroup/poly/run --reshape mcc/tools/reshape.py --out poly_${{ matrix.part }}.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: poly-${{ matrix.part }}
+          path: poly_${{ matrix.part }}.csv
+  publish:
+    needs: run
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+      - name: Ветка results/polygon-<label>
+        run: |
+          mkdir out && cd out
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import csv, glob, collections
+          rows = []
+          for f in sorted(glob.glob('../parts/**/*.csv', recursive=True)): rows += list(csv.DictReader(open(f)))
+          w = csv.writer(open('polygon.csv', 'w', newline='')); w.writerow(['id', 'T', 'kind', 'outcome', 'time_s', 'rc'])
+          for r in rows: w.writerow([r['id'], r['T'], r['kind'], r['outcome'], r['time_s'], r['rc']])
+          C = collections.defaultdict(collections.Counter)
+          for r in rows: C[(r['T'], r['kind'])][r['outcome']] += 1
+          bad = sum(c[k] for c in C.values() for k in ('НЕВЕРНО', 'ПАДЕНИЕ', 'ПОСЛЕ_СРОКА', 'ОБОРВАН'))
+          print(f"**Полигон: неверных {sum(c['НЕВЕРНО'] for c in C.values())} · падений {sum(c['ПАДЕНИЕ'] for c in C.values())} · после срока {sum(c['ПОСЛЕ_СРОКА'] for c in C.values())} · оборвано {sum(c['ОБОРВАН'] for c in C.values())}**\n")
+          print('| T | вид | исходы |\n|---|---|---|')
+          for (T, k), c in sorted(C.items()): print(f"| {T} | {k} | " + ', '.join(f'{o} {n}' for o, n in sorted(c.items())) + ' |')
+          open('SUMMARY.md', 'w').write('\n'.join(f"{T}\t{k}\t" + ', '.join(f'{o} {n}' for o, n in sorted(c.items())) for (T, k), c in sorted(C.items())) + f"\nплохих исходов: {bad}\n")
+          if bad: print(f"::error title=Полигон::плохих исходов {bad}")
+          PY
+          printf 'прогон %s\nMCC-2027 %s\nвиды %s\nсроки %s\nпамять %s ГБ, ядра %s, процессор %s%%\nключи %s\n' "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.kinds }}" "${{ inputs.T }}" "${{ inputs.mem_gb }}" "${{ inputs.cores }}" "${{ inputs.slow }}" "${{ inputs.keys }}" > RUN.txt
+          git init -q -b results/polygon-${{ inputs.label }}
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          git add . && git commit -qm "Полигон ${{ inputs.label }}: ${{ inputs.ref }}, прогон ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/polygon-${{ inputs.label }}
