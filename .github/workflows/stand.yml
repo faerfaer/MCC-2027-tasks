@@ -117,6 +117,9 @@ jobs:
   run:
     needs: plan
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
     timeout-minutes: 300
     strategy:
       fail-fast: false
@@ -257,6 +260,111 @@ jobs:
             ${{ matrix.solver }}_${{ matrix.part }}.csv
             err_${{ matrix.solver }}_${{ matrix.part }}.tar.*
             peak_${{ matrix.solver }}_${{ matrix.part }}.tsv
+      # Итог выкладывает последняя машина прогона (Сборщик 26.12: задание collect ждало свободной машины по полчаса).
+      # Если две части кончили одновременно и обе не сочли себя последней — итог сделает collect.
+      - name: Последняя ли это часть
+        id: last
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          left=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs?per_page=100" -q '[.jobs[]|select(.name|startswith("run ("))|select(.status!="completed")]|length' 2>/dev/null || echo 99)
+          echo "незаконченных частей (со мной): $left"; [ "$left" = 1 ] && echo "last=1" >> $GITHUB_OUTPUT || true
+      - uses: actions/checkout@v4
+        if: always() && steps.last.outputs.last == '1'
+        with:
+          path: tasks_c
+          sparse-checkout: .github/ci
+      - uses: actions/download-artifact@v4
+        if: always() && steps.last.outputs.last == '1'
+        with:
+          path: parts
+          merge-multiple: true
+      - name: Ветка results/stand-<label> (последняя часть)
+        if: always() && steps.last.outputs.last == '1'
+        env:
+          RESULT_SALT: ${{ secrets.RESULT_SALT }}
+        run: |
+          rm -rf out && mkdir out && cd out
+          for s in lisa integ pkg ganak ganakp1 d4 supganak supganakshow supd4 supcert supwcert gptcp09; do
+            ls ../parts/${s}_*.csv >/dev/null 2>&1 || continue
+            f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
+            for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
+          done
+          # Репозиторий публичный (решение владельца 16.12: минуты Actions бесплатны только здесь).
+          # Поэтому наружу уходят только ответы и времена. Внутренняя телеметрия счётчиков
+          # (имена маршрутов, их параметры, счётчики узлов и кэша) из публикуемых таблиц срезается,
+          # полные журналы остаются в артефактах прогона. Решение владельца 16.12 20:20.
+          python3 - <<'PY'
+          import csv, glob, os
+          csv.field_size_limit(10**9)
+          for f in glob.glob('*.csv'):
+              rows = list(csv.DictReader(open(f, newline='')))
+              if not rows: continue
+              # память по дереву процессов (cgroup=1): пик и снятие группы — по имени файла задачи
+              pk = {}
+              for t in glob.glob(f"../parts/peak_{f[:-4]}_*.tsv"):
+                  for l in open(t):
+                      tag, mb, oom, rc = l.rstrip('\n').split('\t')
+                      pk[os.path.basename(tag).rsplit('.cnf', 1)[0]] = (mb, oom)
+              if pk:
+                  for r in rows:
+                      r['peak_mb'], r['oom_kill'] = pk.get(r['id'].split('/')[-1], ('', ''))
+              keep = [c for c in rows[0].keys() if c != 'stderr_tail']
+              w = csv.DictWriter(open(f, 'w', newline=''), fieldnames=keep, extrasaction='ignore')
+              w.writeheader(); w.writerows(rows)
+              print(f, 'телеметрия срезана' if 'stderr_tail' not in keep else '')
+          PY
+          # Числа решений наружу не идут (правило 7; Главком 26.12 21:04, Сборщик): при секрете RESULT_SALT count → count_h = sha256(соль+число)[:16],
+          # log10 убирается; полные таблицы — шифровкой ключом results_pub.pem (закрытый — в MCC-2027, ветка stand/keys) в full.tar.enc + full.key.enc.
+          if [ -n "$RESULT_SALT" ]; then
+            tar -cf full.tar *.csv && k=$(mktemp) && openssl rand -hex 32 > "$k" && \
+              openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:"$k" -in full.tar -out full.tar.enc && \
+              openssl pkeyutl -encrypt -pubin -inkey ../tasks_c/.github/ci/results_pub.pem -in "$k" -out full.key.enc && rm -f full.tar "$k" || { echo "::error title=Шифровка::не вышла"; exit 1; }
+            python3 - <<'PY'
+          import csv, glob, hashlib, os
+          csv.field_size_limit(10**9); salt = os.environ['RESULT_SALT']
+          for f in glob.glob('*.csv'):
+              rows = list(csv.DictReader(open(f, newline='')))
+              if not rows or 'count' not in rows[0]: continue
+              keep = [('count_h' if c == 'count' else c) for c in rows[0].keys() if c != 'log10']
+              for r in rows:
+                  n = r.pop('count', '') or ''; r.pop('log10', None)
+                  r['count_h'] = hashlib.sha256((salt + n).encode()).hexdigest()[:16] if n else ''
+              w = csv.DictWriter(open(f, 'w', newline=''), fieldnames=keep, extrasaction='ignore'); w.writeheader(); w.writerows(rows)
+          print('числа заменены хешами count_h')
+          PY
+          else
+            echo "::warning title=Числа::нет секрета RESULT_SALT — числа решений публикуются как раньше"
+          fi
+          printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nфлаги %s\nлимит %s с, %s ГиБ, по %s задачи на машине, %s машин, задачи: %s\n' \
+            "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.extra }}" "${{ inputs.timeout }}" "${{ inputs.mem }}" "${{ inputs.jobs }}" "${{ inputs.machines }}" "${{ inputs.ids }} ${{ inputs.ids_file }}" > RUN.txt
+          echo "перемешивание: ${{ inputs.shuffle || 'нет' }}" >> RUN.txt
+          # Срок (правило 26.12 10:53, Сборщик): «опоздание» = время конца − заявленный срок; ответ позже срока не засчитывается
+          EXTRA='${{ inputs.extra }}' TOUT='${{ inputs.timeout }}' python3 - <<'PY' | tee -a RUN.txt "$GITHUB_STEP_SUMMARY"
+          import csv, glob, os, re
+          ex = os.environ['EXTRA']; m = re.search(r'--time-limit\s+([0-9.]+)', ex)
+          for f in sorted(glob.glob('*.csv')):
+              s = f[:-4]
+              if s not in ('integ', 'lisa', 'pkg'): continue
+              T = float(os.environ['TOUT']) - 10 if s == 'pkg' else (float(m.group(1)) if m else None)
+              if s != 'pkg' and '--route-deadline' not in ex and '@SUBMIT' not in ex:
+                  print(f"::warning title=Срок::{s}: нет --route-deadline — прогон по правилу недействителен для времени"); print(f"{s}: ВНИМАНИЕ — без --route-deadline")
+              if T is None: print(f"{s}: срок не заявлен (нет --time-limit) — опоздания не считаются"); continue
+              late = []
+              for r in csv.DictReader(open(f, newline='')):
+                  try: t = float(r.get('time_s') or 0)
+                  except ValueError: continue
+                  if t - T > 2: late.append(t - T)
+              print(f"{s}: кончили позже срока: {len(late)}, худшее опоздание: {max(late) if late else 0:.1f} с (срок {T:g} с)")
+              if late: print(f"::error title=Срок::{s}: кончили позже срока {len(late)}, худшее {max(late):.1f} с")
+          PY
+          wc -l *.csv >> RUN.txt
+          git init -q -b results/stand-${{ inputs.label }}
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          git add . && git commit -qm "Стенд ${{ inputs.label }}: ${{ inputs.ref }}, ${{ inputs.timeout }} с, прогон ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/stand-${{ inputs.label }}
+  # Сито (Сборщик 26.12): прогоны, поставленные роботом (GITHUB_TOKEN), не будят workflow_run — будим вручную
 
   collect:
     permissions:
@@ -277,6 +385,7 @@ jobs:
         env:
           RESULT_SALT: ${{ secrets.RESULT_SALT }}
         run: |
+          if git clone -q --depth 1 -b results/stand-${{ inputs.label }} "https://github.com/${{ github.repository }}" chk 2>/dev/null && grep -q "^прогон ${{ github.run_id }}$" chk/RUN.txt; then echo "итог уже выложила последняя часть"; exit 0; fi
           mkdir out && cd out
           for s in lisa integ pkg ganak ganakp1 d4 supganak supganakshow supd4 supcert supwcert gptcp09; do
             ls ../parts/${s}_*.csv >/dev/null 2>&1 || continue
