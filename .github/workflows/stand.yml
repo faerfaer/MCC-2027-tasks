@@ -1,5 +1,5 @@
 name: Stand
-run-name: "Stand · ${{ inputs.label }} · ${{ inputs.ref }} · ${{ inputs.solvers }} · T=${{ inputs.timeout }} ${{ inputs.extra }}"
+run-name: "Stand · ${{ inputs.kind == 'acc' && '[acc] ' || '' }}${{ inputs.label }} · ${{ inputs.ref }} · ${{ inputs.solvers }} · T=${{ inputs.timeout }} ${{ inputs.extra }}"
 
 # Полный прогон стенда (stand/run.py) по уникальным задачам Track 1 (разметка v2.1, без 2024),
 # здесь, в публичном репозитории: минуты Actions бесплатны.
@@ -45,8 +45,11 @@ on:
         description: "Задач одновременно на машине (по умолчанию 2; судья тяжёлых — 1 при mem 14)"
         default: "2"
       machines:
-        description: "Машин на прогон (20 — все машины аккаунта; днём 12 — 8 машин остаются вливаниям). Частей на счётчик = min(10, machines / счётчиков)"
+        description: "Машин на прогон (у аккаунта 40). Частей на счётчик = min(10, machines / счётчиков). Днём (08–22 Берлин) поиск урезается правилом очереди (kind)"
         default: "20"
+      kind:
+        description: "acc — приёмка (без урезания, в имени прогона [acc]); search — поиск: днём всего поиска не больше 20 машин, прогон дольше 5 ч — не больше 5 машин (слово владельца 26.12 19:55)"
+        default: "search"
 
 permissions:
   contents: read
@@ -56,6 +59,8 @@ jobs:
   # занимали очередь аккаунта). При machines=20 и двух счётчиках — те же 10 частей, что раньше.
   plan:
     runs-on: ubuntu-24.04
+    permissions:
+      actions: read
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
       parts: ${{ steps.m.outputs.parts }}
@@ -64,15 +69,45 @@ jobs:
         env:
           SOLVERS: ${{ inputs.solvers }}
           MACHINES: ${{ inputs.machines }}
+          KIND: ${{ inputs.kind }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          TIMEOUT: ${{ inputs.timeout }}
+          JOBS: ${{ inputs.jobs }}
+          IDS: ${{ inputs.ids }}${{ inputs.ids_file }}
         run: |
           python3 - <<'PY'
           import json, os, sys
-          ok = ['lisa', 'integ', 'ganak', 'ganakp1', 'd4', 'supganak', 'supganakshow', 'supd4', 'supcert', 'supwcert', 'gptcp09']
+          ok = ['lisa', 'integ', 'pkg', 'ganak', 'ganakp1', 'd4', 'supganak', 'supganakshow', 'supd4', 'supcert', 'supwcert', 'gptcp09']
           sv = [s.strip() for s in os.environ['SOLVERS'].split(',') if s.strip()]
           bad = [s for s in sv if s not in ok]
           for b in bad: print(f"::error title=Нет счётчика::{b}")
           if bad or not sv: sys.exit(1)
           parts = max(1, min(10, int(os.environ['MACHINES'] or 20) // len(sv)))
+          # Очередь машин (слово владельца 26.12 19:55; Сборщик): приёмка — без урезания; поиск днём — всего не больше 20 машин,
+          # прогон дольше 5 ч — не больше 5 машин; ночью (22–08 Берлин) поиск берёт всё. Занятость — по заданиям всех прогонов без [acc].
+          from datetime import datetime; from zoneinfo import ZoneInfo
+          import subprocess
+          h = datetime.now(ZoneInfo('Europe/Berlin')).hour; day = 8 <= h < 22
+          if os.environ.get('KIND', 'search') != 'acc' and day:
+              def api(u):
+                  r = subprocess.run(['gh', 'api', u], capture_output=True, text=True)
+                  return json.loads(r.stdout) if r.returncode == 0 else {}
+              busy = 0
+              for st in ('in_progress', 'queued'):
+                  for run in api(f"repos/{os.environ['REPO']}/actions/runs?status={st}&per_page=100").get('workflow_runs', []):
+                      if str(run['id']) == os.environ['RUN_ID'] or '[acc]' in (run.get('display_title') or ''): continue
+                      js = api(f"repos/{os.environ['REPO']}/actions/runs/{run['id']}/jobs?per_page=100").get('jobs', [])
+                      busy += sum(1 for j in js if j['status'] in ('in_progress', 'queued') and j['name'] != 'plan')
+              room = max(1, 20 - busy) // len(sv)
+              n = len([x for x in os.environ.get('IDS', '').split(',') if x.strip()]) or 200
+              hours = n * float(os.environ.get('TIMEOUT') or 30) / max(1, int(os.environ.get('JOBS') or 2)) / max(1, parts) / 3600
+              cap = max(1, min(parts, room))
+              if hours > 5 and cap > 5: cap = 5
+              if cap < parts:
+                  print(f"::notice title=Очередь машин::днём поиск: занято {busy} из 20, прогон урезан {parts} → {cap} частей на счётчик (kind=acc — для приёмки)")
+                  parts = cap
           m = [{'solver': s, 'part': str(p)} for s in sv for p in range(parts)]
           print(len(sv), 'счётчиков ×', parts, 'частей =', len(m), 'машин')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
