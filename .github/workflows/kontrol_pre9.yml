@@ -1,0 +1,57 @@
+name: Kontrol pre9
+run-name: "Kontrol pre9 · ${{ inputs.run_a }} − ${{ inputs.run_b }}"
+# Контроль 26.12: задачи закрытого экзамена, взятые в прогоне A и не взятые в B (integ) —
+# доля дешёвого сжатия core_pre (u+eq+fl+gate)/n. Наружу (сводка прогона) — ТОЛЬКО по семействам (правило 7).
+on:
+  workflow_dispatch:
+    inputs:
+      run_a: {description: "Экзамен A (номер прогона)", default: "51923415370"}
+      run_b: {description: "Экзамен B", default: "51923420173"}
+      ref: {description: "Сборка core_pre (MCC-2027, полный хеш)", default: "96d50accb4472c7d9cd7e0c2e1352c7898691f32"}
+      thr: {description: "Порог доли", default: "0.90"}
+permissions: {contents: read, actions: read}
+jobs:
+  go:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: tasks}
+      - uses: actions/checkout@v4
+        with: {repository: faerfaer/MCC-2027, ref: "${{ inputs.ref }}", token: "${{ secrets.MCC_READ }}", path: mcc}
+      - name: Части экзаменов
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh run download ${{ inputs.run_a }} -R ${{ github.repository }} -p 'exam-part-integ-*' -D A
+          gh run download ${{ inputs.run_b }} -R ${{ github.repository }} -p 'exam-part-integ-*' -D B
+      - name: Сборка core_pre
+        working-directory: mcc
+        run: mkdir -p build && g++ -std=c++17 -O2 -Ikernel kernel/core_pre/core_pre_cli.cpp -o build/core_pre
+      - name: Доли
+        env: {THR: "${{ inputs.thr }}"}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import csv,glob,os,re,subprocess,collections
+          def took(d):
+              s={};
+              for f in glob.glob(d+'/**/*.csv',recursive=True):
+                  for r in csv.DictReader(open(f)): s[r['id']]=r['result']=='SOLVED'
+              return s
+          A,B=took('A'),took('B')
+          lost=[i for i in A if A[i] and not B.get(i,False)]
+          fam={r['id']:r.get('family','?') for r in csv.DictReader(open('mcc/stand/MCC_track1_families_v2_1.csv'))}
+          thr=float(os.environ['THR']); C=collections.defaultdict(lambda:[0,0,0])
+          for i in lost:
+              f=[p for p in glob.glob('tasks/'+i+'*')][0]
+              cat=subprocess.run(['bash','-c',f'xz -dcf "{f}" | timeout 120 mcc/build/core_pre --no-padoa --sec 20 > /dev/null'],capture_output=True,text=True)
+              m=re.search(r'pre_steps u=(\d+) eq=(\d+) fl=(\d+) .*?gate=(\d+) .*? n=(\d+)->',cat.stderr)
+              c=C[fam.get(i,'?')]; c[0]+=1
+              if not m: c[2]+=1; continue
+              u,eq,fl,g,n=map(int,m.groups())
+              if n and (u+eq+fl+g)/n>=thr: c[1]+=1
+          print(f'### Потерянные A→B: {len(lost)}; доля дешёвого сжатия ≥ {thr}')
+          print('| семейство | потеряно | ≥ порога | без строки |'); print('|---|---|---|---|')
+          for k in sorted(C): print(f'| {k} | {C[k][0]} | {C[k][1]} | {C[k][2]} |')
+          print(f'| **всего** | {sum(v[0] for v in C.values())} | {sum(v[1] for v in C.values())} | {sum(v[2] for v in C.values())} |')
+          PY
+          cat "$GITHUB_STEP_SUMMARY"
