@@ -21,7 +21,7 @@ on:
         description: "Имя прогона (ветка results/stand-<label>)"
         default: "run02"
       solvers:
-        description: "Счётчики через запятую: lisa, integ, ganak, ganakp1 (Ganak --prob 1, только планка времени), d4, supganak, supganakshow, supd4 (sup перед Ganak / d4; supganakshow — Ganak считает проекцию на носитель sup), supcert (sup --cert + sup-check, итог — в stderr), supwcert (то же с --width, SUP-W), gptcp09 (вычислитель GPT CP09; ref — ветка import/gpt-cp09; бюджет = min(timeout,180))"
+        description: "Счётчики через запятую: lisa, integ, pkg (конкурсный пакет: build.sh + run.sh, без ключей; @SUBMIT в ключах integ/lisa = kernel/SUBMIT_KEYS), ganak, ganakp1 (Ganak --prob 1, только планка времени), d4, supganak, supganakshow, supd4 (sup перед Ganak / d4; supganakshow — Ganak считает проекцию на носитель sup), supcert (sup --cert + sup-check, итог — в stderr), supwcert (то же с --width, SUP-W), gptcp09 (вычислитель GPT CP09; ref — ветка import/gpt-cp09; бюджет = min(timeout,180))"
         default: "lisa,integ"
       timeout:
         description: "Секунд на задачу"
@@ -103,7 +103,7 @@ jobs:
           token: ${{ secrets.MCC_READ }}
           path: mcc
       - uses: actions/checkout@v4
-        if: steps.need.outputs.go == '1' && matrix.solver != 'lisa' && matrix.solver != 'integ' && matrix.solver != 'supcert' && matrix.solver != 'supwcert' && matrix.solver != 'gptcp09'
+        if: steps.need.outputs.go == '1' && matrix.solver != 'lisa' && matrix.solver != 'integ' && matrix.solver != 'pkg' && matrix.solver != 'supcert' && matrix.solver != 'supwcert' && matrix.solver != 'gptcp09'
         with:
           repository: faerfaer/MCC-2027
           ref: bin/${{ (matrix.solver == 'ganak' || matrix.solver == 'ganakp1' || matrix.solver == 'supganak' || matrix.solver == 'supganakshow') && 'ganak' || 'd4' }}
@@ -125,6 +125,14 @@ jobs:
           if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано"; else echo "::error title=Сборка::не собрано (исходники в журнал не выводятся)"; exit 1; fi
           # маршрут --e2 ищет engine2_add рядом со счётчиком; без него маршрут молча пропускается (урок 21.12)
           if [ -f kernel/engine2/build_engine2_add.sh ]; then if bash kernel/engine2/build_engine2_add.sh >/tmp/build_e2.log 2>&1; then echo "engine2_add собран"; sha256sum build/engine2_add; else echo "::warning title=engine2_add::не собран — маршрут --e2 на этом прогоне не работает"; fi; fi
+      # pkg — конкурсный пакет как есть: build.sh без параметров, run.sh <файл> (Сборщик 26.12, раздел 3 п. 1)
+      - name: Сборка пакета (build.sh)
+        if: steps.need.outputs.go == '1' && matrix.solver == 'pkg'
+        working-directory: mcc
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libboost-dev libgmp-dev liblzma-dev zlib1g-dev >/dev/null
+          if [ ! -x build.sh ] && [ ! -f build.sh ]; then echo "::error title=Пакет::в этой версии нет build.sh"; exit 1; fi
+          if bash build.sh >/tmp/build.log 2>&1; then tail -11 /tmp/build.log; else grep ОШИБКА /tmp/build.log | head -3; echo "::error title=Сборка пакета::не собрано"; exit 1; fi
       # sup (SUP_PROGRAM.md, этап 1): своя сборка, без внешних библиотек; Ganak / d4 считают его выход
       - name: Сборка sup
         if: steps.need.outputs.go == '1' && (matrix.solver == 'supganak' || matrix.solver == 'supganakshow' || matrix.solver == 'supd4' || matrix.solver == 'supcert' || matrix.solver == 'supwcert')
@@ -171,10 +179,14 @@ jobs:
           w=csv.DictWriter(open('shard.csv','w',newline=''),fieldnames=fields); w.writeheader(); w.writerows(rows)
           print(len(rows),'задач в части')
           PY
-          EX='${{ inputs.extra }}'; set -- $EX; if [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; then echo "::error title=Ключи::строка ключей должна начинаться с --, а начинается с «$1»"; exit 1; fi   # Сборщик 26.12
+          # @SUBMIT в строке ключей = содержимое kernel/SUBMIT_KEYS этой версии (одна строка для пакета, стенда и экзамена)
+          XK='${{ inputs.extra }}'; if printf '%s' "$XK" | grep -q '@SUBMIT'; then [ -s mcc/kernel/SUBMIT_KEYS ] || { echo "::error title=Ключи::в этой версии нет kernel/SUBMIT_KEYS"; exit 1; }; XK="${XK//@SUBMIT/$(cat mcc/kernel/SUBMIT_KEYS)}"; fi
+          EX="$XK"; set -- $EX; if [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; then echo "::error title=Ключи::строка ключей должна начинаться с --, а начинается с «$1»"; exit 1; fi   # Сборщик 26.12
           case "${{ matrix.solver }}" in
-            lisa)  CMD="mcc/build/lisa27 {file} ${{ inputs.extra }}" ;;
-            integ) CMD="mcc/build/integration27 {file} ${{ inputs.extra }}" ;;
+            lisa)  CMD="mcc/build/lisa27 {file} $XK" ;;
+            integ) CMD="mcc/build/integration27 {file} $XK" ;;
+            # пакет: строка ключей не принимается (она в SUBMIT_KEYS); срок = timeout − 10 с, как у прогонов стенда
+            pkg)   [ -z "$XK" ] || { echo "::error title=Ключи::pkg ключей не принимает"; exit 1; }; CMD="env MCC_TIME_LIMIT=$(( ${{ inputs.timeout }} - 10 )) mcc/run.sh {file}" ;;
             ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
             # Ganak в конкурсном режиме по умолчанию (вероятностное хеширование) — только планка времени, не эталон
             ganakp1) chmod +x bin/ganak; CMD="bin/ganak --prob 1 {file}" ;;
@@ -225,7 +237,7 @@ jobs:
       - name: Ветка results/stand-<label>
         run: |
           mkdir out && cd out
-          for s in lisa integ ganak ganakp1 d4 supganak supganakshow supd4 supcert supwcert gptcp09; do
+          for s in lisa integ pkg ganak ganakp1 d4 supganak supganakshow supd4 supcert supwcert gptcp09; do
             ls ../parts/${s}_*.csv >/dev/null 2>&1 || continue
             f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
