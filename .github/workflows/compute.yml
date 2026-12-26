@@ -162,6 +162,7 @@ jobs:
           free -g | head -2; nproc
       - name: Запуск (кубы слота параллельно)
         env:
+          RSALT: ${{ secrets.RESULT_SALT }}
           TID: ${{ matrix.id }}
           TOOL: ${{ inputs.tool }}
           ARGS: ${{ inputs.args }}
@@ -208,7 +209,8 @@ jobs:
           for c in $(seq $FIRST $LAST); do one $c & done
           wait
           tar -cf "full_$(echo "$TID" | tr '/' '_')_m${SLOT}.tar" c*/stdout.txt c*/stderr.txt sources.sha256 out 2>/dev/null || true
-          bash tasks/.github/ci/seal.sh full_*.tar   # полный вывод — только запечатанным (вскрывает Инфраструктура)
+          bash tasks/.github/ci/seal.sh full_*.tar   # полный вывод — только запечатанным (ключ results_pub.pem, вскрытие — MCC-2027 stand/keys)
+          RESULT_SALT="$RSALT" python3 tasks/.github/ci/hide_counts.py --cols result *__*.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with:

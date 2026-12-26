@@ -199,11 +199,18 @@ jobs:
             --mem-gib ${{ inputs.mem }} --jobs 1 --out ${S}_${P}.csv $ALL 2> log.txt || true
           python3 tasks/.github/ci/strip_tail.py ${S}_${P}.csv || true
           python3 -c "import csv,collections; print(collections.Counter(r['result'] for r in csv.DictReader(open('${S}_${P}.csv'))))"
+      - name: Числа части — скрыть до выгрузки (RESULT_SALT)
+        if: matrix.solver != 'none'
+        env:
+          RESULT_SALT: ${{ secrets.RESULT_SALT }}
+        run: python3 tasks/.github/ci/hide_counts.py ${{ matrix.solver }}_${{ matrix.part }}.csv
       - uses: actions/upload-artifact@v4
         if: matrix.solver != 'none'
         with:
           name: exam-part-${{ matrix.solver }}-${{ matrix.part }}
-          path: ${{ matrix.solver }}_${{ matrix.part }}.csv
+          path: |
+            ${{ matrix.solver }}_${{ matrix.part }}.csv
+            ${{ matrix.solver }}_${{ matrix.part }}.csv.full.*
           retention-days: 3
 
   summary:
@@ -257,7 +264,7 @@ jobs:
                   s = os.path.basename(f).split('_')[0]
                   for r in csv.DictReader(open(f)):
                       if r['result'] == 'SOLVED':
-                          n = '0' if r.get('status') == 'UNSAT' else (r.get('count') or '')
+                          n = '0' if r.get('status') == 'UNSAT' else (r.get('count') or r.get('count_h') or '')
                           R[s][r['id']] = (n, float(r['time_s']))
               return R
           cur = load('cur'); p1 = load('p1') if os.environ['PASS'] == '2' else collections.defaultdict(dict)

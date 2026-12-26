@@ -67,7 +67,7 @@ for i in [x.strip() for x in a.tasks.split(',') if x.strip()]:
     src = f'{tmp}/orig.cnf'; open(src, 'wb').write(lzma.open(task_path(i)).read())
     for T in a.T.split(','):
         n0, dt, rc, k, fmt = run(src, T); ref = n0
-        W.writerow([i, T, 'исходный', verdict(n0, dt, rc, k, fmt, n0, T) if n0 is None else ('ПОСЛЕ_СРОКА' if T != 'none' and dt - float(T) > 2 else 'ВЕРНО*'), f'{dt:.1f}', rc, hashlib.sha256((n0 or '').encode()).hexdigest()[:8]])
+        W.writerow([i, T, 'исходный', verdict(n0, dt, rc, k, fmt, n0, T) if n0 is None else ('ПОСЛЕ_СРОКА' if T != 'none' and dt - float(T) > 2 else 'ВЕРНО*'), f'{dt:.1f}', rc, hashlib.sha256((os.environ.get('RESULT_SALT', '') + (n0 or '')).encode()).hexdigest()[:8]])
         for kind0 in a.kinds.split(','):
           for sd in (['-'] if kind0 == 'same' else a.seed.split(',')):
             kind = kind0 if sd == '-' or ',' not in a.seed else f'{kind0}#{sd}'
@@ -82,5 +82,5 @@ for i in [x.strip() for x in a.tasks.split(',') if x.strip()]:
             if fac.startswith('value'): exp = scale('1', fac)
             v = verdict(n, dt, rc, k, fmt, exp, T)
             if kind.startswith('header') and v == 'ОТКАЗ': v = 'ОТКАЗ (допустим)'
-            W.writerow([i, T, kind, v, f'{dt:.1f}', rc, hashlib.sha256((n or '').encode()).hexdigest()[:8]])
+            W.writerow([i, T, kind, v, f'{dt:.1f}', rc, hashlib.sha256((os.environ.get('RESULT_SALT', '') + (n or '')).encode()).hexdigest()[:8]])
 print('готово', a.out)

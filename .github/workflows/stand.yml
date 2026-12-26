@@ -251,6 +251,11 @@ jobs:
           bash tasks/.github/ci/seal.sh err_${{ matrix.solver }}_${{ matrix.part }}.tar
           python3 tasks/.github/ci/strip_tail.py ${{ matrix.solver }}_${{ matrix.part }}.csv
           tail -3 log.txt
+      - name: Числа части — скрыть до выгрузки (RESULT_SALT)
+        if: steps.need.outputs.go == '1'
+        env:
+          RESULT_SALT: ${{ secrets.RESULT_SALT }}
+        run: python3 tasks/.github/ci/hide_counts.py ${{ matrix.solver }}_${{ matrix.part }}.csv
       - uses: actions/upload-artifact@v4
         if: steps.need.outputs.go == '1'
         with:
@@ -258,6 +263,7 @@ jobs:
           name: stand-${{ matrix.solver }}-${{ matrix.part }}
           path: |
             ${{ matrix.solver }}_${{ matrix.part }}.csv
+            ${{ matrix.solver }}_${{ matrix.part }}.csv.full.*
             err_${{ matrix.solver }}_${{ matrix.part }}.tar.*
             peak_${{ matrix.solver }}_${{ matrix.part }}.tsv
       # Итог выкладывает последняя машина прогона (Сборщик 26.12: задание collect ждало свободной машины по полчаса).
@@ -291,6 +297,7 @@ jobs:
             f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
           done
+          mkdir -p full && cp ../parts/*.csv.full.* full/ 2>/dev/null || rmdir full
           # Репозиторий публичный (решение владельца 16.12: минуты Actions бесплатны только здесь).
           # Поэтому наружу уходят только ответы и времена. Внутренняя телеметрия счётчиков
           # (имена маршрутов, их параметры, счётчики узлов и кэша) из публикуемых таблиц срезается,
@@ -392,6 +399,7 @@ jobs:
             f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
           done
+          mkdir -p full && cp ../parts/*.csv.full.* full/ 2>/dev/null || rmdir full
           # Репозиторий публичный (решение владельца 16.12: минуты Actions бесплатны только здесь).
           # Поэтому наружу уходят только ответы и времена. Внутренняя телеметрия счётчиков
           # (имена маршрутов, их параметры, счётчики узлов и кэша) из публикуемых таблиц срезается,

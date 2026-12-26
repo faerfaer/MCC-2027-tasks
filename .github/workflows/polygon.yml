@@ -94,6 +94,8 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" /sys/fs/cgroup/poly
           echo "память $(cat /sys/fs/cgroup/poly/run/memory.max), процессор $(cat /sys/fs/cgroup/poly/run/cpu.max)"
       - name: Прогон
+        env:
+          RESULT_SALT: ${{ secrets.RESULT_SALT }}
         run: |
           sudo sh -c "echo $$ > /sys/fs/cgroup/poly/base/cgroup.procs"
           K='${{ inputs.keys }}'; if printf '%s' "$K" | grep -q '@SUBMIT'; then K="${K//@SUBMIT/$(cat mcc/kernel/SUBMIT_KEYS)}"; fi
