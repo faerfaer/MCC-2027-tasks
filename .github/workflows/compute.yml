@@ -218,6 +218,7 @@ jobs:
           name: cp-${{ strategy.job-index }}
           path: |
             *__*.csv
+            *__*.csv.full.*
             full_*.tar.*
 
   collect:
@@ -253,7 +254,8 @@ jobs:
           print(len(rows), 'строк')
           # сумма по кубам: задача решена, только если ВСЕ N кубов дали rc=0 и ровно одну строку с числом
           srx = os.environ.get('SRX', '')
-          if srx and rows:
+          if srx and rows and 'result' not in rows[0]: print('сумма не считается: числа скрыты (RESULT_SALT); части — *.full.enc, вскрытие MCC-2027 stand/keys')
+          if srx and rows and 'result' in rows[0]:
               import re
               rx = re.compile(srx); N = int('${{ inputs.cubes }}'); out = []
               for tid in dict.fromkeys(r['id'] for r in rows):
@@ -287,6 +289,7 @@ jobs:
           print('result/sum заменены хешами')
           PY
           else echo "::warning title=Числа::нет секрета RESULT_SALT — числа публикуются как раньше"; fi
+          mkdir -p full && cp ../parts/*__*.csv.full.* full/ 2>/dev/null || rmdir full 2>/dev/null || true
           printf 'прогон %s\nпрограмма %s (ветка %s)\nкоманда %s\nлимит %s ч, %s ГиБ по дереву процессов, одна задача на машину\nзадачи: %s %s\n' \
             "${{ github.run_id }}" "${{ inputs.tool }}" "${{ inputs.src_ref }}" "${{ inputs.args }}" "${{ inputs.hours }}" "${{ inputs.mem }}" "${{ inputs.ids }}" "${{ inputs.ids_file }}" > RUN.txt
           echo "кубов ${{ inputs.cubes }}, сумма по: ${{ inputs.sum_regex }}" >> RUN.txt
