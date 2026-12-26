@@ -265,11 +265,17 @@ jobs:
     if: always()
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tasks
+          sparse-checkout: .github/ci
       - uses: actions/download-artifact@v4
         with:
           path: parts
           merge-multiple: true
       - name: Ветка results/stand-<label>
+        env:
+          RESULT_SALT: ${{ secrets.RESULT_SALT }}
         run: |
           mkdir out && cd out
           for s in lisa integ pkg ganak ganakp1 d4 supganak supganakshow supd4 supcert supwcert gptcp09; do
@@ -301,6 +307,28 @@ jobs:
               w.writeheader(); w.writerows(rows)
               print(f, 'телеметрия срезана' if 'stderr_tail' not in keep else '')
           PY
+          # Числа решений наружу не идут (правило 7; Главком 26.12 21:04, Сборщик): при секрете RESULT_SALT count → count_h = sha256(соль+число)[:16],
+          # log10 убирается; полные таблицы — шифровкой ключом results_pub.pem (закрытый — в MCC-2027, ветка stand/keys) в full.tar.enc + full.key.enc.
+          if [ -n "$RESULT_SALT" ]; then
+            tar -cf full.tar *.csv && k=$(mktemp) && openssl rand -hex 32 > "$k" && \
+              openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:"$k" -in full.tar -out full.tar.enc && \
+              openssl pkeyutl -encrypt -pubin -inkey ../tasks/.github/ci/results_pub.pem -in "$k" -out full.key.enc && rm -f full.tar "$k" || { echo "::error title=Шифровка::не вышла"; exit 1; }
+            python3 - <<'PY'
+          import csv, glob, hashlib, os
+          csv.field_size_limit(10**9); salt = os.environ['RESULT_SALT']
+          for f in glob.glob('*.csv'):
+              rows = list(csv.DictReader(open(f, newline='')))
+              if not rows or 'count' not in rows[0]: continue
+              keep = [('count_h' if c == 'count' else c) for c in rows[0].keys() if c != 'log10']
+              for r in rows:
+                  n = r.pop('count', '') or ''; r.pop('log10', None)
+                  r['count_h'] = hashlib.sha256((salt + n).encode()).hexdigest()[:16] if n else ''
+              w = csv.DictWriter(open(f, 'w', newline=''), fieldnames=keep, extrasaction='ignore'); w.writeheader(); w.writerows(rows)
+          print('числа заменены хешами count_h')
+          PY
+          else
+            echo "::warning title=Числа::нет секрета RESULT_SALT — числа решений публикуются как раньше"
+          fi
           printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nфлаги %s\nлимит %s с, %s ГиБ, по %s задачи на машине, %s машин, задачи: %s\n' \
             "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.extra }}" "${{ inputs.timeout }}" "${{ inputs.mem }}" "${{ inputs.jobs }}" "${{ inputs.machines }}" "${{ inputs.ids }} ${{ inputs.ids_file }}" > RUN.txt
           echo "перемешивание: ${{ inputs.shuffle || 'нет' }}" >> RUN.txt

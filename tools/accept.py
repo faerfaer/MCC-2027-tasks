@@ -98,7 +98,11 @@ def res(label):
     if subprocess.run(['git', 'fetch', '-q', '--depth', '1', 'origin', f'+refs/heads/{br}:refs/remotes/origin/{br}'],
                       capture_output=True).returncode: return None
     s = subprocess.run(['git', 'show', f'origin/{br}:{SOLVER}.csv'], capture_output=True, text=True)
-    return {r['id']: r for r in csv.DictReader(io.StringIO(s.stdout))} if s.returncode == 0 else None
+    if s.returncode: return None
+    rows = {r['id']: r for r in csv.DictReader(io.StringIO(s.stdout))}
+    for r in rows.values():   # 26.12: при RESULT_SALT в таблице count_h вместо count — сверка равенства та же
+        if 'count' not in r: r['count'] = r.get('count_h', '')
+    return rows
 
 def ok(r): return r and r.get('result') not in ('TIMEOUT', 'ERROR', 'MEMOUT', '', None) and (r.get('count') or '') != ''
 def h(x): return hashlib.sha256(x.encode()).hexdigest()[:8]
