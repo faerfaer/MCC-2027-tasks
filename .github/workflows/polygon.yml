@@ -38,6 +38,9 @@ on:
       keys:
         description: "Строка ключей integration27 (@SUBMIT = kernel/SUBMIT_KEYS этой версии)"
         default: "@SUBMIT"
+      seeds:
+        description: "Зёрна преобразований через запятую (каждый вид, кроме same, — с каждым зерном); route_gate: same,perm+signs+clauses+lits и 1,2,3"
+        default: "2612"
       machines:
         description: "Машин"
         default: "4"
@@ -98,7 +101,7 @@ jobs:
           MY=$(python3 -c "ids=[x for x in '$IDS'.split(',') if x.strip()]; n=${{ inputs.machines }}; print(','.join(ids[${{ matrix.part }}::max(1,min(20,n))]))")
           [ -n "$MY" ] || exit 0
           python3 tasks/.github/ci/polygon_run.py --bin "$BIN" --keys "$K" --tasks "$MY" --root tasks --kinds '${{ inputs.kinds }}' --T '${{ inputs.T }}' \
-            --stop ${{ inputs.stop }} --cores '${{ inputs.cores }}' --cg /sys/fs/cgroup/poly/run --reshape mcc/tools/reshape.py --out poly_${{ matrix.part }}.csv
+            --stop ${{ inputs.stop }} --cores '${{ inputs.cores }}' --cg /sys/fs/cgroup/poly/run --seed '${{ inputs.seeds }}' --reshape mcc/tools/reshape.py --out poly_${{ matrix.part }}.csv
       - uses: actions/upload-artifact@v4
         with:
           name: poly-${{ matrix.part }}

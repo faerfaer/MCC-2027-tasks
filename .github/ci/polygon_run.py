@@ -16,7 +16,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--bin'); ap.add_argument('--keys', default=''); ap.add_argument('--tasks'); ap.add_argument('--root', default='tasks')
 ap.add_argument('--kinds', default='same'); ap.add_argument('--T', default='60'); ap.add_argument('--stop', type=float, default=300)
 ap.add_argument('--mem-gb', type=float, default=0); ap.add_argument('--cores', default=''); ap.add_argument('--slow', type=int, default=0)
-ap.add_argument('--cg', default=''); ap.add_argument('--reshape'); ap.add_argument('--out'); ap.add_argument('--seed', type=int, default=2612)
+ap.add_argument('--cg', default=''); ap.add_argument('--reshape'); ap.add_argument('--out'); ap.add_argument('--seed', default='2612')   # список через запятую: каждый вид — с каждым зерном
 a = ap.parse_args()
 
 def task_path(i):
@@ -68,11 +68,13 @@ for i in [x.strip() for x in a.tasks.split(',') if x.strip()]:
     for T in a.T.split(','):
         n0, dt, rc, k, fmt = run(src, T); ref = n0
         W.writerow([i, T, 'исходный', verdict(n0, dt, rc, k, fmt, n0, T) if n0 is None else ('ПОСЛЕ_СРОКА' if T != 'none' and dt - float(T) > 2 else 'ВЕРНО*'), f'{dt:.1f}', rc, hashlib.sha256((n0 or '').encode()).hexdigest()[:8]])
-        for kind in a.kinds.split(','):
-            if kind == 'same': f, fac = src, 'factor same'
+        for kind0 in a.kinds.split(','):
+          for sd in (['-'] if kind0 == 'same' else a.seed.split(',')):
+            kind = kind0 if sd == '-' or ',' not in a.seed else f'{kind0}#{sd}'
+            if kind0 == 'same': f, fac = src, 'factor same'
             else:
                 f = f'{tmp}/r.cnf'
-                r = subprocess.run(['python3', a.reshape, src, f, '--kind', kind.replace('+', ','), '--seed', str(a.seed)], capture_output=True, text=True)
+                r = subprocess.run(['python3', a.reshape, src, f, '--kind', kind0.replace('+', ','), '--seed', sd], capture_output=True, text=True)
                 if r.returncode: W.writerow([i, T, kind, 'НЕ_ПРИМЕНИМ', '', '', '']); continue
                 fac = r.stdout.strip()
             n, dt, rc, k, fmt = run(f, T)
