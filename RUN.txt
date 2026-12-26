@@ -1,0 +1,7 @@
+прогон 51931424722
+MCC-2027 1e44c2d07c8c2a41e137a3bd49ff3d8c5bb33d61
+счётчики integ
+флаги --time-limit 120 --e2 --root-pool 0.15 --padoa-elim --pe-leaf 22 --early-fuse 0.2 --pe-probe --medd-early --no-f01-split --no-lp-route --no-ccsp-route --no-wordbdd-route --no-wide-split --no-color-split --no-gpt --no-hub --no-ie-branch --no-is-count --no-mixed --no-cp02 --no-cp03 --no-cp04 --no-cp05 --no-affine --no-card --no-twosat-ord --no-perm-grid --no-perm-csp --no-latin-band --no-rec-card --no-domain-lift --no-factor-medd --no-ham-front --no-uniq-count --no-pair-csp --no-sdnf --no-circ-cut --no-circ-enum --no-color-count --no-csp-count --no-sup-add-gc --no-add-gc --no-kcol-route --no-comp-route --no-padoa-direct --no-twocnf
+лимит 200 с, 14 ГиБ, по 1 задачи на машине, 5 машин, задачи: 2026/track1/029,2026/track1/069,2026/track1/122,2026/track1/139,2026/track1/158,2026/track1/163,2026/track1/165,2026/track1/175,2026/track1/183,2026/track1/189 
+перемешивание: нет
+11 integ.csv
