@@ -1,0 +1,40 @@
+integration27 10190155b175ce36fa053290ca8c95bba50be66159891ede9b5f0725388fba5d
+engine2_add a7ea15495713ed57b577e8c8680fd7a6ac35ee304ef057f115d1b390dbd8a490
+lp2txt f88d7c75fe48d67a8a52a1c51aef882d99ee1bea9c729b46a8ab59b83a997ff3
+bpc10 c5de0fa6b0d4279159e1b3a1d34ce3245e2e939dc4fa9a486734f84da2b04a2f
+ccsp 88d384b50ffd6c8ec7e2ddd51eac4ce870859d0c82d43abb2c7d1d5aa1485aec
+wordbdd fa5d0f8633de255e29b6bb1c8362bac6d2f74ed3e7b877f3a44ce032daeeb139
+kcolc 094dfa5c9d1a748faa8f93ceea55cf2a88853ee8fb1c416bee894a79ce31e671
+SUBMIT_KEYS f7b894fb0af5e215e9a7981f3de9a07f0b4829ad1ff335ecf60516b280e435b8
+run.sh 1396e21859a4bd59e0e09bb1c9a9af564a659ff0fd6a708c92a811e65a142e86
+1. воспроизводимость: две сборки побайтно равны
+== integration27
+tzcnt (= rep bsf): 879 в 233 функциях — поведение на нуле проверяет SDE -snb
+ЗАПРЕЩЁННЫЕ инструкции вне разрешённого: 1 функций
+  _ZN8tot_wall8run_avx2EiiiiiiyyyRNS_3OutEdyPKSt6vectorIySaIyEE  {'AVX2:vpsubq': 17, 'AVX2:vpaddq': 16, 'vpbroadcastq': 14, 'AVX2:vpor': 10}
+::error title=ISA::integration27
+pkg/SUBMIT_KEYS:   ASCII text
+pkg/bpc10:         ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=7a148471aa7b1cf1721dea466bd877e391817ac6
+pkg/ccsp:          ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=a638756ab6fd7c1758be83c65b30f793380a1a87
+pkg/engine2_add:   ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=357d9a347e260d3432c1532cf548abad0d3ed8bd
+pkg/integration27: ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=2c3972dc00363bb89dd989edcfb36a27e6380bf3
+pkg/kcolc:         ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=8967ea39d9ed473b66545f434d4a6def9a3a3964
+pkg/lp2txt:        ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=2b071357be796ee2a3c331a7e4d6d98e57a311a4
+pkg/run.sh:        POSIX shell script, Unicode text, UTF-8 text executable
+pkg/wordbdd:       ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=f5178dd137db61b66b4e12c9263506cc74f059e3
+случаев 31; неверных 0; отказов при известном ответе 2
+ok: все задачи refs.txt
+== ubuntu:20.04
+ok: все задачи refs8.txt
+== debian:11
+ok: все задачи refs8.txt
+== rockylinux:8
+ok: все задачи refs8.txt
+== alpine:3.19
+ok: все задачи refs8.txt
+ok: все задачи refs8.txt
+4б. образ SoSy Lab registry.gitlab.com/sosy-lab/benchmarking/competition-scripts/user:latest: ok
+ok: все задачи refs8.txt
+run: вывод после SIGTERM — ok; осталось процессов 0
+7. runsolver: пакета нет — не проверено
+8. SDE: не скачан или хеш не совпал — не проверено

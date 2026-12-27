@@ -1,0 +1,5 @@
+MCC 27 — подача cp-night3
+MCC-2027 db4c88b44563050cb734666765d8e0309f0adadf
+прогон 52015554832
+g++ 13.3.0
+сборка kernel/build_competition.sh, статическая, без -march=native
