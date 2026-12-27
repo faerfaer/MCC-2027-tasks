@@ -95,7 +95,10 @@ jobs:
           ids = [x.strip() for x in os.environ['IDS'].split(',') if x.strip()]
           if os.environ['IDS_FILE']:
               ids += [x.strip() for x in open(os.path.join('lists/ids', os.environ['IDS_FILE'])).read().replace('\n', ',').split(',') if x.strip()]
-          ids = list(dict.fromkeys(ids))
+          def norm(x):   # 27.12: оба вида id (2026/track1/NNN и …/mc2026_track1_NNN; архив — короткий и длинный)
+              y, t, n = x.split('/')
+              return f'2026/{t}/{n.split("_")[-1]}' if y == '2026' else (x if n.startswith('mc') else f'{y}/{t}/mc{y}_{t}_{n}')
+          ids = list(dict.fromkeys(norm(x) for x in ids))
           bad = [x for x in ids if x not in known]
           for x in bad: print(f"::error title=Нет задачи::{x} нет в разметке v2.1")
           if '2024' in ','.join(ids): print("::error title=2024::задачи 2024 не трогаем"); sys.exit(1)
@@ -252,6 +255,10 @@ jobs:
           if rows:
               w = csv.DictWriter(open(f'{os.environ["TOOL"].replace("/", "_")}.csv', 'w', newline=''), fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
           print(len(rows), 'строк')
+          # Сторож (27.12): строк меньше, чем задач × кубов, — прогон неполный
+          want = len([x for x in '${{ inputs.ids }}'.replace(' ', ',').split(',') if x.strip()]) * int('${{ inputs.cubes }}')
+          if want and len(rows) < want:
+              print(f'::error title=Мало строк::{len(rows)} строк, а задач × кубов {want} — прогон неполный'); open('SHORT.txt', 'w').write('1')
           # сумма по кубам: задача решена, только если ВСЕ N кубов дали rc=0 и ровно одну строку с числом
           srx = os.environ.get('SRX', '')
           if srx and rows and 'result' not in rows[0]: print('сумма не считается: числа скрыты (RESULT_SALT); части — *.full.enc, вскрытие MCC-2027 stand/keys')
@@ -297,3 +304,4 @@ jobs:
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
           git add . && git commit -qm "Compute ${{ inputs.label }}: прогон ${{ github.run_id }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/compute-${{ inputs.label }}
+          if [ -s SHORT.txt ]; then echo "::error title=Сторож::итог выложен, но он неполный"; exit 1; fi
