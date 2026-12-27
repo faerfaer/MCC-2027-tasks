@@ -1,0 +1,15 @@
+id	line
+2021/track1/mc2021_track1_185	c stat core pre_steps off
+2021/track1/mc2021_track1_185	c stat rec_card result=refused phase=shape t=0.006
+2021/track1/mc2021_track1_185	c stat is_count result=refused phase=shape t=0.007
+2021/track1/mc2021_track1_185	c stat word_bdd result=answered phase=search t=41.730
+2021/track1/mc2021_track1_185	c stat word_bdd answered=1
+2021/track1/mc2021_track1_185	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_185	c stat counter peak_rss_mb=155 wall_s=41.761
+2022/track1/mc2022_track1_163	c stat core pre_steps off
+2022/track1/mc2022_track1_163	c stat rec_card result=refused phase=shape t=0.006
+2022/track1/mc2022_track1_163	c stat is_count result=refused phase=shape t=0.007
+2022/track1/mc2022_track1_163	c stat word_bdd result=answered phase=search t=32.672
+2022/track1/mc2022_track1_163	c stat word_bdd answered=1
+2022/track1/mc2022_track1_163	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2022/track1/mc2022_track1_163	c stat counter peak_rss_mb=149 wall_s=32.7044
