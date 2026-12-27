@@ -155,6 +155,14 @@ jobs:
           for i in 1 2 3; do sudo apt-get update -qq >/dev/null 2>&1 && break; sleep 10; done
           sudo apt-get install -y -qq libboost-dev >/dev/null 2>&1
           if (cd gpt_cp09/src && bash BUILD_CP09.sh) >/tmp/gpt.log 2>&1; then sha256sum gpt_cp09/src/UNIFIED/bin/addams; else echo "::error title=Сборка CP09::не собрано (журнал не выводится)"; exit 1; fi
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          repository: faerfaer/MCC-2027
+          ref: main
+          token: ${{ secrets.MCC_READ }}
+          path: runner
+          sparse-checkout: stand
       - name: Сборка
         if: steps.need.outputs.go == '1' && (matrix.solver == 'lisa' || matrix.solver == 'integ' || matrix.solver == 'e2')
         working-directory: mcc
@@ -256,8 +264,19 @@ jobs:
           if [ -n "${{ inputs.ids }}${{ inputs.ids_file }}" ] && python3 mcc/stand/run.py --help 2>/dev/null | grep -q -- --all-copies; then ERRARG="$ERRARG --all-copies"; fi
           if [ "${{ inputs.cgroup }}" = 1 ]; then MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))"); export CGRUN_CMD="${CMD//\{file\}/@FILE@}"; CMD="python3 $PWD/tasks/.github/ci/cgrun.py --mem-mb $MB --peaks $PWD/peak_${{ matrix.solver }}_${{ matrix.part }}.tsv --tag {file} --env-cmd"; fi
           if [ -n "${{ inputs.shuffle }}" ]; then python3 tasks/.github/ci/shuffle_shard.py "${{ inputs.shuffle }}" shard.csv tasks || { echo "::error title=Перемешивание::не удалось"; exit 1; }; fi
-          python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
+          # 27.12: прогонщик из main MCC-2027 (runner/), если там есть мягкий стоп: TERM → 5 с → KILL, stderr сохраняется
+          RUN=mcc/stand/run.py; if [ -f runner/stand/run.py ] && grep -q -- '--term-grace' runner/stand/run.py; then RUN=runner/stand/run.py; ERRARG="$ERRARG --term-grace 5"; fi
+          python3 "$RUN" --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
             --mem-gib ${{ inputs.mem }} --jobs ${{ inputs.jobs }} --out ${{ matrix.solver }}_${{ matrix.part }}.csv $ERRARG 2> log.txt || true
+          # «кто ответил» (27.12): строки «c stat …» каждой задачи (маршруты, ядро; чисел решений в них нет) — открыто, stats_<s>_<p>.tsv
+          python3 - <<'PY' > stats_${{ matrix.solver }}_${{ matrix.part }}.tsv
+          import glob, lzma, os
+          print('id\tline')
+          for f in sorted(glob.glob('err/*/*.err.xz')):
+              i = os.path.basename(f)[:-7].replace('__', '/')
+              for l in lzma.open(f, 'rt', errors='replace'):
+                  if l.startswith('c stat '): print(i + '\t' + l.rstrip('\n').replace('\t', ' '))
+          PY
           [ -d err ] && tar -cf err_${{ matrix.solver }}_${{ matrix.part }}.tar err || true
           bash tasks/.github/ci/seal.sh err_${{ matrix.solver }}_${{ matrix.part }}.tar
           python3 tasks/.github/ci/strip_tail.py ${{ matrix.solver }}_${{ matrix.part }}.csv
@@ -275,6 +294,7 @@ jobs:
           path: |
             ${{ matrix.solver }}_${{ matrix.part }}.csv
             ${{ matrix.solver }}_${{ matrix.part }}.csv.full.*
+            stats_${{ matrix.solver }}_${{ matrix.part }}.tsv
             err_${{ matrix.solver }}_${{ matrix.part }}.tar.*
             peak_${{ matrix.solver }}_${{ matrix.part }}.tsv
       # Итог выкладывает последняя машина прогона (Сборщик 26.12: задание collect ждало свободной машины по полчаса).
@@ -309,6 +329,7 @@ jobs:
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
           done
           mkdir -p full && cp ../parts/*.csv.full.* full/ 2>/dev/null || rmdir full
+          for st in ../parts/stats_*_*.tsv; do [ -f "$st" ] || continue; sv=$(basename "$st" | cut -d_ -f2); [ -f "who_$sv.tsv" ] || echo -e "id\tline" > "who_$sv.tsv"; tail -n +2 "$st" >> "who_$sv.tsv"; done
           # Сторож (27.12): строк в итоге меньше, чем задач в списке, — прогон падает (итог всё равно выкладывается)
           SHORT=0; IDS_IN='${{ inputs.ids }}' python3 - <<'PY' || SHORT=1
           import csv, glob, os, sys
@@ -422,6 +443,7 @@ jobs:
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
           done
           mkdir -p full && cp ../parts/*.csv.full.* full/ 2>/dev/null || rmdir full
+          for st in ../parts/stats_*_*.tsv; do [ -f "$st" ] || continue; sv=$(basename "$st" | cut -d_ -f2); [ -f "who_$sv.tsv" ] || echo -e "id\tline" > "who_$sv.tsv"; tail -n +2 "$st" >> "who_$sv.tsv"; done
           # Сторож (27.12): строк в итоге меньше, чем задач в списке, — прогон падает (итог всё равно выкладывается)
           SHORT=0; IDS_IN='${{ inputs.ids }}' python3 - <<'PY' || SHORT=1
           import csv, glob, os, sys
