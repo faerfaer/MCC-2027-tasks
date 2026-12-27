@@ -1,0 +1,161 @@
+id	line
+2020/track1/mc2020_track1_194	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=0 merged=0 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.017814
+2020/track1/mc2020_track1_194	c stat core pre_steps lazy (before pe_probe)
+2020/track1/mc2020_track1_194	c stat rec_card result=refused phase=shape t=0.010
+2020/track1/mc2020_track1_194	c stat is_count refused=component table too large
+2020/track1/mc2020_track1_194	c stat is_count result=refused phase=shape t=0.071
+2020/track1/mc2020_track1_194	c stat clique_soft result=refused phase=search t=0.008
+2020/track1/mc2020_track1_194	c stat bilin result=refused phase=search t=0.008
+2020/track1/mc2020_track1_194	c stat word_bdd result=refused phase=search t=0.118
+2020/track1/mc2020_track1_194	c stat gf2_route result=refused phase=shape t=0.026
+2020/track1/mc2020_track1_194	c stat comp_route result=refused phase=shape t=0.016
+2020/track1/mc2020_track1_194	c stat word_sep result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat budget route=latin_band price=- budget=600.000 old_cap=600.000 left=3597.689
+2020/track1/mc2020_track1_194	c stat latin_band result=refused phase=search t=0.005
+2020/track1/mc2020_track1_194	c stat ham_front result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat tot_route result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat bad_route result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat budget route=perm_grid_shape price=- budget=30.000 old_cap=30.000 left=3597.682
+2020/track1/mc2020_track1_194	c stat perm_grid result=refused phase=shape t=0.009
+2020/track1/mc2020_track1_194	c stat budget route=lp_route_conv price=- budget=30.000 old_cap=30.000 left=3597.667
+2020/track1/mc2020_track1_194	c stat budget route=lp_route price=- budget=719.923 old_cap=719.923 left=3597.597
+2020/track1/mc2020_track1_194	c stat lp_route result=refused phase=search t=0.080
+2020/track1/mc2020_track1_194	c stat budget route=ccsp_route price=- budget=360.000 old_cap=360.000 left=3597.587
+2020/track1/mc2020_track1_194	c stat ccsp_route result=refused phase=search t=0.020
+2020/track1/mc2020_track1_194	c stat budget route=wordbdd_route price=- budget=30.000 old_cap=30.000 left=3597.566
+2020/track1/mc2020_track1_194	c stat wordbdd_route result=refused phase=search t=0.079
+2020/track1/mc2020_track1_194	c stat budget route=kcol_route price=inside budget=2880
+2020/track1/mc2020_track1_194	c stat kcol_route result=refused phase=search t=0.086
+2020/track1/mc2020_track1_194	c stat gcover result=refused phase=search t=0.012
+2020/track1/mc2020_track1_194	c stat mcol_route result=refused phase=search t=0.190
+2020/track1/mc2020_track1_194	c stat sudoku9 result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat budget route=sdnf price=- budget=600.000 old_cap=600.000 left=3597.203
+2020/track1/mc2020_track1_194	c stat sdnf result=refused phase=shape t=0.018
+2020/track1/mc2020_track1_194	c stat budget route=domain_lift price=- budget=30.000 old_cap=30.000 left=3597.120
+2020/track1/mc2020_track1_194	c stat budget route=domain_lift price=- budget=30.000 old_cap=30.000 left=3597.105
+2020/track1/mc2020_track1_194	c stat budget route=domain_lift price=- budget=30.000 old_cap=30.000 left=3597.024
+2020/track1/mc2020_track1_194	c stat budget route=domain_lift price=- budget=30.000 old_cap=30.000 left=3597.015
+2020/track1/mc2020_track1_194	c stat domain_lift result=refused phase=search t=30.263
+2020/track1/mc2020_track1_194	c stat ie_branch refused=time
+2020/track1/mc2020_track1_194	c stat ie_branch result=refused phase=search t=5.053
+2020/track1/mc2020_track1_194	c stat gpt_color result=refused phase=shape t=0.011123
+2020/track1/mc2020_track1_194	c stat gpt_pattern result=refused phase=shape t=0.0258173
+2020/track1/mc2020_track1_194	c stat gpt_triple result=refused phase=shape t=0.0101603
+2020/track1/mc2020_track1_194	c stat budget route=twosat_ord price=- budget=30.000 old_cap=30.000 left=3561.790
+2020/track1/mc2020_track1_194	c stat twosat_ord result=refused phase=shape t=0.055
+2020/track1/mc2020_track1_194	c stat hub result=refused phase=shape t=0.007
+2020/track1/mc2020_track1_194	c stat budget route=circ_enum price=- budget=890.432 old_cap=900.000 left=3561.729
+2020/track1/mc2020_track1_194	c stat budget route=circ_enum price=- budget=890.432 old_cap=900.000 left=3561.729
+2020/track1/mc2020_track1_194	c stat circ_enum result=refused phase=search t=0.182
+2020/track1/mc2020_track1_194	c stat budget route=padoa_direct price=- budget=60.000 old_cap=60.000 left=3561.547
+2020/track1/mc2020_track1_194	c stat padoa_direct result=refused phase=search t=22.989
+2020/track1/mc2020_track1_194	c stat budget route=circ_cut price=- budget=20.000 old_cap=20.000 left=3538.559
+2020/track1/mc2020_track1_194	c stat circ_cut result=refused phase=search t=0.117
+2020/track1/mc2020_track1_194	c stat budget route=csp_count price=- budget=1800.000 old_cap=1800.000 left=3538.441
+2020/track1/mc2020_track1_194	c stat csp_count result=refused phase=shape t=0.014
+2020/track1/mc2020_track1_194	c stat budget route=color_count price=- budget=1800.000 old_cap=1800.000 left=3538.427
+2020/track1/mc2020_track1_194	c stat color_count result=refused phase=shape t=0.004
+2020/track1/mc2020_track1_194	c stat budget route=pair_csp price=- budget=600.000 old_cap=600.000 left=3538.422
+2020/track1/mc2020_track1_194	c stat pair_csp result=refused phase=shape t=0.076
+2020/track1/mc2020_track1_194	c stat twocnf refused=time
+2020/track1/mc2020_track1_194	c stat twocnf result=refused phase=search t=2.163
+2020/track1/mc2020_track1_194	c stat subcube_cover result=refused phase=shape t=0.005
+2020/track1/mc2020_track1_194	c stat forest_color result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat path_exact result=refused phase=shape t=0.017
+2020/track1/mc2020_track1_194	c stat module_cover result=refused phase=shape t=0.004
+2020/track1/mc2020_track1_194	c stat cover_exact result=refused phase=shape t=0.002
+2020/track1/mc2020_track1_194	c stat wide_unate result=refused phase=shape t=0.004
+2020/track1/mc2020_track1_194	c stat wide_color result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat exact_unate result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat cover_plus result=refused phase=shape t=0.003
+2020/track1/mc2020_track1_194	c stat budget route=wide_split price=- budget=884.038 old_cap=900.000 left=3536.151
+2020/track1/mc2020_track1_194	c stat wide_split result=refused phase=search t=884.812
+2020/track1/mc2020_track1_194	c stat budget route=uniq_count price=- budget=40.000 old_cap=40.000 left=2651.338
+2020/track1/mc2020_track1_194	c stat uniq_count result=refused phase=search t=0.731
+2020/track1/mc2020_track1_194	c stat core pre_steps u=0 eq=0 fl=0 bb=0 eq2=0 gate=0 sup=856 pad=44 unk=387 elim=0 red=0 t=0.02/19.83/0.03/64.35/0.00 total=84.24 n=900->900 m=70422->70422 lits=141684->141684 why=padoa-time; applied=0 (lazy)
+2020/track1/mc2020_track1_194	c stat budget route=pe_probe price=- budget=30.000 old_cap=30.000 left=2566.348
+2020/track1/mc2020_track1_194	c stat pe_probe result=refused phase=search t=12.054
+2020/track1/mc2020_track1_194	c stat budget route=medd_early price=- budget=180.000 old_cap=180.000 left=2554.294
+2020/track1/mc2020_track1_194	c stat budget route=medd_early price=- budget=180.000 old_cap=180.000 left=2554.293
+2020/track1/mc2020_track1_194	c stat factor_medd result=refused phase=shape t=0.004
+2020/track1/mc2020_track1_194	c stat budget route=probe_b price=- budget=5.000 old_cap=5.000 left=2554.290 class=core
+2020/track1/mc2020_track1_194	c stat budget route=f01_split price=- budget=638.571 old_cap=1800.000 left=2554.284
+2020/track1/mc2020_track1_194	c stat route_deadline reached=1
+2020/track1/mc2020_track1_194	c stat route_probe_B result=refused t=6.00575
+2020/track1/mc2020_track1_194	c stat budget route=e2 price=- budget=1800.000 old_cap=1800.000 left=2548.284 class=core
+2020/track1/mc2020_track1_194	c stat core role=e2 decisions 10525429 conflicts 5252182 learned 5252182 deleted 5121319 splits 5273248 comps 5366089 elim 12209/788471 skip 0 quick 689898 ve 0/0 core_br 0 rup 5252182 hints 5252182/0 zero_splits 5149720 hits 9059/5284006 td_w 549 td_used 0 flatw 1 td_s 3.804779 | prof_Mcy key 58422 look 2602 leaf 23386 prop 1342205 split 2200748 learn 125960 | cache entries 125088 MB 263 keyMB 131 stores 5274890 dropped 0
+2020/track1/mc2020_track1_194	c stat e2 result=refused t=1800.52
+2020/track1/mc2020_track1_194	c stat budget route=f01_split price=- budget=186.941 old_cap=1800.000 left=747.764
+2020/track1/mc2020_track1_194	c stat f01_split result=refused phase=search t=93.598
+2020/track1/mc2020_track1_194	c stat budget route=add_gc price=- budget=0.500 old_cap=0.500 left=654.167
+2020/track1/mc2020_track1_194	c stat add_gc result=refused phase=search t=0.287
+2020/track1/mc2020_track1_194	c stat budget route=sup_add_gc_sup price=- budget=163.430 old_cap=300.000 left=653.719
+2020/track1/mc2020_track1_194	c stat budget route=sup_add_gc price=- budget=134.657 old_cap=324.378 left=538.630
+2020/track1/mc2020_track1_194	c stat sup_add_gc result=refused phase=search t=115.414
+2020/track1/mc2020_track1_194	c stat budget route=padoa_elim price=- budget=134.616 old_cap=2700.000 left=538.465
+2020/track1/mc2020_track1_194	c stat padoa_elim result=refused phase=search t=45.028
+2020/track1/mc2020_track1_194	c stat budget route=probe_g price=- budget=30.000 old_cap=30.000 left=493.439 class=core
+2020/track1/mc2020_track1_194	c stat budget route=sup_first price=- budget=3.000 old_cap=3.000 left=493.439 class=core
+2020/track1/mc2020_track1_194	c stat route_deadline reached=1
+2020/track1/mc2020_track1_194	c stat route_probe_G result=refused t=31.0058
+2020/track1/mc2020_track1_194	c stat budget route=sup_first price=- budget=360.000 old_cap=360.000 left=462.433 class=core
+2020/track1/mc2020_track1_194	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2020/track1/mc2020_track1_194	c stat engine_first result=refused why=exit 152, exit status, cpu limit 92 s
+2020/track1/mc2020_track1_194	c stat time_left refused=sup_race
+2021/track1/mc2021_track1_186	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=0 merged=0 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.017381
+2021/track1/mc2021_track1_186	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_186	c stat rec_card result=refused phase=shape t=0.010
+2021/track1/mc2021_track1_186	c stat is_count refused=k too large
+2021/track1/mc2021_track1_186	c stat is_count result=refused phase=shape t=0.009
+2021/track1/mc2021_track1_186	c stat clique_soft result=refused phase=search t=0.008
+2021/track1/mc2021_track1_186	c stat bilin result=refused phase=search t=0.008
+2021/track1/mc2021_track1_186	c stat word_bdd result=refused phase=search t=0.113
+2021/track1/mc2021_track1_186	c stat gf2_route result=refused phase=shape t=0.036
+2021/track1/mc2021_track1_186	c stat comp_route result=refused phase=shape t=0.020
+2021/track1/mc2021_track1_186	c stat word_sep result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_186	c stat budget route=latin_band price=- budget=600.000 old_cap=600.000 left=3597.733
+2021/track1/mc2021_track1_186	c stat latin_band result=refused phase=search t=0.005
+2021/track1/mc2021_track1_186	c stat ham_front result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_186	c stat tot_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_186	c stat bad_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_186	c stat budget route=perm_grid_shape price=- budget=30.000 old_cap=30.000 left=3597.726
+2021/track1/mc2021_track1_186	c stat perm_grid result=refused phase=shape t=0.012
+2021/track1/mc2021_track1_186	c stat budget route=lp_route_conv price=- budget=30.000 old_cap=30.000 left=3597.708
+2021/track1/mc2021_track1_186	c stat budget route=lp_route price=- budget=719.924 old_cap=719.924 left=3597.637
+2021/track1/mc2021_track1_186	c stat lp_route result=refused phase=search t=0.078
+2021/track1/mc2021_track1_186	c stat budget route=ccsp_route price=- budget=360.000 old_cap=360.000 left=3597.628
+2021/track1/mc2021_track1_186	c stat ccsp_route result=refused phase=search t=364.167
+2021/track1/mc2021_track1_186	c stat budget route=wordbdd_route price=- budget=30.000 old_cap=30.000 left=3233.440
+2021/track1/mc2021_track1_186	c stat wordbdd_route result=refused phase=search t=0.079
+2021/track1/mc2021_track1_186	c stat budget route=kcol_route price=inside budget=2880
+2021/track1/mc2021_track1_186	c stat kcol_route result=refused phase=search t=0.042
+2021/track1/mc2021_track1_186	c stat gcover result=refused phase=search t=0.012
+2021/track1/mc2021_track1_186	c stat mcol_route result=refused phase=search t=0.266
+2021/track1/mc2021_track1_186	c stat sudoku9 result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_186	c stat budget route=sdnf price=- budget=600.000 old_cap=600.000 left=3233.046
+2021/track1/mc2021_track1_186	c stat sdnf result=refused phase=shape t=0.012
+2021/track1/mc2021_track1_186	c stat budget route=domain_lift price=- budget=30.000 old_cap=30.000 left=3232.968
+2021/track1/mc2021_track1_186	c stat budget route=domain_lift price=- budget=30.000 old_cap=30.000 left=3232.954
+2021/track1/mc2021_track1_186	c stat budget route=domain_lift price=- budget=30.000 old_cap=30.000 left=3232.891
+2021/track1/mc2021_track1_186	c stat budget route=domain_lift price=- budget=30.000 old_cap=30.000 left=3232.891
+2021/track1/mc2021_track1_186	c stat domain_lift result=refused phase=search t=30.624
+2021/track1/mc2021_track1_186	c stat ie_branch refused=too many vertices or groups
+2021/track1/mc2021_track1_186	c stat ie_branch result=refused phase=shape t=0.030
+2021/track1/mc2021_track1_186	c stat gpt_color result=refused phase=shape t=0.00713105
+2021/track1/mc2021_track1_186	c stat gpt_pattern result=refused phase=shape t=0.0216908
+2021/track1/mc2021_track1_186	c stat gpt_triple result=refused phase=shape t=0.005847
+2021/track1/mc2021_track1_186	c stat budget route=twosat_ord price=- budget=30.000 old_cap=30.000 left=3202.323
+2021/track1/mc2021_track1_186	c stat twosat_ord result=refused phase=shape t=0.060
+2021/track1/mc2021_track1_186	c stat hub result=refused phase=shape t=0.007
+2021/track1/mc2021_track1_186	c stat budget route=circ_enum price=- budget=800.564 old_cap=900.000 left=3202.257
+2021/track1/mc2021_track1_186	c stat budget route=circ_enum price=- budget=800.564 old_cap=900.000 left=3202.257
+2021/track1/mc2021_track1_186	c stat circ_enum result=refused phase=search t=0.211
+2021/track1/mc2021_track1_186	c stat budget route=padoa_direct price=- budget=60.000 old_cap=60.000 left=3202.046
+2021/track1/mc2021_track1_186	c stat padoa_direct result=refused phase=search t=92.858
+2021/track1/mc2021_track1_186	c stat budget route=circ_cut price=- budget=20.000 old_cap=20.000 left=3109.197
+2021/track1/mc2021_track1_186	c stat circ_cut result=refused phase=search t=0.112
+2021/track1/mc2021_track1_186	c stat budget route=csp_count price=- budget=1800.000 old_cap=1800.000 left=3109.084
+2021/track1/mc2021_track1_186	c stat csp_count result=answered phase=search t=1465.219
+2021/track1/mc2021_track1_186	c stat csp_count answered=1
+2021/track1/mc2021_track1_186	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_186	c stat counter peak_rss_mb=1310 wall_s=1954.14

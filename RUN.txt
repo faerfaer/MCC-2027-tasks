@@ -1,0 +1,8 @@
+прогон 52125348798
+MCC-2027 3c4e4d70b5f05e3b47835170d510880494d780bb
+счётчики integ
+флаги --time-limit 3600 @SUBMIT --word-order-bdd --bilin-route --sudoku9 --mcol-route --gcover --core-pre-lits-slack 0.1 --route-price
+лимит 3610 с, 14 ГиБ, по 1 задачи на машине, 2 машин, задачи: 2020/track1/mc2020_track1_194,2021/track1/mc2021_track1_186 
+перемешивание: нет
+integ: кончили позже срока: 0, худшее опоздание: 0.0 с (срок 3600 с)
+3 integ.csv
