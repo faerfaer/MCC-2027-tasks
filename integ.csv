@@ -1,0 +1,3 @@
+id,family,result,status,count_h,time_s,rc,peak_mb,oom_kill
+2021/track1/mc2021_track1_185,F09,SOLVED,SAT,b4590a06c34b206b,55.13,0,144,0
+2022/track1/mc2022_track1_163,F09,SOLVED,SAT,bc73d284664f5bc9,40.67,0,160,0
