@@ -44,7 +44,7 @@ on:
         default: "20"
 
 concurrency:
-  group: widestand
+  group: widestand-zam-${{ inputs.run_label }}   # Замглавкома 27.12: ветка замеров ядра, чужую очередь не вытесняет
   cancel-in-progress: false
 
 permissions:
@@ -198,7 +198,7 @@ jobs:
           bad = [s for s in sv if s not in ok]
           for b in bad: print(f"::error title=Нет счётчика::{b}")
           if bad or not sv: sys.exit(1)
-          parts = max(1, min(10, int(os.environ['MACHINES'] or 20) // len(sv)))
+          parts = max(1, min(20, int(os.environ['MACHINES'] or 20) // len(sv)))
           m = [{'solver': s, 'part': str(p)} for s in sv for p in range(parts)]
           print(len(sv), 'счётчиков ×', parts, 'частей =', len(m), 'машин')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
@@ -297,16 +297,28 @@ jobs:
             e2)    [ -x mcc/build/engine2_add ] || { echo "::error title=e2::engine2_add не собран"; exit 1; }
                    EK="--mem-mb 7000 --stats --sup-growth 3 --sup-both 400 --sup-both-share 0.5"; [ -s mcc/kernel/engine2/E2BARE_KEYS ] && EK="$(cat mcc/kernel/engine2/E2BARE_KEYS)"
                    echo "e2: голое ядро, ключи: $EK ${{ inputs.extra }}"
-                   CMD="mcc/build/engine2_add {file} --time-limit ${{ inputs.timeout }} $EK ${{ inputs.extra }}" ;;
+                   # срок держит timeout: сначала TERM (ядро печатает «c stat core …»), через 5 с KILL; run.py ждёт на 10 с дольше
+                   CMD="timeout -s TERM -k 5 ${{ inputs.timeout }} mcc/build/engine2_add {file} --time-limit ${{ inputs.timeout }} $EK ${{ inputs.extra }}" ;;
             ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
           esac
+          EXTRA="${{ inputs.extra }}"; if [ "$EXTRA" != "${EXTRA//@SUBMIT/}" ]; then CMD="${CMD//@SUBMIT/$(tr '\n' ' ' < mcc/kernel/SUBMIT_KEYS)}"; fi
           if [ "${{ inputs.cgroup }}" = 1 ]; then MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))"); export CGRUN_CMD="${CMD//\{file\}/@FILE@}"; CMD="python3 $PWD/tasks/.github/ci/cgrun.py --mem-mb $MB --peaks $PWD/peak_${{ matrix.solver }}_${{ matrix.part }}.tsv --tag {file} --env-cmd"; fi
-          python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root sel --timeout ${{ inputs.timeout }} \
+          mkdir -p errs; TO=${{ inputs.timeout }}; [ "${{ matrix.solver }}" = e2 ] && TO=$((TO+10))
+          python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root sel --timeout $TO --stderr-dir errs \
             --mem-gib ${{ inputs.mem }} --jobs 2 --out part_${{ matrix.solver }}_${{ matrix.part }}.csv 2> run.log || true
           tail -2 run.log
           # Падение самого стенда — ошибка задания, а не «0 решено» (17.12 так прошёл пустой прогон 50085444901)
           if grep -q Traceback run.log || [ ! -s part_${{ matrix.solver }}_${{ matrix.part }}.csv ]; then
             tail -20 run.log; echo "::error title=Стенд::run.py упал или не дал строк"; exit 1; fi
+          # журналы и числа — только шифровкой (телеметрия наружу не уходит); в открытой таблице — без чисел
+          P=${{ matrix.solver }}_${{ matrix.part }}; cp part_$P.csv errs/part_$P.csv; tar -cf full_$P.tar errs; bash tasks/.github/ci/seal.sh full_$P.tar
+          [ -s full_$P.tar.enc ] && [ -s full_$P.tar.key.enc ] && [ ! -e full_$P.tar ] || { echo "::error title=Шифр::журнал не запечатан"; rm -f full_$P.tar part_$P.csv; exit 1; }
+          python3 - part_$P.csv <<'PY'
+          import csv,sys
+          csv.field_size_limit(10**9); f=sys.argv[1]; R=list(csv.DictReader(open(f,newline='')))
+          K=[c for c in R[0] if c not in ('count','log10','stderr_tail')] if R else ['id','result']
+          w=csv.DictWriter(open(f,'w',newline=''),fieldnames=K,extrasaction='ignore'); w.writeheader(); w.writerows(R)
+          PY
           grep -c 'нет файла для' run.log && echo "::warning title=Нет файла::$(grep -c 'нет файла для' run.log) задач не найдено" || true
       - uses: actions/upload-artifact@v4
         if: steps.need.outputs.go == '1'
@@ -316,6 +328,8 @@ jobs:
           path: |
             part_${{ matrix.solver }}_${{ matrix.part }}.csv
             peak_${{ matrix.solver }}_${{ matrix.part }}.tsv
+            full_${{ matrix.solver }}_${{ matrix.part }}.tar.enc
+            full_${{ matrix.solver }}_${{ matrix.part }}.tar.key.enc
 
   collect:
     permissions:
@@ -357,6 +371,7 @@ jobs:
               if pk:
                   for k,v in d.items(): v['peak_mb'],v['oom_kill']=pk.get(k.split('/')[-1],('',''))
               rows=list(d.values())
+              if not rows: continue
               keep=[c for c in rows[0].keys() if c!='stderr_tail']
               w=csv.DictWriter(open(f'out/{s}.csv','w',newline=''), fieldnames=keep, extrasaction='ignore')
               w.writeheader(); w.writerows(rows)
@@ -367,7 +382,7 @@ jobs:
           L,I,G,E = solved('lisa'), solved('integ'), solved('ganak'), solved('e2')
           ours = L|I|E
           Gm = G - set(proj)                        # Ganak на задачах с проекцией считал другое — в сравнение не берём
-          cnt = lambda s,k: res[s][k]['count'].strip()
+          cnt = lambda s,k: res[s][k].get('count','').strip()   # здесь чисел нет: сверка — после вскрытия журналов
           # 18.12: расхождение — только между двумя SOLVED-ответами (раньше брался ответ Лизы и при её тайм-ауте)
           bad=[(k,s) for s in ('lisa','integ','e2') for k in (solved(s)&Gm) if cnt(s,k)!=cnt('ganak',k)]
           li=[k for k in L&I if cnt('lisa',k)!=cnt('integ',k)]
@@ -384,6 +399,7 @@ jobs:
                           + ", ".join(sorted(proj)[:30]) + ("…" if len(proj)>30 else "") + "\n")
           import shutil
           if os.path.exists('sel/proj.csv'): shutil.copy('sel/proj.csv','out/proj.csv')
+          for z in glob.glob('parts/full_*.enc'): shutil.copy(z,'out/')
           print(open('out/report.md').read())
           if bad or li: print("::error title=Расхождение::числа разошлись — стоп и владельцу"); raise SystemExit(1)
           PY
