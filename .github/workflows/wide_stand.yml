@@ -399,7 +399,7 @@ jobs:
                           + ", ".join(sorted(proj)[:30]) + ("…" if len(proj)>30 else "") + "\n")
           import shutil
           if os.path.exists('sel/proj.csv'): shutil.copy('sel/proj.csv','out/proj.csv')
-          for z in glob.glob('parts/full_*.enc'): shutil.copy(z,'out/')
+          for z in glob.glob('parts/full_*.enc'): shutil.copy(z,'out/'+os.path.basename(z).replace('.tar.','_tar.'))   # .gitignore не пускает *.tar.*
           print(open('out/report.md').read())
           if bad or li: print("::error title=Расхождение::числа разошлись — стоп и владельцу"); raise SystemExit(1)
           PY
