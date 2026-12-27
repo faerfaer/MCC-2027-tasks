@@ -1,0 +1,96 @@
+name: Measure2542
+
+# Мера 2542 (решение владельца 18.12 08:20, п. 4): 1042 задачи MCC + широкий набор 1500 при равных лимитах.
+# Счёт — обычными прогонами с одной меткой: Stand (label=<метка>) и WideStand (run_label=<метка>), для двух конфигураций.
+# Здесь — только сводка: решено / сверх / потери / неверные и расхождения / по семействам; Ganak — планка из имеющихся прогонов.
+# Пример (честный замер ADD-GC): Stand+WideStand с extra/флагом «--no-add-gc --time-limit 300» → метка noadd300-1812,
+# без флага → метка add300-1812; затем: a=noadd300-1812, b=add300-1812.
+
+on:
+  workflow_dispatch:
+    inputs:
+      a:
+        description: "Метка конфигурации A (results/stand-<a> и results/wide-<a>)"
+        required: true
+      b:
+        description: "Метка конфигурации B (пусто — только A)"
+        default: ""
+      names:
+        description: "Подписи A и B через пробел"
+        default: "A B"
+      ganak_1042:
+        description: "Ветка с ganak.csv по 1042 (планка)"
+        default: "results/stand-sup04-run01"
+      ganak_wide:
+        description: "Ветка WideStand с Ganak (планка)"
+        default: "results/wide-1712-main"
+      regress:
+        description: "Файл R (regress_all, csv) в stand/glavkom-1712 ids/ — раздел «потери / граница / замедления»"
+        default: ""
+      limit:
+        description: "Лимит прогона A, с (для границы 0,8·T)"
+        default: "0"
+      ganak_limit:
+        description: "Лимит прогонов Ganak-планки, с (auto — по самому долгому времени в файлах)"
+        default: "auto"
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+          sparse-checkout: stand
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: stand/glavkom-1712
+          token: ${{ secrets.MCC_READ }}
+          path: lists
+          sparse-checkout: ids
+      - name: Достать итоги
+        run: |
+          R="https://github.com/${{ github.repository }}"
+          get(){ b=$1; d=$2; if git ls-remote --exit-code --heads "$R" "$b" >/dev/null; then git clone -q --depth 1 -b "$b" "$R" "$d"; else echo "::warning title=Нет ветки::$b"; mkdir -p "$d"; fi; }
+          get "results/stand-${{ inputs.a }}" a1042; get "results/wide-${{ inputs.a }}" awide
+          if [ -n "${{ inputs.b }}" ]; then get "results/stand-${{ inputs.b }}" b1042; get "results/wide-${{ inputs.b }}" bwide; fi
+          get "${{ inputs.ganak_1042 }}" g1042; get "${{ inputs.ganak_wide }}" gwide
+          mkdir -p judges; for b in $(git ls-remote --heads "$R" | awk '{print $2}' | sed 's|refs/heads/||' | grep -E '^results/stand-judge'); do
+            d=judges/$(echo $b | tr / _); git clone -q --depth 1 -b "$b" "$R" "$d" || true; done
+          ls judges
+      - name: Сводка
+        run: |
+          d(){ [ -n "$(ls $1 2>/dev/null)" ] && echo $1 || echo -; }
+          # планка: если в прогоне A был Ganak (solvers с ganak) — берём его, лимит равный; иначе — имеющиеся прогоны
+          if [ -f a1042/ganak.csv ]; then G1=a1042/ganak.csv; else G1=g1042/ganak.csv; [ -f $G1 ] || G1=-; fi
+          if [ -f awide/stand/wide/results/ganak.csv ]; then GW=awide/stand/wide/results/ganak.csv; else GW=gwide/stand/wide/results/ganak.csv; [ -f $GW ] || GW=-; fi
+          PROJ=$(ls awide/stand/wide/results/proj.csv bwide/stand/wide/results/proj.csv gwide/stand/wide/results/proj.csv 2>/dev/null | head -1)
+          B=""; [ -n "${{ inputs.b }}" ] && B="--b $(d b1042) $(d bwide)"
+          mkdir -p out
+          set +e
+          python3 tasks/.github/ci/measure_report.py --a $(d a1042) $(d awide) $B \
+            --refs mcc/stand/references_v2.csv $(ls judges/*/ganak.csv judges/*/d4.csv 2>/dev/null) \
+            --hyp lists/ids/hyp_refs.csv --ganak $G1 $GW --ganak-limit ${{ inputs.ganak_limit }} ${PROJ:+--proj $PROJ} --names ${{ inputs.names }} ${{ inputs.regress && format('--regress lists/ids/{0} --limit {1}', inputs.regress, inputs.limit) || '' }} > out/report.md
+          rc=$?; set -e
+          cat out/report.md | tee -a $GITHUB_STEP_SUMMARY
+          echo "rc=$rc" > out/rc.txt
+          [ $rc = 0 ] || echo "::error title=Неверные::в сводке есть неверные или расхождения — стоп и владельцу"
+      - name: Ветка с итогом
+        run: |
+          cd out && git init -q -b m && git config user.name "stand-bot" && git config user.email "stand-bot@users.noreply.github.com"
+          git add . && git commit -qm "Мера 2542: ${{ inputs.a }} ${{ inputs.b }}"
+          B="results/measure-${{ inputs.a }}${{ inputs.b && format('-vs-{0}', inputs.b) || '' }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B"
+          echo "итог: $B" | tee -a $GITHUB_STEP_SUMMARY
+          grep -q 'rc=0' rc.txt

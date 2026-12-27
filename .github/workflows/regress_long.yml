@@ -1,0 +1,121 @@
+name: RegressLong
+run-name: "RegressLong · ${{ inputs.ref }} · T=${{ inputs.limit }} · ${{ inputs.counter }} ${{ inputs.ids }}"
+
+# Регрессия при БОЛЬШОМ лимите времени. Заведена 16.12 после того, как разрез Интеграции нашёл:
+# при --time-limit 600 main не решает задачи, которые сборка до 1а решает за 25–145 с, а на стенде
+# 30 с этого не видно вообще — там T = 30 и всё совпадает. Проверка 1а шла только при T = 30,
+# поэтому дыра прожила полдня и попала в main.
+# Смысл: любое изменение, которое трогает бюджеты, доли или лимиты, проверяется и при малом, и при
+# большом T. На конкурсе T = 3600 с, а весь наш стенд — 30 с; это единственная проверка того конца.
+# Код счётчиков — из приватного faerfaer/MCC-2027 по токену MCC_READ. Исходники в журнал не печатаются.
+# Запуск: gh api -X POST repos/faerfaer/MCC-2027-tasks/actions/workflows/regress_long.yml/dispatches \
+#   -f ref=main -f 'inputs[ref]=<ветка MCC-2027>' -f 'inputs[floor]=6'
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Ветка или ПОЛНЫЙ хеш коммита MCC-2027 (короткий хеш checkout не принимает)"
+        default: "main"
+      ids:
+        description: "Задачи (id через запятую). По умолчанию — те, на которых нашли регрессию 1а"
+        default: "2021/track1/mc2021_track1_056,2021/track1/mc2021_track1_030,2021/track1/mc2021_track1_127,2022/track1/mc2022_track1_159,2022/track1/mc2022_track1_169,2023/track1/mc2023_track1_008"
+      limit:
+        description: "Лимит времени, с (--time-limit и потолок прогона)"
+        default: "600"
+      floor:
+        description: "Сколько НЕграничных задач обязан решить (меньше — прогон красный)"
+        default: "5"
+      boundary:
+        description: "Граничные задачи (решение Инфраструктуры 17.12): их потеря — предупреждение, неверное число — ошибка"
+        default: "2021/track1/mc2021_track1_127"
+      counter:
+        description: "lisa или integration"
+        default: "lisa"
+
+concurrency:
+  group: regresslong-${{ inputs.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  long:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - name: Коммит
+        working-directory: mcc
+        run: echo "MCC-2027 ${{ inputs.ref }} = $(git rev-parse --short HEAD)"
+      - name: Зависимости
+        run: (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev >/dev/null
+      - name: Сборка (молча — исходники в журнал не попадают)
+        working-directory: mcc
+        run: |
+          if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано"
+          else echo "::error title=Сборка::не собрано (ошибок: $(grep -c 'error' /tmp/build.log))"; exit 1; fi
+      - name: Список задач
+        working-directory: mcc
+        run: |
+          python3 - <<'PY'
+          import csv
+          ids=[x.strip() for x in "${{ inputs.ids }}".split(',') if x.strip()]
+          src='stand/MCC_track1_families_v2_1.csv'
+          rows=[r for r in csv.DictReader(open(src)) if r['id'] in ids]
+          f=csv.DictReader(open(src)).fieldnames
+          w=csv.DictWriter(open('long.csv','w',newline=''),fieldnames=f); w.writeheader(); w.writerows(rows)
+          print(len(rows),'задач из',len(ids),'запрошенных')
+          if len(rows)!=len(ids): print('::warning title=Список::часть id не найдена в разметке')
+          PY
+      - name: Прогон при большом T
+        working-directory: mcc
+        run: |
+          b=$([ "${{ inputs.counter }}" = lisa ] && echo lisa27 || echo integration27)
+          python3 stand/run.py --cmd "build/$b {file} --time-limit ${{ inputs.limit }}" --tasks long.csv --root ../tasks \
+            --timeout $(( ${{ inputs.limit }} + 60 )) --mem-gib 6 --jobs 2 --out long_${{ inputs.counter }}.csv 2> long.log
+          tail -3 long.log
+      - name: Итог и порог
+        working-directory: mcc
+        run: |
+          python3 - <<'PY'
+          import csv, sys
+          csv.field_size_limit(10**9)
+          rows=list(csv.DictReader(open('long_${{ inputs.counter }}.csv',newline='')))
+          import os
+          # Граничная задача решается у самого края бюджета (2021 №127: DOMAIN-LIFT 142–155 с при 150 с)
+          # и проходит через раз. Ворота, падающие случайно, либо блокируют всё, либо приучают не смотреть.
+          # Поэтому порог — по неграничным; граничная видна в итоге, её неверное число — всё равно стоп.
+          bnd={x.strip() for x in "${{ inputs.boundary }}".split(',') if x.strip()}
+          refs={}
+          for src in ('stand/references_v2.csv','../tasks/tools/ci/regress_long_refs.csv'):
+              if os.path.exists(src):
+                  for r in csv.DictReader(open(src)): refs[r['id']]=r['count']
+          ok=[r for r in rows if r['result']=='SOLVED']
+          main_ok=[r for r in ok if r['id'] not in bnd]
+          print('решено', len(ok), 'из', len(rows), 'при T = ${{ inputs.limit }} с; неграничных', len(main_ok))
+          wrong=[]
+          for r in rows:
+              ref=refs.get(r['id'])
+              mark=' (граничная)' if r['id'] in bnd else ''
+              chk='' if r['result']!='SOLVED' else (' — эталона нет' if ref is None else (' = эталон' if r['count']==ref else ' — НЕВЕРНО'))
+              print(' ', r['id']+mark, r['result'], r['time_s']+chk)
+              if r['result']=='SOLVED' and ref is not None and r['count']!=ref: wrong.append(r['id'])
+              if r['id'] in bnd and r['result']!='SOLVED':
+                  print(f"::warning title=Граничная::{r['id']} не решена ({r['result']}, {r['time_s']} с) — не провал ворот")
+          if wrong:
+              print(f"::error title=Неверный ответ::{', '.join(wrong)} — стоп и владельцу"); sys.exit(1)
+          floor=int("${{ inputs.floor }}")
+          if len(main_ok) < floor:
+              print(f"::error title=Регрессия при большом лимите::неграничных решено {len(main_ok)}, порог {floor}")
+              sys.exit(1)
+          PY

@@ -1,0 +1,159 @@
+name: WideSet
+
+# Н-40: широкий набор для обкатки (решение владельца, распоряжение Главкома 17.12 10:06).
+# Качает полные наборы Model Counting Competition с Zenodo, убирает совпадения с нашими задачами
+# по отпечатку формулы и отбирает стратифицированную выборку. Задачи в репозитории не оседают —
+# в ветку уходит только список с происхождением; стенд качает те же архивы из кэша.
+#
+# НАБОР 2024 НЕ КАЧАЕТСЯ НИКОГДА. MCC 2024 — отложенная проверка владельца: не смотреть,
+# не коммитить, никуда не передавать. В потоке три заслона: год 2024 отвергается во входе,
+# запись с 2024 в названии пропускается, и любой файл с mc2024 в имени останавливает прогон.
+
+on:
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "Годы через запятую (2024 запрещён)"
+        default: "2020,2021,2022,2023"
+      count:
+        description: "Сколько задач отобрать"
+        default: "1500"
+      seed:
+        description: "Зерно выборки (записывается в список)"
+        default: "1712"
+      label:
+        description: "Имя списка: stand/wide/wide_<label>.csv"
+        default: "1712"
+
+concurrency:
+  group: wideset
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Заслон 2024
+        run: |
+          case ",${{ inputs.years }}," in *,2024,*) echo "::error title=2024::MCC 2024 — отложенная проверка владельца, качать нельзя"; exit 1;; esac
+          echo "во входе 2024 нет"
+
+      - name: Инструмент отпечатка
+        run: gcc -O2 -o clause_hash tools/clause_hash.c && echo собрано
+
+      - name: Какие записи на Zenodo
+        run: |
+          : > records.txt
+          for y in $(echo "${{ inputs.years }}" | tr ',' ' '); do
+            [ "$y" = 2024 ] && { echo "::error title=2024::заслон"; exit 1; }
+            q=$(printf 'Model Counting Competition %s: Full Instance Set' "$y" | sed 's/ /%20/g;s/:/%3A/g')
+            curl -sS --retry 3 "https://zenodo.org/api/records?q=title:%22$q%22&size=10&all_versions=false" -o r.json
+            python3 - "$y" <<'PY' >> records.txt
+          import json,sys
+          y=sys.argv[1]
+          d=json.load(open('r.json'))
+          best=None
+          for h in d.get('hits',{}).get('hits',[]):
+              t=h.get('title','')
+              if '2024' in t: continue
+              if y not in t or 'Full Instance Set' not in t: continue
+              for f in h.get('files',[]):
+                  k=f.get('key','')
+                  if 'track1' in k and k.endswith('.tar') and 'mc2024' not in k:
+                      best=(y,h['id'],t,k,f['links']['self'],f.get('checksum',''),f.get('size',0))
+          if best: print('\t'.join(str(x) for x in best))
+          else: print(f'::warning title=Zenodo::для {y} запись Full Instance Set / track1 не найдена', file=sys.stderr)
+          PY
+          done
+          cat records.txt
+          test -s records.txt || { echo "::error title=Zenodo::ничего не найдено"; exit 1; }
+          if grep -q 'mc2024\|2024' records.txt; then echo "::error title=2024::в найденном есть 2024 — стоп"; exit 1; fi
+
+      - name: Скачать, распаковать, посчитать отпечатки
+        run: |
+          mkdir -p wide
+          : > wide/all.tsv
+          while IFS=$'\t' read -r y rid title key url sum size; do
+            echo "=== $y: запись $rid, файл $key ($((size/1048576)) МБ)"
+            case "$key" in *mc2024*) echo "::error title=2024::стоп"; exit 1;; esac
+            curl -sS -L --retry 3 -o t.tar "$url"
+            echo "md5 по месту: $(md5sum t.tar | cut -d' ' -f1) | ожидалось: $sum"
+            echo "--- внутри архива ---"; tar -tf t.tar 2>/dev/null | grep -v '/\._' | head -5
+            rm -rf x y && mkdir x && tar -xf t.tar -C x 2>/dev/null; rm -f t.tar
+            # Полные наборы устроены в два слоя: внешний архив, внутри — по архиву на каждый
+            # набор задач, и имя этого архива (MC2023_Track1_Set4_RoboticPlanning_Vin_...) и есть
+            # название набора с автором. Распаковываем второй слой, имя архива кладём в путь —
+            # по нему потом идёт расслоение выборки.
+            mkdir -p y
+            for inner in $(find x -name '*.tar*' ! -name '._*' | sort); do
+              base=$(basename "$inner"); base=${base%.tar}; base=${base%.tar.gz}; base=${base%.tar.xz}
+              mkdir -p "y/$base" && tar -xaf "$inner" -C "y/$base" 2>/dev/null || echo "::warning title=Архив::$base не распаковался"
+              rm -f "$inner"
+            done
+            rm -rf x
+            echo "наборов распаковано: $(ls y | wc -l) | файлов: $(find y -type f ! -name '._*' | wc -l)"
+            python3 - <<'PY' > pairs.txt
+          import csv
+          print('\n'.join(sorted({f"{r['nvars']} {r['nclauses']}" for r in csv.DictReader(open('stand/wide/ours_hashes.csv'))})))
+          PY
+            n=0; cand=0
+            for f in $(find y -type f ! -name '._*' \( -name '*.cnf' -o -name '*.cnf.xz' -o -name '*.cnf.gz' -o -name '*.cnf.bz2' -o -name '*.dimacs' \) | sort); do
+              case "$f" in *2024*) continue;; esac
+              case "$f" in
+                *.xz)  CAT="xz -dc" ;; *.gz) CAT="gzip -dc" ;; *.bz2) CAT="bzip2 -dc" ;; *) CAT="cat" ;;
+              esac
+              hdr=$($CAT "$f" 2>/dev/null | grep -m1 '^p cnf' || true)
+              nv=$(echo "$hdr" | awk '{print $3}'); ncl=$(echo "$hdr" | awk '{print $4}')
+              [ -z "$nv" ] && { n=$((n+1)); continue; }
+              if grep -qxF "$nv $ncl" pairs.txt; then
+                h=$(timeout 180 bash -c "$CAT '$f' | ./clause_hash" 2>/dev/null)
+                [ -z "$h" ] && h="- - $nv $ncl долго"
+                cand=$((cand+1))
+              else
+                h="нет_пары нет_пары $nv $ncl ok"
+              fi
+              # отпечаток приходит одной строкой через пробелы — разводим по столбцам,
+              # иначе разборщик видит 5 полей вместо 9 и выбрасывает всё
+              printf '%s\t%s\t%s\t%s\t%s\n' "$y" "$rid" "${f#y/}" "$(stat -c%s "$f")" "$(echo $h | tr ' ' '\t')" >> wide/all.tsv
+              n=$((n+1))
+            done
+            echo "кандидатов на совпадение (совпали n и m): $cand"
+            echo "посчитано формул за $y: $n"
+            # описания наборов — они нужны для расслоения
+            for d in $(find y -name '00_description*' -o -name '00_authors*'); do
+              mkdir -p wide/desc/$y && cp "$d" wide/desc/$y/ 2>/dev/null || true
+            done
+            rm -rf y
+          done < records.txt
+          wc -l wide/all.tsv
+
+      - name: Сохранить перепись (чтобы правка отбора не требовала повторной качки)
+        uses: actions/upload-artifact@v4
+        with:
+          name: wide-census-${{ inputs.label }}
+          path: wide/all.tsv
+          retention-days: 1
+
+      - name: Убрать совпадения с нашими и отобрать выборку
+        run: |
+          python3 tools/wide_select.py wide/all.tsv stand/wide/ours_hashes.csv \
+            --count ${{ inputs.count }} --seed ${{ inputs.seed }} \
+            --out stand/wide/wide_${{ inputs.label }}.csv --report wide/report.md
+          cat wide/report.md
+
+      - name: Ветка со списком
+        run: |
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          git checkout -b stand/wide-${{ inputs.label }}
+          cp wide/report.md stand/wide/report_${{ inputs.label }}.md
+          git add stand/wide && git commit -qm "Н-40: широкий набор ${{ inputs.label }} (зерно ${{ inputs.seed }}, ${{ inputs.count }} задач)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" stand/wide-${{ inputs.label }}
+          echo "список: ветка stand/wide-${{ inputs.label }}, файл stand/wide/wide_${{ inputs.label }}.csv"

@@ -1,0 +1,55 @@
+name: CleanupResults
+run-name: "CleanupResults · ${{ inputs.mode }} · до ${{ inputs.before }}"
+
+# Удаление веток results/* открытого стенда с числами решений (слово владельца 27.12 15:06 «добавить»; Сборщик).
+# Удаляет только ветки, копия которых лежит в закрытом MCC-2027 (stand/results-archive, results/<имя>/.source_sha — тот же коммит),
+# и только с последним коммитом раньше before (UTC) — до секрета RESULT_SALT. mode=list — только список, ничего не удаляет.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "list — только показать; delete — удалить"
+        default: "list"
+      before:
+        description: "Удалять ветки, последний коммит которых раньше этого времени (UTC, ISO), — до RESULT_SALT"
+        default: "2026-12-27T12:52:00Z"
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: stand/results-archive
+          token: ${{ secrets.MCC_READ }}
+          path: arch
+          sparse-checkout: results
+      - name: Список и удаление
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+          BEFORE: ${{ inputs.before }}
+        run: |
+          git ls-remote "https://github.com/${{ github.repository }}" 'refs/heads/results/*' > refs.txt
+          python3 - <<'PY' > plan.txt
+          import os, subprocess, json, datetime
+          before = datetime.datetime.fromisoformat(os.environ['BEFORE'].replace('Z', '+00:00'))
+          for line in open('refs.txt'):
+              sha, ref = line.split(); name = ref[len('refs/heads/results/'):]
+              src = os.path.join('arch/results', name, '.source_sha')
+              ok = os.path.exists(src) and open(src).read().strip() == sha
+              d = subprocess.run(['gh', 'api', f'repos/{os.environ["GITHUB_REPOSITORY"]}/commits/{sha}', '-q', '.commit.committer.date'], capture_output=True, text=True).stdout.strip()
+              t = datetime.datetime.fromisoformat(d.replace('Z', '+00:00')) if d else None
+              print(('DELETE' if ok and t and t < before else 'KEEP') + f'\t{name}\t{d}\t' + ('в архиве' if ok else 'НЕТ В АРХИВЕ / другой коммит'))
+          PY
+          echo "удалить: $(grep -c ^DELETE plan.txt), оставить: $(grep -c ^KEEP plan.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep ^KEEP plan.txt | head -60 | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$MODE" = delete ]; then
+            grep ^DELETE plan.txt | cut -f2 | while read -r n; do gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/results/$n" >/dev/null && echo "удалена results/$n"; done | tail -3
+            echo "осталось веток results/*: $(git ls-remote "https://github.com/${{ github.repository }}" 'refs/heads/results/*' | wc -l)" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

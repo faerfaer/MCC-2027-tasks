@@ -1,0 +1,123 @@
+name: Night2542
+
+# Ночная мера 2542 одной командой (очередь Инфраструктуры 18.12 10:05, п. 3): Stand по 1042 → WideStand по 1500 →
+# сводка Measure2542. Прогоны по одному (правило 7): каждый следующий — только после конца предыдущего.
+# Метка общая: results/stand-<label>, results/wide-<label>, сводка results/measure-<label>[-vs-<prev>].
+# Подмножество (например, набор 1F): имена файлов со списками в ветке stand/glavkom-1712 MCC-2027 (ids/…).
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Полный хеш MCC-2027 (кандидат дня)"
+        required: true
+      label:
+        description: "Общая метка прогона, например night-1812"
+        required: true
+      timeout:
+        description: "Лимит на задачу, с"
+        default: "300"
+      extra:
+        description: "Доп. флаги счётчиков (к --time-limit <timeout>)"
+        default: ""
+      solvers:
+        description: "Счётчики (lisa,integ; ganak — если нужна планка при том же лимите)"
+        default: "lisa,integ"
+      mem:
+        description: "Память на задачу, ГиБ"
+        default: "6"
+      ids_1042:
+        description: "Файл списка 1042 в stand/glavkom-1712 (пусто — все 1042)"
+        default: ""
+      ids_wide:
+        description: "Файл списка широкого набора в stand/glavkom-1712 (пусто — все 1500)"
+        default: ""
+      regress:
+        description: "Файл R в stand/glavkom-1712 ids/ (потери против ранее решённого; пусто — без раздела)"
+        default: ""
+      cgroup:
+        description: "1 — память по дереву процессов (cgroup v2) в Stand и WideStand"
+        default: "0"
+      prev:
+        description: "Метка для сравнения (B в сводке; пусто — только эта)"
+        default: ""
+      modes:
+        description: "Режимы ядра через запятую: fusion (= без флага, как раньше), top, bottom (флаг --mode <м>). Один fusion — метка без суффикса; иначе <метка>-<м>"
+        default: "fusion"
+      rivals:
+        description: "Соперники для «счёта по играм»: имя=ветка1042,веткаWide[:файл] через «;» (пусто — без сводки игр)"
+        default: "ganak=results/stand-sup04-run01,results/wide-1712-main"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: night2542
+  cancel-in-progress: false
+
+jobs:
+  night:
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 720
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Запуск и ожидание
+        run: |
+          run_wait(){ wf=$1; shift
+            before=$(gh api "repos/$REPO/actions/workflows/$wf/runs?per_page=1" --jq '.workflow_runs[0].id // 0')
+            gh api -X POST "repos/$REPO/actions/workflows/$wf/dispatches" -f ref=main "$@"
+            for i in $(seq 1 60); do sleep 10; id=$(gh api "repos/$REPO/actions/workflows/$wf/runs?per_page=1" --jq '.workflow_runs[0].id // 0'); [ "$id" != "$before" ] && break; done
+            [ "$id" != "$before" ] || { echo "::error title=Запуск::$wf не стартовал"; exit 1; }
+            echo "$wf: прогон $id" | tee -a $GITHUB_STEP_SUMMARY
+            while :; do s=$(gh api "repos/$REPO/actions/runs/$id" --jq '.status+" "+(.conclusion//"")'); [ "${s%% *}" = completed ] && break; sleep 60; done
+            echo "$wf $id: $s" | tee -a $GITHUB_STEP_SUMMARY; }
+          T=${{ inputs.timeout }}
+          MODES=$(echo "${{ inputs.modes }}" | tr -d ' ' | tr ',' ' ')
+          for m in $MODES; do
+            case "$m" in fusion|top|bottom) ;; *) echo "::error title=Режим::$m"; exit 1;; esac
+            if [ "$MODES" = fusion ]; then L="${{ inputs.label }}"; MF=""; else L="${{ inputs.label }}-$m"; MF=""; [ "$m" != fusion ] && MF="--mode $m"; fi
+            echo "== режим $m: метка $L, флаг '$MF'" | tee -a $GITHUB_STEP_SUMMARY
+            X="--time-limit $T ${{ inputs.extra }} $MF"
+            run_wait stand.yml -f "inputs[ref]=${{ inputs.ref }}" -f "inputs[label]=$L" -f "inputs[solvers]=${{ inputs.solvers }}" \
+              -f "inputs[timeout]=$T" -f "inputs[extra]=$X" -f "inputs[mem]=${{ inputs.mem }}" -f "inputs[ids_file]=${{ inputs.ids_1042 }}" -f "inputs[cgroup]=${{ inputs.cgroup }}"
+            run_wait wide_stand.yml -f "inputs[ref]=${{ inputs.ref }}" -f "inputs[run_label]=$L" -f "inputs[solvers]=${{ inputs.solvers }}" \
+              -f "inputs[timeout]=$T" -f "inputs[extra]=${{ inputs.extra }} $MF" -f "inputs[mem]=${{ inputs.mem }}" -f "inputs[ids_file]=${{ inputs.ids_wide }}" -f "inputs[cgroup]=${{ inputs.cgroup }}"
+            P="${{ inputs.prev }}"; [ "$MODES" != fusion ] && [ -n "$P" ] && P="$P-$m"
+            run_wait measure.yml -f "inputs[a]=$L" -f "inputs[b]=$P" -f "inputs[regress]=${{ inputs.regress }}" -f "inputs[limit]=$T" -f "inputs[names]=$L ${P:-prev}"
+          done
+      - uses: actions/checkout@v4
+        if: inputs.rivals != ''
+        with:
+          path: tasks
+      - name: Счёт по играм → results/games-<метка>
+        if: inputs.rivals != ''
+        env:
+          RIVALS: ${{ inputs.rivals }}
+        run: |
+          R="https://github.com/$REPO"
+          get(){ b=$1; d=$2; if git ls-remote --exit-code --heads "$R" "$b" >/dev/null; then git clone -q --depth 1 -b "$b" "$R" "$d"; else echo "::warning title=Нет ветки::$b"; mkdir -p "$d"; fi; }
+          MODES=$(echo "${{ inputs.modes }}" | tr -d ' ' | tr ',' ' '); ARGS=""
+          for m in $MODES; do
+            if [ "$MODES" = fusion ]; then L="${{ inputs.label }}"; else L="${{ inputs.label }}-$m"; fi
+            get "results/stand-$L" "m_$m/a"; get "results/wide-$L" "m_$m/w"; ARGS="$ARGS --mode $m=m_$m/a,m_$m/w"
+          done
+          IFS=';' read -ra RV <<< "$RIVALS"
+          for rv in "${RV[@]}"; do [ -z "$rv" ] && continue
+            n=${rv%%=*}; rest=${rv#*=}; br=${rest%%:*}; fn=""; case "$rest" in *:*) fn=":${rest#*:}";; esac
+            b1=${br%%,*}; b2=${br#*,}; get "$b1" "r_$n/a"; [ "$b2" != "$b1" ] && get "$b2" "r_$n/w" || mkdir -p "r_$n/w"
+            ARGS="$ARGS --rival $n=r_$n/a,r_$n/w$fn"
+          done
+          PROJ=$(ls m_*/w/stand/wide/results/proj.csv 2>/dev/null | head -1)
+          mkdir -p out; set +e
+          python3 tasks/.github/ci/games_report.py $ARGS ${PROJ:+--proj $PROJ} > out/games.md; rc=$?; set -e
+          printf '\nлимит прогонов режимов %s с; планка соперников — из названных веток (их лимит может отличаться)\n' "${{ inputs.timeout }}" >> out/games.md
+          cat out/games.md >> $GITHUB_STEP_SUMMARY
+          cd out && git init -q -b g && git config user.name "stand-bot" && git config user.email "stand-bot@users.noreply.github.com"
+          git add . && git commit -qm "Счёт по играм: ${{ inputs.label }} (${{ inputs.modes }})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$REPO" "HEAD:results/games-${{ inputs.label }}"
+          [ $rc = 0 ] || { echo "::error title=Неверные::в счёте по играм расхождения чисел — стоп"; exit 1; }

@@ -1,0 +1,41 @@
+name: Sieve
+run-name: "Sieve · шаг сита"
+
+# Сито без чата (Главком, 24.12, слово владельца 11:27): после каждого Stand/Exam и раз в 20 минут
+# tools/sieve.py делает один созревший шаг по tools/sieve_plan.json (ставит прогоны, пишет итог).
+# Чужие прогоны не отменяет; второй раз то же не ставит (ищет прогон по метке).
+
+on:
+  workflow_run:
+    workflows: ["Stand", "Exam"]
+    types: [completed]
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "1 — только напечатать"
+        default: "0"
+
+concurrency:
+  group: sieve
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  step:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - name: Шаг сита
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 tools/sieve.py $([ "${{ inputs.dry }}" = "1" ] && echo --dry)
+          sleep 15

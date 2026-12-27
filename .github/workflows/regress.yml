@@ -1,0 +1,80 @@
+name: Regress
+run-name: "Regress · ${{ inputs.ref }} · static=${{ inputs.static }}"
+
+# Регрессия счётчиков MCC-2027 — здесь, в публичном репозитории: минуты Actions бесплатны
+# (в приватном MCC-2027 регрессия расходовала платные минуты; перенесено 15.12.2026).
+# Код счётчиков — из приватного faerfaer/MCC-2027 по токену MCC_READ (только чтение).
+# Утечки нет: исходники в журнал не печатаются (сборка молча, в журнал — только «собрано/не собрано»),
+# бинарники и код не выгружаются; наружу — только сводка сверки ответов на странице прогона.
+# Запуск (из чата): gh api -X POST repos/faerfaer/MCC-2027-tasks/actions/workflows/regress.yml/dispatches \
+#   -f ref=main -f 'inputs[ref]=<ветка или коммит MCC-2027>'
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Ветка или коммит MCC-2027"
+        default: "main"
+      static:
+        description: "1 — конкурсная статическая сборка (kernel/build_competition.sh)"
+        default: "0"
+
+concurrency:
+  group: regress-${{ inputs.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  regress:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90  # 18.12: с factor-medd и ADD-GC Regress идёт ~41 мин; 45 обрывало (решение разбора 08:20)
+    strategy:
+      fail-fast: false
+      matrix:
+        counter: [lisa, integration]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tasks
+      - uses: actions/checkout@v4
+        with:
+          repository: faerfaer/MCC-2027
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.MCC_READ }}
+          path: mcc
+      - name: Коммит
+        working-directory: mcc
+        run: echo "MCC-2027 ${{ inputs.ref }} = $(git rev-parse --short HEAD)"
+      - name: Зависимости
+        run: (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev >/dev/null
+      - name: Сборка (молча — исходники в журнал не попадают)
+        working-directory: mcc
+        run: |
+          if [ "${{ inputs.static }}" = 1 ]; then sudo apt-get install -y -q libboost-dev >/dev/null; B="bash kernel/build_competition.sh && mkdir -p build && cp build/compete/lisa27 build/compete/integration27 build/"; else B="bash kernel/build_counters.sh"; fi
+          if bash -c "$B" >/tmp/build.log 2>&1; then echo "собрано (${{ inputs.static == '1' && 'конкурсная статическая' || 'обычная' }})"
+          else echo "::error title=Сборка::не собрано (ошибок: $(grep -c 'error' /tmp/build.log)); подробности — сборкой в чате"; exit 1; fi
+      - name: Прогон
+        working-directory: mcc
+        run: |
+          b=$([ "${{ matrix.counter }}" = lisa ] && echo lisa27 || echo integration27)
+          # 18.12: через ts.py (метки времени в журнале) — для строки «превышение бюджета»; ответ и код возврата не меняются
+          python3 stand/run.py --cmd "python3 ../tasks/.github/ci/ts.py build/$b {file} --time-limit 60" --tasks tools/ci/regress.csv --root ../tasks \
+            --timeout 60 --mem-gib 2.5 --jobs 1 --out results_${{ matrix.counter }}.csv --stderr-dir err_main 2> run.log
+          tail -3 run.log
+      - name: Сверка с эталонами
+        working-directory: mcc
+        run: python3 tools/ci/check.py ${{ matrix.counter }} results_${{ matrix.counter }}.csv
+      - name: Модели конфигураций (fm/)
+        if: always()
+        working-directory: mcc
+        run: |
+          b=$([ "${{ matrix.counter }}" = lisa ] && echo lisa27 || echo integration27)
+          python3 stand/run.py --cmd "build/$b {file} --time-limit 60" --tasks ../tasks/fm/FM_configs.csv --root ../tasks \
+            --timeout 60 --mem-gib 2.5 --jobs 1 --out fm_${{ matrix.counter }}.csv 2> fm.log
+          python3 tools/ci/check.py ${{ matrix.counter }} fm_${{ matrix.counter }}.csv tools/ci/regress_fm.csv
+      - name: Превышение бюджета (предупреждение)
+        if: always()
+        working-directory: mcc
+        run: python3 ../tasks/.github/ci/budget.py err_main || true
