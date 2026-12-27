@@ -1,0 +1,6 @@
+прогон 52098162686
+программа kontrol_color (ветка 85310e050adb93cb3fd83710e9d40be52ec00bf9)
+команда timeout 12000 bash @DIR@/run.sh @FILE@
+лимит 3.5 ч, 14 ГиБ по дереву процессов, одна задача на машину
+задачи: 2021/track1/mc2021_track1_182,2021/track1/mc2021_track1_189,2021/track1/mc2021_track1_191,2022/track1/mc2022_track1_173,2022/track1/mc2022_track1_193,2023/track1/mc2023_track1_173,2025/track1/mc2025_track1_034 
+кубов 1, сумма по: 

@@ -1,0 +1,8 @@
+id,cube,ncubes,tool,rc,time_s,peak_mb,oom_kill,timeout,result
+2021/track1/mc2021_track1_182,0,1,kontrol_color,124,12000.0,6,0,0,
+2021/track1/mc2021_track1_189,0,1,kontrol_color,124,12000.0,6,0,0,
+2021/track1/mc2021_track1_191,0,1,kontrol_color,0,850.9,7,0,0,ЧИСЛО 16 | c nodes 526267785
+2022/track1/mc2022_track1_173,0,1,kontrol_color,0,825.5,7,0,0,ЧИСЛО 1982 | c nodes 495155345
+2022/track1/mc2022_track1_193,0,1,kontrol_color,0,1100.5,7,0,0,ЧИСЛО 722 | c nodes 674013579
+2023/track1/mc2023_track1_173,0,1,kontrol_color,0,12.0,7,0,0,ЧИСЛО 15654774240 | c nodes 13327803
+2025/track1/mc2025_track1_034,0,1,kontrol_color,0,972.3,7,0,0,ЧИСЛО 50 | c nodes 673328074
