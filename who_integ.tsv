@@ -1,0 +1,679 @@
+id	line
+2020/track1/mc2020_track1_038	c stat core pre_steps lazy (before pe_probe)
+2020/track1/mc2020_track1_038	c stat rec_card result=refused phase=shape t=0.003
+2020/track1/mc2020_track1_038	c stat is_count result=refused phase=shape t=0.002
+2020/track1/mc2020_track1_038	c stat clique_soft result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_038	c stat gf2_route result=refused phase=shape t=0.006
+2020/track1/mc2020_track1_038	c stat comp_route result=refused phase=shape t=0.004
+2020/track1/mc2020_track1_038	c stat latin_band result=refused phase=search t=0.002
+2020/track1/mc2020_track1_038	c stat ham_front result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_038	c stat tot_route result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_038	c stat bad_route result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_038	c stat perm_grid result=refused phase=shape t=0.002
+2020/track1/mc2020_track1_038	c stat lp_route result=refused phase=shape t=0.013
+2020/track1/mc2020_track1_038	c stat ccsp_route result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_038	c stat wordbdd_route result=refused phase=search t=0.024
+2020/track1/mc2020_track1_038	c stat kcol_route result=refused phase=search t=0.014
+2020/track1/mc2020_track1_038	c stat sdnf result=refused phase=shape t=0.002
+2020/track1/mc2020_track1_038	c stat domain_lift result=refused phase=shape t=0.067
+2020/track1/mc2020_track1_038	c stat ie_branch result=refused phase=shape t=0.001
+2020/track1/mc2020_track1_038	c stat gpt_color result=refused phase=shape t=0.000424687
+2020/track1/mc2020_track1_038	c stat gpt_pattern result=refused phase=shape t=0.00356527
+2020/track1/mc2020_track1_038	c stat gpt_triple result=refused phase=shape t=0.000279114
+2020/track1/mc2020_track1_038	c stat twosat_ord result=refused phase=shape t=0.012
+2020/track1/mc2020_track1_038	c stat hub result=refused phase=shape t=0.024
+2020/track1/mc2020_track1_038	c stat circ_enum result=refused phase=search t=0.038
+2020/track1/mc2020_track1_038	c stat padoa_direct result=refused phase=search t=6.532
+2020/track1/mc2020_track1_038	c stat circ_cut result=refused phase=search t=0.025
+2020/track1/mc2020_track1_038	c stat csp_count result=refused phase=shape t=0.003
+2020/track1/mc2020_track1_038	c stat color_count result=refused phase=shape t=0.002
+2020/track1/mc2020_track1_038	c stat pair_csp result=refused phase=search t=600.128
+2020/track1/mc2020_track1_038	c stat twocnf refused=time
+2020/track1/mc2020_track1_038	c stat twocnf result=refused phase=search t=2.058
+2020/track1/mc2020_track1_038	c stat subcube_cover result=refused phase=shape t=0.001
+2020/track1/mc2020_track1_038	c stat forest_color result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_038	c stat path_exact result=refused phase=shape t=0.001
+2020/track1/mc2020_track1_038	c stat module_cover result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_038	c stat cover_exact result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_038	c stat wide_unate result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_038	c stat wide_color result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_038	c stat exact_unate result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_038	c stat cover_plus result=refused phase=shape t=0.001
+2020/track1/mc2020_track1_038	c stat wide_split result=refused phase=search t=0.004
+2020/track1/mc2020_track1_038	c stat uniq_count result=refused phase=search t=0.339
+2020/track1/mc2020_track1_038	c stat core pre_steps u=0 eq=0 fl=0 bb=0 eq2=0 gate=0 sup=1952 pad=0 unk=0 elim=0 red=0 t=0.01/0.04/0.01/0.63/0.00 total=0.70 n=1952->1952 m=16770->16770 lits=34992->34992 applied=0 (lazy)
+2020/track1/mc2020_track1_038	c stat pe_probe result=refused phase=search t=220.996
+2020/track1/mc2020_track1_038	c stat factor_medd result=refused phase=search t=9.096
+2020/track1/mc2020_track1_038	c stat f01_split result=refused phase=search t=0.796
+2020/track1/mc2020_track1_038	c stat add_gc result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_038	c stat sup_add_gc result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_038	c stat padoa_elim result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_038	c stat route_probe_B result=refused t=6.00245
+2020/track1/mc2020_track1_038	c stat e2 result=answered t=28.3528
+2020/track1/mc2020_track1_038	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe variant,elim=0,vars=1952,clauses=16770,width=67 e2 answered e2_t 28.353
+2020/track1/mc2020_track1_038	c stat counter peak_rss_mb=446 wall_s=874.476
+2026/track1/045	c stat core pre_steps lazy (before pe_probe)
+2026/track1/045	c stat rec_card result=refused phase=shape t=0.005
+2026/track1/045	c stat is_count result=refused phase=shape t=0.005
+2026/track1/045	c stat clique_soft result=refused phase=shape t=0.000
+2026/track1/045	c stat gf2_route result=refused phase=shape t=0.009
+2026/track1/045	c stat comp_route result=refused phase=shape t=0.007
+2026/track1/045	c stat latin_band result=refused phase=search t=0.002
+2026/track1/045	c stat ham_front result=refused phase=shape t=0.006
+2026/track1/045	c stat tot_route result=refused phase=shape t=0.000
+2026/track1/045	c stat bad_route result=refused phase=shape t=0.000
+2026/track1/045	c stat perm_grid result=refused phase=shape t=0.003
+2026/track1/045	c stat lp_route result=refused phase=shape t=0.017
+2026/track1/045	c stat ccsp_route result=refused phase=shape t=0.000
+2026/track1/045	c stat wordbdd_route result=refused phase=search t=0.030
+2026/track1/045	c stat kcol_route result=refused phase=search t=0.018
+2026/track1/045	c stat sdnf result=refused phase=shape t=0.004
+2026/track1/045	c stat domain_lift result=refused phase=shape t=0.049
+2026/track1/045	c stat ie_branch result=refused phase=shape t=0.003
+2026/track1/045	c stat gpt_color result=refused phase=shape t=0.000498202
+2026/track1/045	c stat gpt_pattern result=refused phase=shape t=0.00358783
+2026/track1/045	c stat gpt_triple result=refused phase=shape t=0.000279322
+2026/track1/045	c stat twosat_ord result=refused phase=shape t=0.020
+2026/track1/045	c stat hub result=refused phase=shape t=0.035
+2026/track1/045	c stat circ_enum result=refused phase=search t=0.043
+2026/track1/045	c stat padoa_direct result=refused phase=search t=1.274
+2026/track1/045	c stat circ_cut result=refused phase=search t=0.032
+2026/track1/045	c stat csp_count result=refused phase=shape t=0.005
+2026/track1/045	c stat color_count result=refused phase=shape t=0.002
+2026/track1/045	c stat pair_csp result=refused phase=shape t=0.006
+2026/track1/045	c stat twocnf refused=time
+2026/track1/045	c stat twocnf result=refused phase=search t=2.062
+2026/track1/045	c stat subcube_cover result=refused phase=shape t=0.000
+2026/track1/045	c stat forest_color result=refused phase=shape t=0.000
+2026/track1/045	c stat path_exact result=refused phase=shape t=0.001
+2026/track1/045	c stat module_cover result=refused phase=shape t=0.000
+2026/track1/045	c stat cover_exact result=refused phase=shape t=0.000
+2026/track1/045	c stat wide_unate result=refused phase=shape t=0.000
+2026/track1/045	c stat wide_color result=refused phase=shape t=0.000
+2026/track1/045	c stat exact_unate result=refused phase=shape t=0.000
+2026/track1/045	c stat cover_plus result=refused phase=shape t=0.000
+2026/track1/045	c stat wide_split result=refused phase=search t=0.006
+2026/track1/045	c stat uniq_count result=refused phase=search t=0.227
+2026/track1/045	c stat core pre_steps u=537 eq=48 fl=220 bb=219 eq2=0 gate=10 sup=259 pad=483 unk=0 elim=298 red=0 t=0.04/0.07/0.05/0.18/0.04 total=0.38 n=1337->444 m=24777->7032 lits=50017->16356 applied=1 (lazy)
+2026/track1/045	c stat comp_route result=refused phase=shape t=0.002
+2026/track1/045	c stat pe_probe result=refused phase=search t=218.757
+2026/track1/045	c stat factor_medd result=refused phase=search t=79.829
+2026/track1/045	c stat f01_split result=refused phase=search t=0.171
+2026/track1/045	c stat add_gc result=refused phase=shape t=0.000
+2026/track1/045	c stat sup_add_gc result=refused phase=shape t=0.000
+2026/track1/045	c stat padoa_elim result=refused phase=shape t=0.000
+2026/track1/045	c stat route_probe_B result=refused t=6.00243
+2026/track1/045	c stat e2 result=answered t=25.7564
+2026/track1/045	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe variant,elim=10,vars=410,clauses=5638,width=158 e2 answered e2_t 25.756
+2026/track1/045	c stat counter peak_rss_mb=305 wall_s=334.632
+2020/track1/mc2020_track1_194	c stat core pre_steps lazy (before pe_probe)
+2020/track1/mc2020_track1_194	c stat rec_card result=refused phase=shape t=0.011
+2020/track1/mc2020_track1_194	c stat is_count refused=component table too large
+2020/track1/mc2020_track1_194	c stat is_count result=refused phase=shape t=0.074
+2020/track1/mc2020_track1_194	c stat clique_soft result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat gf2_route result=refused phase=shape t=0.027
+2020/track1/mc2020_track1_194	c stat comp_route result=refused phase=shape t=0.017
+2020/track1/mc2020_track1_194	c stat latin_band result=refused phase=search t=0.005
+2020/track1/mc2020_track1_194	c stat ham_front result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat tot_route result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat bad_route result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat perm_grid result=refused phase=shape t=0.008
+2020/track1/mc2020_track1_194	c stat lp_route result=refused phase=search t=0.089
+2020/track1/mc2020_track1_194	c stat ccsp_route result=refused phase=search t=0.027
+2020/track1/mc2020_track1_194	c stat wordbdd_route result=refused phase=search t=0.082
+2020/track1/mc2020_track1_194	c stat kcol_route result=refused phase=search t=0.094
+2020/track1/mc2020_track1_194	c stat sdnf result=refused phase=shape t=0.010
+2020/track1/mc2020_track1_194	c stat domain_lift result=refused phase=search t=180.336
+2020/track1/mc2020_track1_194	c stat ie_branch refused=time
+2020/track1/mc2020_track1_194	c stat ie_branch result=refused phase=search t=5.053
+2020/track1/mc2020_track1_194	c stat gpt_color result=refused phase=shape t=0.014412
+2020/track1/mc2020_track1_194	c stat gpt_pattern result=refused phase=shape t=0.0280125
+2020/track1/mc2020_track1_194	c stat gpt_triple result=refused phase=shape t=0.0130146
+2020/track1/mc2020_track1_194	c stat twosat_ord result=refused phase=shape t=0.056
+2020/track1/mc2020_track1_194	c stat hub result=refused phase=shape t=0.006
+2020/track1/mc2020_track1_194	c stat circ_enum result=refused phase=search t=0.182
+2020/track1/mc2020_track1_194	c stat padoa_direct result=refused phase=search t=23.859
+2020/track1/mc2020_track1_194	c stat circ_cut result=refused phase=search t=0.126
+2020/track1/mc2020_track1_194	c stat csp_count result=refused phase=shape t=0.015
+2020/track1/mc2020_track1_194	c stat color_count result=refused phase=shape t=0.004
+2020/track1/mc2020_track1_194	c stat pair_csp result=refused phase=shape t=0.090
+2020/track1/mc2020_track1_194	c stat twocnf refused=time
+2020/track1/mc2020_track1_194	c stat twocnf result=refused phase=search t=2.132
+2020/track1/mc2020_track1_194	c stat subcube_cover result=refused phase=shape t=0.006
+2020/track1/mc2020_track1_194	c stat forest_color result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat path_exact result=refused phase=shape t=0.018
+2020/track1/mc2020_track1_194	c stat module_cover result=refused phase=shape t=0.004
+2020/track1/mc2020_track1_194	c stat cover_exact result=refused phase=shape t=0.002
+2020/track1/mc2020_track1_194	c stat wide_unate result=refused phase=shape t=0.004
+2020/track1/mc2020_track1_194	c stat wide_color result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat exact_unate result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat cover_plus result=refused phase=shape t=0.003
+2020/track1/mc2020_track1_194	c stat wide_split result=refused phase=search t=900.155
+2020/track1/mc2020_track1_194	c stat uniq_count result=refused phase=search t=0.743
+2020/track1/mc2020_track1_194	c stat core pre_steps u=0 eq=0 fl=0 bb=0 eq2=0 gate=0 sup=856 pad=44 unk=388 elim=0 red=0 t=0.02/19.84/0.02/64.09/0.00 total=84.00 n=900->900 m=70422->70422 lits=141684->141684 why=padoa-time; applied=0 (lazy)
+2020/track1/mc2020_track1_194	c stat pe_probe result=refused phase=search t=144.437
+2020/track1/mc2020_track1_194	c stat factor_medd result=refused phase=shape t=0.004
+2020/track1/mc2020_track1_194	c stat f01_split result=refused phase=search t=1.289
+2020/track1/mc2020_track1_194	c stat add_gc result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat sup_add_gc result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat padoa_elim result=refused phase=shape t=0.000
+2020/track1/mc2020_track1_194	c stat route_probe_B result=refused t=6.00645
+2020/track1/mc2020_track1_194	c stat core role=e2 decisions 10207664 conflicts 5093453 learned 5093453 deleted 4978823 splits 5114212 comps 5205305 elim 12019/769679 skip 0 quick 673465 ve 0/0 core_br 0 rup 5093453 hints 5093453/0 zero_splits 4993222 hits 8917/5124798 td_w 549 td_used 0 flatw 1 td_s 4.596855 | prof_Mcy key 57284 look 2783 leaf 23320 prop 1378884 split 2163820 learn 126738 | cache entries 122511 MB 263 keyMB 128 stores 5115814 dropped 0
+2020/track1/mc2020_track1_194	c stat e2 result=refused t=1800.45
+2020/track1/mc2020_track1_194	c stat f01_split result=refused phase=search t=225.030
+2020/track1/mc2020_track1_194	c stat add_gc result=refused phase=search t=0.327
+2020/track1/mc2020_track1_194	c stat sup_add_gc result=refused phase=search t=163.836
+2020/track1/mc2020_track1_194	c stat padoa_elim result=refused phase=search t=18.791
+2020/track1/mc2020_track1_194	c stat route_probe_G result=refused t=22.8681
+2020/track1/mc2020_track1_194	c stat engine_first result=refused why=deadline
+2020/track1/mc2020_track1_194	c stat time_left refused=sup_original
+2026/track1/138	c stat core pre_steps lazy (before pe_probe)
+2026/track1/138	c stat rec_card result=refused phase=shape t=0.033
+2026/track1/138	c stat is_count result=refused phase=shape t=0.046
+2026/track1/138	c stat clique_soft result=refused phase=shape t=0.000
+2026/track1/138	c stat gf2_route result=refused phase=shape t=0.086
+2026/track1/138	c stat comp_route result=refused phase=shape t=0.078
+2026/track1/138	c stat latin_band result=refused phase=search t=0.015
+2026/track1/138	c stat ham_front result=refused phase=shape t=0.000
+2026/track1/138	c stat tot_route result=refused phase=shape t=0.000
+2026/track1/138	c stat bad_route result=refused phase=shape t=0.000
+2026/track1/138	c stat perm_grid result=refused phase=shape t=0.027
+2026/track1/138	c stat lp_route result=answered phase=search t=293.220
+2026/track1/138	c stat lp_route answered=1
+2026/track1/138	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2026/track1/138	c stat counter peak_rss_mb=41 wall_s=293.615
+2021/track1/mc2021_track1_127	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_127	c stat rec_card result=refused phase=shape t=0.002
+2021/track1/mc2021_track1_127	c stat is_count refused=component table too large
+2021/track1/mc2021_track1_127	c stat is_count result=refused phase=shape t=0.071
+2021/track1/mc2021_track1_127	c stat clique_soft result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_127	c stat gf2_route result=refused phase=shape t=0.004
+2021/track1/mc2021_track1_127	c stat comp_route result=refused phase=shape t=0.003
+2021/track1/mc2021_track1_127	c stat latin_band result=refused phase=search t=0.001
+2021/track1/mc2021_track1_127	c stat ham_front result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_127	c stat tot_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_127	c stat bad_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_127	c stat perm_grid result=refused phase=shape t=0.002
+2021/track1/mc2021_track1_127	c stat lp_route result=answered phase=search t=213.438
+2021/track1/mc2021_track1_127	c stat lp_route answered=1
+2021/track1/mc2021_track1_127	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_127	c stat counter peak_rss_mb=139 wall_s=213.53
+2021/track1/mc2021_track1_186	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_186	c stat rec_card result=refused phase=shape t=0.011
+2021/track1/mc2021_track1_186	c stat is_count refused=k too large
+2021/track1/mc2021_track1_186	c stat is_count result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_186	c stat clique_soft result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_186	c stat gf2_route result=refused phase=shape t=0.035
+2021/track1/mc2021_track1_186	c stat comp_route result=refused phase=shape t=0.018
+2021/track1/mc2021_track1_186	c stat latin_band result=refused phase=search t=0.005
+2021/track1/mc2021_track1_186	c stat ham_front result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_186	c stat tot_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_186	c stat bad_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_186	c stat perm_grid result=refused phase=shape t=0.011
+2021/track1/mc2021_track1_186	c stat lp_route result=refused phase=search t=0.077
+2021/track1/mc2021_track1_186	c stat ccsp_route result=refused phase=search t=364.295
+2021/track1/mc2021_track1_186	c stat wordbdd_route result=refused phase=search t=0.079
+2021/track1/mc2021_track1_186	c stat kcol_route result=refused phase=search t=0.042
+2021/track1/mc2021_track1_186	c stat sdnf result=refused phase=shape t=0.012
+2021/track1/mc2021_track1_186	c stat domain_lift result=refused phase=search t=181.106
+2021/track1/mc2021_track1_186	c stat ie_branch refused=too many vertices or groups
+2021/track1/mc2021_track1_186	c stat ie_branch result=refused phase=shape t=0.030
+2021/track1/mc2021_track1_186	c stat gpt_color result=refused phase=shape t=0.0109312
+2021/track1/mc2021_track1_186	c stat gpt_pattern result=refused phase=shape t=0.0249031
+2021/track1/mc2021_track1_186	c stat gpt_triple result=refused phase=shape t=0.00909286
+2021/track1/mc2021_track1_186	c stat twosat_ord result=refused phase=shape t=0.059
+2021/track1/mc2021_track1_186	c stat hub result=refused phase=shape t=0.007
+2021/track1/mc2021_track1_186	c stat circ_enum result=refused phase=search t=0.199
+2021/track1/mc2021_track1_186	c stat padoa_direct result=refused phase=search t=88.408
+2021/track1/mc2021_track1_186	c stat circ_cut result=refused phase=search t=0.111
+2021/track1/mc2021_track1_186	c stat csp_count result=answered phase=search t=1428.001
+2021/track1/mc2021_track1_186	c stat csp_count answered=1
+2021/track1/mc2021_track1_186	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_186	c stat counter peak_rss_mb=1315 wall_s=2062.65
+2021/track1/mc2021_track1_193	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_193	c stat rec_card result=refused phase=shape t=0.009
+2021/track1/mc2021_track1_193	c stat is_count refused=k too large
+2021/track1/mc2021_track1_193	c stat is_count result=refused phase=shape t=0.007
+2021/track1/mc2021_track1_193	c stat clique_soft result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_193	c stat gf2_route result=refused phase=shape t=0.029
+2021/track1/mc2021_track1_193	c stat comp_route result=refused phase=shape t=0.018
+2021/track1/mc2021_track1_193	c stat latin_band result=refused phase=search t=0.005
+2021/track1/mc2021_track1_193	c stat ham_front result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_193	c stat tot_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_193	c stat bad_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_193	c stat perm_grid result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_193	c stat lp_route result=refused phase=search t=0.066
+2021/track1/mc2021_track1_193	c stat ccsp_route result=answered phase=search t=174.237
+2021/track1/mc2021_track1_193	c stat ccsp_route answered=1
+2021/track1/mc2021_track1_193	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_193	c stat counter peak_rss_mb=21 wall_s=174.426
+2022/track1/mc2022_track1_172	c stat core pre_steps lazy (before pe_probe)
+2022/track1/mc2022_track1_172	c stat rec_card result=refused phase=shape t=0.004
+2022/track1/mc2022_track1_172	c stat is_count result=refused phase=shape t=0.003
+2022/track1/mc2022_track1_172	c stat clique_soft result=refused phase=shape t=0.000
+2022/track1/mc2022_track1_172	c stat gf2_route result=refused phase=shape t=0.007
+2022/track1/mc2022_track1_172	c stat comp_route result=refused phase=shape t=0.005
+2022/track1/mc2022_track1_172	c stat latin_band result=refused phase=search t=0.001
+2022/track1/mc2022_track1_172	c stat ham_front result=refused phase=shape t=0.004
+2022/track1/mc2022_track1_172	c stat tot_route result=refused phase=shape t=0.000
+2022/track1/mc2022_track1_172	c stat bad_route result=refused phase=shape t=0.000
+2022/track1/mc2022_track1_172	c stat perm_grid result=refused phase=shape t=0.002
+2022/track1/mc2022_track1_172	c stat lp_route result=refused phase=shape t=0.012
+2022/track1/mc2022_track1_172	c stat ccsp_route result=refused phase=shape t=0.000
+2022/track1/mc2022_track1_172	c stat wordbdd_route result=refused phase=search t=0.024
+2022/track1/mc2022_track1_172	c stat kcol_route result=refused phase=search t=0.013
+2022/track1/mc2022_track1_172	c stat sdnf result=refused phase=shape t=0.002
+2022/track1/mc2022_track1_172	c stat domain_lift result=refused phase=shape t=0.035
+2022/track1/mc2022_track1_172	c stat ie_branch result=refused phase=shape t=0.002
+2022/track1/mc2022_track1_172	c stat gpt_color result=refused phase=shape t=0.000299702
+2022/track1/mc2022_track1_172	c stat gpt_pattern result=refused phase=shape t=0.00264792
+2022/track1/mc2022_track1_172	c stat gpt_triple result=refused phase=shape t=0.000242546
+2022/track1/mc2022_track1_172	c stat twosat_ord result=refused phase=shape t=0.014
+2022/track1/mc2022_track1_172	c stat hub result=refused phase=shape t=0.024
+2022/track1/mc2022_track1_172	c stat circ_enum result=refused phase=search t=0.028
+2022/track1/mc2022_track1_172	c stat padoa_direct result=refused phase=search t=1.606
+2022/track1/mc2022_track1_172	c stat circ_cut result=refused phase=search t=0.019
+2022/track1/mc2022_track1_172	c stat csp_count result=refused phase=shape t=0.003
+2022/track1/mc2022_track1_172	c stat color_count result=refused phase=shape t=0.002
+2022/track1/mc2022_track1_172	c stat pair_csp result=refused phase=shape t=0.004
+2022/track1/mc2022_track1_172	c stat twocnf refused=time
+2022/track1/mc2022_track1_172	c stat twocnf result=refused phase=search t=2.148
+2022/track1/mc2022_track1_172	c stat subcube_cover result=refused phase=shape t=0.000
+2022/track1/mc2022_track1_172	c stat forest_color result=refused phase=shape t=0.000
+2022/track1/mc2022_track1_172	c stat path_exact result=refused phase=shape t=0.001
+2022/track1/mc2022_track1_172	c stat module_cover result=refused phase=shape t=0.000
+2022/track1/mc2022_track1_172	c stat cover_exact result=refused phase=shape t=0.000
+2022/track1/mc2022_track1_172	c stat wide_unate result=refused phase=shape t=0.000
+2022/track1/mc2022_track1_172	c stat wide_color result=refused phase=shape t=0.000
+2022/track1/mc2022_track1_172	c stat exact_unate result=refused phase=shape t=0.000
+2022/track1/mc2022_track1_172	c stat cover_plus result=refused phase=shape t=0.001
+2022/track1/mc2022_track1_172	c stat wide_split result=refused phase=search t=0.004
+2022/track1/mc2022_track1_172	c stat uniq_count result=refused phase=search t=0.229
+2022/track1/mc2022_track1_172	c stat core pre_steps u=976 eq=5 fl=382 bb=259 eq2=0 gate=0 sup=953 pad=767 unk=0 elim=542 red=0 t=0.04/0.16/0.04/0.98/0.01 total=1.24 n=2701->1178 m=29534->14631 lits=59897->37295 applied=1 (lazy)
+2022/track1/mc2022_track1_172	c stat comp_route result=refused phase=shape t=0.003
+2022/track1/mc2022_track1_172	c stat pe_probe result=refused phase=search t=233.574
+2022/track1/mc2022_track1_172	c stat factor_medd result=refused phase=search t=84.369
+2022/track1/mc2022_track1_172	c stat f01_split result=refused phase=search t=1.025
+2022/track1/mc2022_track1_172	c stat add_gc result=refused phase=shape t=0.000
+2022/track1/mc2022_track1_172	c stat sup_add_gc result=refused phase=shape t=0.000
+2022/track1/mc2022_track1_172	c stat padoa_elim result=refused phase=shape t=0.000
+2022/track1/mc2022_track1_172	c stat route_probe_B result=refused t=6.00332
+2022/track1/mc2022_track1_172	c stat e2 result=answered t=47.0901
+2022/track1/mc2022_track1_172	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe variant,elim=15,vars=1161,clauses=12927,width=201 e2 answered e2_t 47.090
+2022/track1/mc2022_track1_172	c stat counter peak_rss_mb=2842 wall_s=376.498
+2023/track1/mc2023_track1_177	c stat core pre_steps lazy (before pe_probe)
+2023/track1/mc2023_track1_177	c stat rec_card result=refused phase=shape t=0.003
+2023/track1/mc2023_track1_177	c stat is_count result=refused phase=shape t=0.003
+2023/track1/mc2023_track1_177	c stat clique_soft result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_177	c stat gf2_route result=refused phase=shape t=0.006
+2023/track1/mc2023_track1_177	c stat comp_route result=refused phase=shape t=0.005
+2023/track1/mc2023_track1_177	c stat latin_band result=refused phase=search t=0.001
+2023/track1/mc2023_track1_177	c stat ham_front result=refused phase=shape t=0.004
+2023/track1/mc2023_track1_177	c stat tot_route result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_177	c stat bad_route result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_177	c stat perm_grid result=refused phase=shape t=0.002
+2023/track1/mc2023_track1_177	c stat lp_route result=refused phase=shape t=0.010
+2023/track1/mc2023_track1_177	c stat ccsp_route result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_177	c stat wordbdd_route result=refused phase=search t=0.020
+2023/track1/mc2023_track1_177	c stat kcol_route result=refused phase=search t=0.011
+2023/track1/mc2023_track1_177	c stat sdnf result=refused phase=shape t=0.002
+2023/track1/mc2023_track1_177	c stat domain_lift result=refused phase=shape t=0.033
+2023/track1/mc2023_track1_177	c stat ie_branch result=refused phase=shape t=0.002
+2023/track1/mc2023_track1_177	c stat gpt_color result=refused phase=shape t=0.00033871
+2023/track1/mc2023_track1_177	c stat gpt_pattern result=refused phase=shape t=0.00249931
+2023/track1/mc2023_track1_177	c stat gpt_triple result=refused phase=shape t=0.000191003
+2023/track1/mc2023_track1_177	c stat twosat_ord result=refused phase=shape t=0.013
+2023/track1/mc2023_track1_177	c stat hub result=refused phase=shape t=0.020
+2023/track1/mc2023_track1_177	c stat circ_enum result=refused phase=search t=0.021
+2023/track1/mc2023_track1_177	c stat padoa_direct result=refused phase=search t=5.997
+2023/track1/mc2023_track1_177	c stat circ_cut result=refused phase=search t=0.016
+2023/track1/mc2023_track1_177	c stat csp_count result=refused phase=shape t=0.003
+2023/track1/mc2023_track1_177	c stat color_count result=refused phase=shape t=0.002
+2023/track1/mc2023_track1_177	c stat pair_csp result=refused phase=shape t=0.004
+2023/track1/mc2023_track1_177	c stat twocnf refused=time
+2023/track1/mc2023_track1_177	c stat twocnf result=refused phase=search t=2.416
+2023/track1/mc2023_track1_177	c stat subcube_cover result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_177	c stat forest_color result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_177	c stat path_exact result=refused phase=shape t=0.001
+2023/track1/mc2023_track1_177	c stat module_cover result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_177	c stat cover_exact result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_177	c stat wide_unate result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_177	c stat wide_color result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_177	c stat exact_unate result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_177	c stat cover_plus result=refused phase=shape t=0.001
+2023/track1/mc2023_track1_177	c stat wide_split result=refused phase=search t=0.004
+2023/track1/mc2023_track1_177	c stat uniq_count result=refused phase=search t=0.301
+2023/track1/mc2023_track1_177	c stat core pre_steps u=1056 eq=17 fl=448 bb=235 eq2=0 gate=3 sup=478 pad=749 unk=0 elim=612 red=0 t=0.04/0.05/0.02/0.23/0.02 total=0.37 n=2303->615 m=20963->5674 lits=42581->16801 applied=1 (lazy)
+2023/track1/mc2023_track1_177	c stat comp_route result=refused phase=shape t=0.002
+2023/track1/mc2023_track1_177	c stat pe_probe result=refused phase=search t=217.939
+2023/track1/mc2023_track1_177	c stat factor_medd result=refused phase=search t=76.285
+2023/track1/mc2023_track1_177	c stat f01_split result=refused phase=search t=0.165
+2023/track1/mc2023_track1_177	c stat add_gc result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_177	c stat sup_add_gc result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_177	c stat padoa_elim result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_177	c stat route_probe_B result=refused t=6.00169
+2023/track1/mc2023_track1_177	c stat e2 result=answered t=17.983
+2023/track1/mc2023_track1_177	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe variant,elim=20,vars=570,clauses=3859,width=108 e2 answered e2_t 17.983
+2023/track1/mc2023_track1_177	c stat counter peak_rss_mb=219 wall_s=327.498
+2025/track1/mc2025_track1_144	c stat core pre_steps lazy (before pe_probe)
+2025/track1/mc2025_track1_144	c stat rec_card result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_144	c stat is_count result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_144	c stat clique_soft result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat gf2_route result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_144	c stat core pre_steps lazy (before pe_probe)
+2025/track1/mc2025_track1_144	c stat rec_card result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat is_count result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat clique_soft result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat gf2_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat comp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat latin_band result=refused phase=search t=0.000
+2025/track1/mc2025_track1_144	c stat ham_front result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat tot_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat bad_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat perm_grid result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat lp_route result=refused phase=shape t=0.002
+2025/track1/mc2025_track1_144	c stat ccsp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat wordbdd_route result=refused phase=search t=0.002
+2025/track1/mc2025_track1_144	c stat kcol_route result=refused phase=search t=0.002
+2025/track1/mc2025_track1_144	c stat sdnf result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat domain_lift result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_144	c stat ie_branch result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat gpt_color result=refused phase=shape t=0.000134272
+2025/track1/mc2025_track1_144	c stat gpt_pattern result=refused phase=shape t=0.000277789
+2025/track1/mc2025_track1_144	c stat gpt_triple result=refused phase=shape t=0.000126381
+2025/track1/mc2025_track1_144	c stat twosat_ord result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat hub result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_144	c stat circ_enum result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_144	c stat padoa_direct result=answered phase=search t=0.121
+2025/track1/mc2025_track1_144	c stat padoa_direct answered=1
+2025/track1/mc2025_track1_144	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2025/track1/mc2025_track1_144	c stat counter peak_rss_mb=10 wall_s=0.13307
+2025/track1/mc2025_track1_144	c stat core pre_steps lazy (before pe_probe)
+2025/track1/mc2025_track1_144	c stat rec_card result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_144	c stat is_count result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_144	c stat clique_soft result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat gf2_route result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_144	c stat comp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat latin_band result=refused phase=search t=0.000
+2025/track1/mc2025_track1_144	c stat ham_front result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat tot_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat bad_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat perm_grid result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_144	c stat lp_route result=refused phase=shape t=0.004
+2025/track1/mc2025_track1_144	c stat ccsp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat wordbdd_route result=refused phase=search t=4.846
+2025/track1/mc2025_track1_144	c stat kcol_route result=refused phase=search t=0.005
+2025/track1/mc2025_track1_144	c stat sdnf result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat domain_lift result=refused phase=shape t=0.009
+2025/track1/mc2025_track1_144	c stat ie_branch result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat gpt_color result=refused phase=shape t=0.000197468
+2025/track1/mc2025_track1_144	c stat gpt_pattern result=refused phase=shape t=0.000841319
+2025/track1/mc2025_track1_144	c stat gpt_triple result=refused phase=shape t=0.000158139
+2025/track1/mc2025_track1_144	c stat twosat_ord result=refused phase=shape t=0.002
+2025/track1/mc2025_track1_144	c stat hub result=refused phase=shape t=0.006
+2025/track1/mc2025_track1_144	c stat circ_enum result=refused phase=shape t=0.004
+2025/track1/mc2025_track1_144	c stat padoa_direct result=refused phase=search t=62.431
+2025/track1/mc2025_track1_144	c stat circ_cut result=refused phase=search t=322.061
+2025/track1/mc2025_track1_144	c stat csp_count result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat color_count result=refused phase=shape t=0.023
+2025/track1/mc2025_track1_144	c stat pair_csp result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_144	c stat twocnf result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat subcube_cover result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat forest_color result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat path_exact result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat module_cover result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat cover_exact result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat wide_unate result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat wide_color result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat exact_unate result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat cover_plus result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat wide_split result=refused phase=search t=0.001
+2025/track1/mc2025_track1_144	c stat uniq_count result=refused phase=search t=0.153
+2025/track1/mc2025_track1_144	c stat core pre_steps u=47 eq=141 fl=2 bb=35 eq2=0 gate=454 sup=91 pad=410 unk=25 elim=1 red=0 t=0.01/0.02/0.67/4.93/0.30 total=5.93 n=1143->500 m=5354->5138 lits=17137->24043 applied=0 (lazy)
+2025/track1/mc2025_track1_144	c stat pe_probe result=refused phase=search t=236.158
+2025/track1/mc2025_track1_144	c stat factor_medd result=refused phase=search t=183.976
+2025/track1/mc2025_track1_144	c stat f01_split result=refused phase=search t=0.135
+2025/track1/mc2025_track1_144	c stat add_gc result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat sup_add_gc result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat padoa_elim result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_144	c stat route_probe_B result=refused t=6.00507
+2025/track1/mc2025_track1_144	c stat e2 result=answered t=1479.1
+2025/track1/mc2025_track1_144	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe variant,elim=69,vars=332,clauses=1979,width=54 e2 answered e2_t 1479.096
+2025/track1/mc2025_track1_144	c stat counter peak_rss_mb=8385 wall_s=2300.72
+2025/track1/mc2025_track1_144	c stat comp_route result=answered phase=search t=2300.865
+2025/track1/mc2025_track1_144	c stat comp_route answered=1
+2025/track1/mc2025_track1_144	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2025/track1/mc2025_track1_144	c stat counter peak_rss_mb=7 wall_s=2300.87
+2025/track1/mc2025_track1_189	c stat core pre_steps lazy (before pe_probe)
+2025/track1/mc2025_track1_189	c stat rec_card result=refused phase=shape t=0.009
+2025/track1/mc2025_track1_189	c stat is_count result=refused phase=shape t=0.015
+2025/track1/mc2025_track1_189	c stat clique_soft result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat gf2_route result=refused phase=shape t=0.019
+2025/track1/mc2025_track1_189	c stat core pre_steps lazy (before pe_probe)
+2025/track1/mc2025_track1_189	c stat rec_card result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat is_count result=answered phase=search t=0.001
+2025/track1/mc2025_track1_189	c stat is_count answered=1 route=ie_cover
+2025/track1/mc2025_track1_189	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2025/track1/mc2025_track1_189	c stat counter peak_rss_mb=11 wall_s=0.0015353
+2025/track1/mc2025_track1_189	c stat core pre_steps lazy (before pe_probe)
+2025/track1/mc2025_track1_189	c stat rec_card result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat is_count result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat clique_soft result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat gf2_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat comp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat latin_band result=refused phase=search t=0.000
+2025/track1/mc2025_track1_189	c stat ham_front result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat tot_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat bad_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat perm_grid result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat lp_route result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_189	c stat ccsp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat wordbdd_route result=refused phase=search t=0.001
+2025/track1/mc2025_track1_189	c stat kcol_route result=refused phase=search t=0.001
+2025/track1/mc2025_track1_189	c stat sdnf result=answered phase=search t=0.000
+2025/track1/mc2025_track1_189	c stat sdnf answered=1
+2025/track1/mc2025_track1_189	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2025/track1/mc2025_track1_189	c stat counter peak_rss_mb=11 wall_s=0.00495013
+2025/track1/mc2025_track1_189	c stat core pre_steps lazy (before pe_probe)
+2025/track1/mc2025_track1_189	c stat rec_card result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat is_count result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat clique_soft result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat gf2_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat comp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat latin_band result=refused phase=search t=0.000
+2025/track1/mc2025_track1_189	c stat ham_front result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat tot_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat bad_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat perm_grid result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat lp_route result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_189	c stat ccsp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat wordbdd_route result=refused phase=search t=0.001
+2025/track1/mc2025_track1_189	c stat kcol_route result=refused phase=search t=0.001
+2025/track1/mc2025_track1_189	c stat sdnf result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat domain_lift result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat ie_branch result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat gpt_color result=refused phase=shape t=0.000180412
+2025/track1/mc2025_track1_189	c stat gpt_pattern result=refused phase=shape t=0.000144528
+2025/track1/mc2025_track1_189	c stat gpt_triple result=refused phase=shape t=0.000105348
+2025/track1/mc2025_track1_189	c stat twosat_ord result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat hub result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat circ_enum result=answered phase=search t=0.000
+2025/track1/mc2025_track1_189	c stat circ_enum answered=1
+2025/track1/mc2025_track1_189	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2025/track1/mc2025_track1_189	c stat counter peak_rss_mb=11 wall_s=0.00569466
+2025/track1/mc2025_track1_189	c stat core pre_steps lazy (before pe_probe)
+2025/track1/mc2025_track1_189	c stat rec_card result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat is_count result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat clique_soft result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat gf2_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat comp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat latin_band result=refused phase=search t=0.000
+2025/track1/mc2025_track1_189	c stat ham_front result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat tot_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat bad_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat perm_grid result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat lp_route result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_189	c stat ccsp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat wordbdd_route result=refused phase=search t=0.001
+2025/track1/mc2025_track1_189	c stat kcol_route result=refused phase=search t=0.001
+2025/track1/mc2025_track1_189	c stat sdnf result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat domain_lift result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat ie_branch result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat gpt_color result=refused phase=shape t=0.000158643
+2025/track1/mc2025_track1_189	c stat gpt_pattern result=refused phase=shape t=0.000138117
+2025/track1/mc2025_track1_189	c stat gpt_triple result=refused phase=shape t=0.000105223
+2025/track1/mc2025_track1_189	c stat twosat_ord result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat hub result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat circ_enum result=answered phase=search t=0.000
+2025/track1/mc2025_track1_189	c stat circ_enum answered=1
+2025/track1/mc2025_track1_189	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2025/track1/mc2025_track1_189	c stat counter peak_rss_mb=11 wall_s=0.00569352
+2025/track1/mc2025_track1_189	c stat core pre_steps lazy (before pe_probe)
+2025/track1/mc2025_track1_189	c stat rec_card result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat is_count result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat clique_soft result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat gf2_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat comp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat latin_band result=refused phase=search t=0.000
+2025/track1/mc2025_track1_189	c stat ham_front result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat tot_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat bad_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat perm_grid result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat lp_route result=answered phase=search t=0.003
+2025/track1/mc2025_track1_189	c stat lp_route answered=1
+2025/track1/mc2025_track1_189	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2025/track1/mc2025_track1_189	c stat counter peak_rss_mb=11 wall_s=0.00355998
+2025/track1/mc2025_track1_189	c stat core pre_steps lazy (before pe_probe)
+2025/track1/mc2025_track1_189	c stat rec_card result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat is_count result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat clique_soft result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat gf2_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat comp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat latin_band result=refused phase=search t=0.000
+2025/track1/mc2025_track1_189	c stat ham_front result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat tot_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat bad_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat perm_grid result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat lp_route result=answered phase=search t=0.003
+2025/track1/mc2025_track1_189	c stat lp_route answered=1
+2025/track1/mc2025_track1_189	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2025/track1/mc2025_track1_189	c stat counter peak_rss_mb=11 wall_s=0.00375011
+2025/track1/mc2025_track1_189	c stat core pre_steps lazy (before pe_probe)
+2025/track1/mc2025_track1_189	c stat rec_card result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat is_count result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat clique_soft result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat gf2_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat comp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat latin_band result=refused phase=search t=0.000
+2025/track1/mc2025_track1_189	c stat ham_front result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat tot_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat bad_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat perm_grid result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat lp_route result=answered phase=search t=0.003
+2025/track1/mc2025_track1_189	c stat lp_route answered=1
+2025/track1/mc2025_track1_189	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2025/track1/mc2025_track1_189	c stat counter peak_rss_mb=11 wall_s=0.00408373
+2025/track1/mc2025_track1_189	c stat core pre_steps lazy (before pe_probe)
+2025/track1/mc2025_track1_189	c stat rec_card result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat is_count result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat clique_soft result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat gf2_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat comp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat latin_band result=refused phase=search t=0.000
+2025/track1/mc2025_track1_189	c stat ham_front result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat tot_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat bad_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat perm_grid result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat lp_route result=answered phase=search t=0.003
+2025/track1/mc2025_track1_189	c stat lp_route answered=1
+2025/track1/mc2025_track1_189	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2025/track1/mc2025_track1_189	c stat counter peak_rss_mb=11 wall_s=0.00394714
+2025/track1/mc2025_track1_189	c stat core pre_steps lazy (before pe_probe)
+2025/track1/mc2025_track1_189	c stat rec_card result=refused phase=shape t=0.008
+2025/track1/mc2025_track1_189	c stat is_count result=refused phase=shape t=0.007
+2025/track1/mc2025_track1_189	c stat clique_soft result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat gf2_route result=refused phase=shape t=0.021
+2025/track1/mc2025_track1_189	c stat comp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat latin_band result=refused phase=search t=0.009
+2025/track1/mc2025_track1_189	c stat ham_front result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat tot_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat bad_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat perm_grid result=refused phase=shape t=0.006
+2025/track1/mc2025_track1_189	c stat lp_route result=refused phase=search t=0.076
+2025/track1/mc2025_track1_189	c stat ccsp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat wordbdd_route result=refused phase=search t=0.098
+2025/track1/mc2025_track1_189	c stat kcol_route result=refused phase=search t=0.042
+2025/track1/mc2025_track1_189	c stat sdnf result=refused phase=shape t=0.008
+2025/track1/mc2025_track1_189	c stat domain_lift result=refused phase=shape t=0.133
+2025/track1/mc2025_track1_189	c stat ie_branch result=refused phase=shape t=0.006
+2025/track1/mc2025_track1_189	c stat gpt_color result=refused phase=shape t=0.000649708
+2025/track1/mc2025_track1_189	c stat gpt_pattern result=refused phase=shape t=0.0101532
+2025/track1/mc2025_track1_189	c stat gpt_triple result=refused phase=shape t=0.000490904
+2025/track1/mc2025_track1_189	c stat twosat_ord result=refused phase=shape t=0.026
+2025/track1/mc2025_track1_189	c stat hub result=refused phase=shape t=0.005
+2025/track1/mc2025_track1_189	c stat circ_enum result=refused phase=search t=0.158
+2025/track1/mc2025_track1_189	c stat padoa_direct result=refused phase=search t=4.006
+2025/track1/mc2025_track1_189	c stat circ_cut result=refused phase=search t=0.227
+2025/track1/mc2025_track1_189	c stat csp_count result=refused phase=shape t=0.010
+2025/track1/mc2025_track1_189	c stat color_count result=refused phase=shape t=0.004
+2025/track1/mc2025_track1_189	c stat pair_csp result=refused phase=shape t=0.020
+2025/track1/mc2025_track1_189	c stat twocnf refused=time
+2025/track1/mc2025_track1_189	c stat twocnf result=refused phase=search t=2.112
+2025/track1/mc2025_track1_189	c stat subcube_cover result=refused phase=shape t=0.002
+2025/track1/mc2025_track1_189	c stat forest_color result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat path_exact result=refused phase=shape t=0.002
+2025/track1/mc2025_track1_189	c stat module_cover result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_189	c stat cover_exact result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_189	c stat wide_unate result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat wide_color result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat exact_unate result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat cover_plus result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_189	c stat wide_split result=refused phase=search t=0.012
+2025/track1/mc2025_track1_189	c stat uniq_count result=refused phase=search t=0.243
+2025/track1/mc2025_track1_189	c stat core pre_steps u=0 eq=0 fl=0 bb=0 eq2=0 gate=215 sup=507 pad=587 unk=0 elim=0 red=0 t=0.02/0.15/0.15/0.14/0.09 total=0.57 n=1309->1094 m=57687->57158 lits=149157->156359 applied=0 (lazy)
+2025/track1/mc2025_track1_189	c stat pe_probe result=refused phase=search t=302.306
+2025/track1/mc2025_track1_189	c stat factor_medd result=refused phase=shape t=0.004
+2025/track1/mc2025_track1_189	c stat f01_split result=refused phase=search t=0.259
+2025/track1/mc2025_track1_189	c stat add_gc result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat sup_add_gc result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat padoa_elim result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_189	c stat route_probe_B result=refused t=6.00384
+2025/track1/mc2025_track1_189	c stat e2 result=answered t=1413.48
+2025/track1/mc2025_track1_189	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe variant,elim=236,vars=1054,clauses=53091,width=201 e2 answered e2_t 1413.479
+2025/track1/mc2025_track1_189	c stat counter peak_rss_mb=227 wall_s=1729.68
+2025/track1/mc2025_track1_189	c stat comp_route result=answered phase=search t=1729.757
+2025/track1/mc2025_track1_189	c stat comp_route answered=1
+2025/track1/mc2025_track1_189	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2025/track1/mc2025_track1_189	c stat counter peak_rss_mb=16 wall_s=1729.85
+2026/track1/028	c stat core pre_steps lazy (before pe_probe)
+2026/track1/028	c stat rec_card result=refused phase=shape t=0.008
+2026/track1/028	c stat is_count refused=k too large
+2026/track1/028	c stat is_count result=refused phase=shape t=0.006
+2026/track1/028	c stat clique_soft result=refused phase=shape t=0.000
+2026/track1/028	c stat gf2_route result=refused phase=shape t=0.033
+2026/track1/028	c stat comp_route result=refused phase=shape t=0.024
+2026/track1/028	c stat latin_band result=refused phase=search t=0.005
+2026/track1/028	c stat ham_front result=refused phase=shape t=0.000
+2026/track1/028	c stat tot_route result=refused phase=shape t=0.000
+2026/track1/028	c stat bad_route result=refused phase=shape t=0.000
+2026/track1/028	c stat perm_grid result=refused phase=shape t=0.007
+2026/track1/028	c stat lp_route result=refused phase=search t=0.059
+2026/track1/028	c stat ccsp_route result=refused phase=search t=361.098
+2026/track1/028	c stat wordbdd_route result=refused phase=search t=0.062
+2026/track1/028	c stat kcol_route result=refused phase=search t=0.032
+2026/track1/028	c stat sdnf result=refused phase=shape t=0.009
+2026/track1/028	c stat domain_lift result=refused phase=search t=181.108
+2026/track1/028	c stat ie_branch refused=too many vertices or groups
+2026/track1/028	c stat ie_branch result=refused phase=shape t=0.020
+2026/track1/028	c stat gpt_color result=refused phase=shape t=0.0252159
+2026/track1/028	c stat gpt_pattern result=refused phase=shape t=0.037472
+2026/track1/028	c stat gpt_triple result=refused phase=shape t=0.0245044
+2026/track1/028	c stat twosat_ord result=refused phase=shape t=0.039
+2026/track1/028	c stat hub result=refused phase=shape t=0.004
+2026/track1/028	c stat circ_enum result=refused phase=search t=0.126
+2026/track1/028	c stat padoa_direct result=refused phase=search t=67.968
+2026/track1/028	c stat circ_cut result=refused phase=search t=0.091
+2026/track1/028	c stat csp_count result=answered phase=search t=557.061
+2026/track1/028	c stat csp_count answered=1
+2026/track1/028	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2026/track1/028	c stat counter peak_rss_mb=1678 wall_s=1167.96
