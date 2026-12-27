@@ -1,0 +1,2 @@
+id,cube,ncubes,tool,rc,time_s,peak_mb,oom_kill,timeout,result
+2021/track1/mc2021_track1_186,0,1,kontrol_csp,0,13403.7,2288,0,0,"KC групп 53 домен 24 узлов 3114532390 кэш 2449403 | KC ЧИСЛО 62 | KC KC время 13403.65 с, память 2339324 КБ"
