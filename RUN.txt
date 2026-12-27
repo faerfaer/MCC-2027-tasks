@@ -1,0 +1,7 @@
+прогон 52125083288
+MCC-2027 3c4e4d70b5f05e3b47835170d510880494d780bb
+проход 1 (from_run ), стоп 300 с, заявлено 3600 с
+счётчики integ
+ключи @SUBMIT --word-order-bdd --bilin-route --sudoku9 --mcol-route --gcover --core-pre-lits-slack 0.1 --route-price
+список lists/blind200.txt (count )
+перемешивание: нет
