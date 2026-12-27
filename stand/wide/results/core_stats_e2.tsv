@@ -1,0 +1,41 @@
+id	line
+2020/wide/w0068	c engine2 cpu 35.882 units 115351 comps 1 distinct 1 free 18820 sup_reduced 0 sup_refused 0 switch 0
+2020/wide/w0068	c engine2 peak_rss_mb 238
+2020/wide/w0068	c engine2 sup dropped 1 sec 30.039 n 0->0 S 0 m 0->0 lits 0->0
+2020/wide/w0068	c engine2 sup_both input 1 second 0
+2020/wide/w0068	c engine2 few calls 0 answered 0 cap 0 time 0 check 0 memory 0 models 0 sec 0.000
+2020/wide/w0068	c engine2 inplace_splits 42601
+2020/wide/w0068	c engine2 core decisions 53690 conflicts 10917 learned 39453 deleted 38017 splits 42774 comps 48495 elim 1488/9815 skip 0 quick 0 ve 0/0 core_br 0 rup 39453 hints 35300/4153 zero_splits 8552 hits 14575/48401 td_w 27 td_used 1 flatw 0 td_s 0.444276 | prof_Mcy key 1259 look 17 leaf 1520 prop 779 split 2995 learn 55 | cache entries 24883 MB 136 keyMB 108 stores 28333 dropped 0 | first_model_at 50/0.448812 | sat calls 7826 yes 2333 no 5493 cap 0 skip 17140 conf 28536 dec 96709 restarts 0 units 0 Mcy 4925 root 2 | touched one 26058 none 0 split 297 cap 3 direct 16415 checks 0 | kept units 0 fixed 0 late 0
+2020/wide/w0068	c stat core role=e2 decisions 53690 conflicts 10917 learned 39453 deleted 38017 splits 42774 comps 48495 elim 1488/9815 skip 0 quick 0 ve 0/0 core_br 0 rup 39453 hints 35300/4153 zero_splits 8552 hits 14575/48401 td_w 27 td_used 1 flatw 0 td_s 0.444276 | prof_Mcy key 1259 look 17 leaf 1520 prop 779 split 2995 learn 55 | cache entries 24883 MB 136 keyMB 108 stores 28333 dropped 0 | first_model_at 50/0.448812 | sat calls 7826 yes 2333 no 5493 cap 0 skip 17140 conf 28536 dec 96709 restarts 0 units 0 Mcy 4925 root 2 | touched one 26058 none 0 split 297 cap 3 direct 16415 checks 0 | kept units 0 fixed 0 late 0
+2021/wide/w0640	c engine2 cpu 36.182 units 0 comps 1 distinct 1 free 0 sup_reduced 0 sup_refused 0 switch 0
+2021/wide/w0640	c engine2 peak_rss_mb 249
+2021/wide/w0640	c engine2 sup dropped 0 sec 0.005 n 0->0 S 0 m 0->0 lits 0->0
+2021/wide/w0640	c engine2 sup_both input 0 second 0
+2021/wide/w0640	c engine2 few calls 0 answered 0 cap 0 time 0 check 0 memory 0 models 0 sec 0.000
+2021/wide/w0640	c engine2 inplace_splits 847264
+2021/wide/w0640	c engine2 core decisions 848852 conflicts 1586 learned 1586 deleted 0 splits 847267 comps 852280 elim 423113/847539 skip 0 quick 0 ve 0/0 core_br 0 rup 1586 hints 1586/0 zero_splits 3 hits 4741/852280 td_w 52 td_used 0 flatw 1 td_s 0.008852 | prof_Mcy key 3264 look 200 leaf 72336 prop 782 split 5667 learn 8 | cache entries 847536 MB 244 keyMB 183 stores 847539 dropped 0 | first_model_at 24/0.008919 | sat calls 1 yes 1 no 0 cap 0 skip 18 conf 0 dec 24 restarts 0 units 0 Mcy 0 root 0 | touched one 811320 none 0 split 3300 cap 21 direct 32625 checks 0 | kept units 0 fixed 0 late 0
+2021/wide/w0640	c stat core role=e2 decisions 848852 conflicts 1586 learned 1586 deleted 0 splits 847267 comps 852280 elim 423113/847539 skip 0 quick 0 ve 0/0 core_br 0 rup 1586 hints 1586/0 zero_splits 3 hits 4741/852280 td_w 52 td_used 0 flatw 1 td_s 0.008852 | prof_Mcy key 3264 look 200 leaf 72336 prop 782 split 5667 learn 8 | cache entries 847536 MB 244 keyMB 183 stores 847539 dropped 0 | first_model_at 24/0.008919 | sat calls 1 yes 1 no 0 cap 0 skip 18 conf 0 dec 24 restarts 0 units 0 Mcy 0 root 0 | touched one 811320 none 0 split 3300 cap 21 direct 32625 checks 0 | kept units 0 fixed 0 late 0
+2022/wide/w0932	c engine2 cpu 30.780 units 134994 comps 1 distinct 1 free 0 sup_reduced 1 sup_refused 0 switch 0
+2022/wide/w0932	c engine2 peak_rss_mb 145
+2022/wide/w0932	c engine2 sup dropped 0 sec 30.044 n 39996->5000 S 5000 m 89990->9996 lits 184979->19992
+2022/wide/w0932	c engine2 sup_both input 0 second 0
+2022/wide/w0932	c engine2 few calls 0 answered 0 cap 0 time 0 check 0 memory 0 models 0 sec 0.000
+2022/wide/w0932	c engine2 inplace_splits 4749
+2022/wide/w0932	c engine2 core decisions 9492 conflicts 0 learned 0 deleted 0 splits 9493 comps 4749 elim 3/3 skip 0 quick 0 ve 0/0 core_br 0 rup 0 hints 0/0 zero_splits 0 hits 0/4749 td_w 3 td_used 1 flatw 0 td_s 0.006153 | prof_Mcy key 61 look 0 leaf 0 prop 232 split 233 learn 0 | cache entries 4749 MB 10 keyMB 5 stores 4749 dropped 0 | first_model_at 2/0.007955 | sat calls 2300 yes 2300 no 0 cap 0 skip 2375 conf 0 dec 81055 restarts 0 units 0 Mcy 596 root 1 | touched one 4747 none 0 split 0 cap 0 direct 4745 checks 0 | kept units 0 fixed 0 late 0
+2022/wide/w0932	c stat core role=e2 decisions 9492 conflicts 0 learned 0 deleted 0 splits 9493 comps 4749 elim 3/3 skip 0 quick 0 ve 0/0 core_br 0 rup 0 hints 0/0 zero_splits 0 hits 0/4749 td_w 3 td_used 1 flatw 0 td_s 0.006153 | prof_Mcy key 61 look 0 leaf 0 prop 232 split 233 learn 0 | cache entries 4749 MB 10 keyMB 5 stores 4749 dropped 0 | first_model_at 2/0.007955 | sat calls 2300 yes 2300 no 0 cap 0 skip 2375 conf 0 dec 81055 restarts 0 units 0 Mcy 596 root 1 | touched one 4747 none 0 split 0 cap 0 direct 4745 checks 0 | kept units 0 fixed 0 late 0
+2022/wide/w0933	c engine2 cpu 61.276 units 170088 comps 1 distinct 1 free 0 sup_reduced 0 sup_refused 0 switch 0
+2022/wide/w0933	c engine2 peak_rss_mb 617
+2022/wide/w0933	c engine2 sup dropped 0 sec 30.491 n 0->0 S 0 m 0->0 lits 0->0
+2022/wide/w0933	c engine2 sup_both input 0 second 0
+2022/wide/w0933	c engine2 few calls 0 answered 0 cap 0 time 0 check 0 memory 0 models 0 sec 0.000
+2022/wide/w0933	c engine2 inplace_splits 6589
+2022/wide/w0933	c engine2 core decisions 10784 conflicts 4195 learned 50877 deleted 50102 splits 6590 comps 6589 elim 0/0 skip 0 quick 0 ve 0/0 core_br 0 rup 50877 hints 50845/32 zero_splits 6363 hits 0/6496 td_w -1 td_used 0 flatw 1 td_s 0.000000 | prof_Mcy key 1458 look 1 leaf 0 prop 6905 split 17371 learn 411 | cache entries 133 MB 17 keyMB 11 stores 5299 dropped 0 | first_model_at 388/2.635595 | sat calls 1198 yes 1 no 1197 cap 0 skip 226 conf 46682 dec 75822 restarts 0 units 0 Mcy 35136 root 45 | touched one 5249 none 0 split 0 cap 0 direct 1340 checks 0 | kept units 0 fixed 0 late 0
+2022/wide/w0933	c stat core role=e2 decisions 10784 conflicts 4195 learned 50877 deleted 50102 splits 6590 comps 6589 elim 0/0 skip 0 quick 0 ve 0/0 core_br 0 rup 50877 hints 50845/32 zero_splits 6363 hits 0/6496 td_w -1 td_used 0 flatw 1 td_s 0.000000 | prof_Mcy key 1458 look 1 leaf 0 prop 6905 split 17371 learn 411 | cache entries 133 MB 17 keyMB 11 stores 5299 dropped 0 | first_model_at 388/2.635595 | sat calls 1198 yes 1 no 1197 cap 0 skip 226 conf 46682 dec 75822 restarts 0 units 0 Mcy 35136 root 45 | touched one 5249 none 0 split 0 cap 0 direct 1340 checks 0 | kept units 0 fixed 0 late 0
+2023/wide/w1229	c engine2 cpu 42.448 units 388 comps 1 distinct 1 free 1 sup_reduced 0 sup_refused 0 switch 0
+2023/wide/w1229	c engine2 peak_rss_mb 548
+2023/wide/w1229	c engine2 sup dropped 1 sec 30.199 n 0->0 S 0 m 0->0 lits 0->0
+2023/wide/w1229	c engine2 sup_both input 1 second 0
+2023/wide/w1229	c engine2 few calls 0 answered 0 cap 0 time 0 check 0 memory 0 models 0 sec 0.000
+2023/wide/w1229	c engine2 inplace_splits 24836
+2023/wide/w1229	c engine2 core decisions 48838 conflicts 161 learned 165 deleted 0 splits 48678 comps 28834 elim 0/0 skip 0 quick 0 ve 0/0 core_br 0 rup 165 hints 165/0 zero_splits 0 hits 4415/28834 td_w 982 td_used 1 flatw 0 td_s 1.826401 | prof_Mcy key 1611 look 9 leaf 0 prop 8603 split 6189 learn 1 | cache entries 24419 MB 396 keyMB 275 stores 24419 dropped 0 | first_model_at 57/1.850907 | sat calls 4507 yes 4507 no 0 cap 0 skip 19913 conf 4 dec 15635 restarts 0 units 0 Mcy 4495 root 14 | touched one 20978 none 0 split 9 cap 334 direct 27356 checks 0 | kept units 0 fixed 0 late 0
+2023/wide/w1229	c stat core role=e2 decisions 48838 conflicts 161 learned 165 deleted 0 splits 48678 comps 28834 elim 0/0 skip 0 quick 0 ve 0/0 core_br 0 rup 165 hints 165/0 zero_splits 0 hits 4415/28834 td_w 982 td_used 1 flatw 0 td_s 1.826401 | prof_Mcy key 1611 look 9 leaf 0 prop 8603 split 6189 learn 1 | cache entries 24419 MB 396 keyMB 275 stores 24419 dropped 0 | first_model_at 57/1.850907 | sat calls 4507 yes 4507 no 0 cap 0 skip 19913 conf 4 dec 15635 restarts 0 units 0 Mcy 4495 root 14 | touched one 20978 none 0 split 9 cap 334 direct 27356 checks 0 | kept units 0 fixed 0 late 0
