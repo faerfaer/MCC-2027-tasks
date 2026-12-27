@@ -333,6 +333,11 @@ jobs:
           if grep -q Traceback run.log || [ ! -s part_${{ matrix.solver }}_${{ matrix.part }}.csv ]; then
             tail -20 run.log; echo "::error title=Стенд::run.py упал или не дал строк"; exit 1; fi
           grep -c 'нет файла для' run.log && echo "::warning title=Нет файла::$(grep -c 'нет файла для' run.log) задач не найдено" || true
+      - name: Числа части — скрыть до выгрузки (RESULT_SALT)
+        if: steps.need.outputs.go == '1'
+        env:
+          RESULT_SALT: ${{ secrets.RESULT_SALT }}
+        run: python3 tasks/.github/ci/hide_counts.py part_${{ matrix.solver }}_${{ matrix.part }}.csv
       - uses: actions/upload-artifact@v4
         if: steps.need.outputs.go == '1'
         with:
@@ -340,6 +345,7 @@ jobs:
           name: wide-${{ matrix.solver }}-${{ matrix.part }}
           path: |
             part_${{ matrix.solver }}_${{ matrix.part }}.csv
+            part_${{ matrix.solver }}_${{ matrix.part }}.csv.full.*
             peak_${{ matrix.solver }}_${{ matrix.part }}.tsv
             stats_${{ matrix.solver }}_${{ matrix.part }}.tsv
 
@@ -379,6 +385,11 @@ jobs:
               with open(f'out/core_stats_{sv}.tsv', 'w') as o:
                   o.write('id\tline\n')
                   for f in sorted(glob.glob(f'parts/stats_{sv}_*.tsv')): o.writelines(open(f).readlines()[1:])
+          # Сторож (27.12): строк меньше, чем задач в ids, — прогон неполный
+          want = {x.strip() for x in '${{ inputs.ids }}'.replace(' ', ',').split(',') if x.strip()}
+          for sv, d in res.items():
+              if want and len(d) < len(want):
+                  print(f'::error title=Мало строк::{sv}: строк {len(d)}, задач в списке {len(want)} — прогон неполный'); open('out/SHORT.txt', 'a').write(sv + '\n')
           # наружу — без телеметрии (репозиторий публичный)
           for s,d in res.items():
               pk={}
@@ -398,7 +409,7 @@ jobs:
           L,I,G,E = solved('lisa'), solved('integ'), solved('ganak'), solved('e2')
           ours = L|I|E
           Gm = G - set(proj)                        # Ganak на задачах с проекцией считал другое — в сравнение не берём
-          cnt = lambda s,k: res[s][k]['count'].strip()
+          cnt = lambda s,k: (res[s][k].get('count') or res[s][k].get('count_h') or '').strip()   # 27.12: при соли — хеши
           # 18.12: расхождение — только между двумя SOLVED-ответами (раньше брался ответ Лизы и при её тайм-ауте)
           bad=[(k,s) for s in ('lisa','integ','e2') for k in (solved(s)&Gm) if cnt(s,k)!=cnt('ganak',k)]
           li=[k for k in L&I if cnt('lisa',k)!=cnt('integ',k)]
@@ -438,4 +449,5 @@ jobs:
             B="$B-${{ github.run_id }}"; echo "::warning title=Ветка занята::results/wide-$RL уже есть — пишу в $B"
           fi
           git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B"
+          if [ -s SHORT.txt ] || [ -s out/SHORT.txt ]; then echo "::error title=Сторож::итог выложен, но он неполный"; exit 1; fi
           echo "итог: ветка $B" | tee -a "$GITHUB_STEP_SUMMARY"
