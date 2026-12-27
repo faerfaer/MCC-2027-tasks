@@ -21,7 +21,7 @@ a = ap.parse_args()
 
 def task_path(i):
     y, _, n = i.split('/')
-    return f"{a.root}/{y}/track1/{n if y == '2026' else f'mc{y}_track1_{n}'}.cnf.xz"
+    return f"{a.root}/{y}/track1/{n if (y == '2026' or n.startswith('mc')) else f'mc{y}_track1_{n}'}.cnf.xz"   # короткий и длинный вид
 
 def run(f, T):
     cmd = [a.bin, f] + ([] if T == 'none' else ['--time-limit', T]) + a.keys.split()
