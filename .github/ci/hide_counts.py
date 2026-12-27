@@ -10,8 +10,17 @@ if not salt:
     print('::warning title=Числа::нет секрета RESULT_SALT — числа решений не скрыты'); sys.exit(0)
 pub = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'results_pub.pem')
 H = lambda x: hashlib.sha256((salt + x).encode()).hexdigest()[:16] if x else ''
-args = sys.argv[1:]; cols_h = ['count']
-if args and args[0] == '--cols': cols_h = args[1].split(','); args = args[2:]
+args = sys.argv[1:]; cols_h = ['count']; REF = {}
+while args and args[0].startswith('--'):
+    if args[0] == '--cols': cols_h = args[1].split(','); args = args[2:]
+    elif args[0] == '--ref':   # ref_eq (27.12, запрос Контроля 2): эталон из MCC-2027 stand/refs, сверка до скрытия числа
+        if os.path.exists(args[1]): REF = {r['id']: r['count'] for r in csv.DictReader(open(args[1], newline=''))}
+        args = args[2:]
+    else: break
+def norm(i):
+    try: y, t, n = i.split('/')
+    except ValueError: return i
+    return f'2026/{t}/{n.split("_")[-1]}' if y == '2026' else (i if n.startswith('mc') else f'{y}/{t}/mc{y}_{t}_{n}')
 for f in args:
     if not os.path.exists(f): continue
     k = tempfile.mktemp()
@@ -21,7 +30,12 @@ for f in args:
     os.remove(k)
     rd = csv.DictReader(open(f, newline='')); rows = list(rd); cols = rd.fieldnames or []
     ren = {c: c + '_h' for c in cols_h}
-    keep = [ren.get(c, c) for c in cols if c not in ('log10', 'stderr_tail')]
+    keep = [ren.get(c, c) for c in cols if c not in ('log10', 'stderr_tail')] + (['ref_eq'] if REF and 'count' in cols else [])
+    if REF and 'count' in cols:
+        for r in rows:
+            n = r.get('count') or ('0' if r.get('status') == 'UNSAT' else '')
+            ref = REF.get(norm(r.get('id', '')))
+            r['ref_eq'] = '' if not n else ('нет эталона' if ref is None else ('да' if ref == n else 'НЕТ'))
     for r in rows:
         for a, b in ren.items():
             if a in r: r[b] = H(r.pop(a) or '')

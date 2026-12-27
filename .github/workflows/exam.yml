@@ -199,11 +199,19 @@ jobs:
             --mem-gib ${{ inputs.mem }} --jobs 1 --out ${S}_${P}.csv $ALL 2> log.txt || true
           python3 tasks/.github/ci/strip_tail.py ${S}_${P}.csv || true
           python3 -c "import csv,collections; print(collections.Counter(r['result'] for r in csv.DictReader(open('${S}_${P}.csv'))))"
+      - uses: actions/checkout@v4
+        if: always()
+        continue-on-error: true
+        with:
+          repository: faerfaer/MCC-2027
+          ref: stand/refs
+          token: ${{ secrets.MCC_READ }}
+          path: refs
       - name: Числа части — скрыть до выгрузки (RESULT_SALT)
         if: matrix.solver != 'none'
         env:
           RESULT_SALT: ${{ secrets.RESULT_SALT }}
-        run: python3 tasks/.github/ci/hide_counts.py ${{ matrix.solver }}_${{ matrix.part }}.csv
+        run: python3 tasks/.github/ci/hide_counts.py --ref refs/refs.csv ${{ matrix.solver }}_${{ matrix.part }}.csv
       - uses: actions/upload-artifact@v4
         if: matrix.solver != 'none'
         with:

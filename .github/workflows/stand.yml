@@ -281,11 +281,19 @@ jobs:
           bash tasks/.github/ci/seal.sh err_${{ matrix.solver }}_${{ matrix.part }}.tar
           python3 tasks/.github/ci/strip_tail.py ${{ matrix.solver }}_${{ matrix.part }}.csv
           tail -3 log.txt
+      - uses: actions/checkout@v4
+        if: always()
+        continue-on-error: true
+        with:
+          repository: faerfaer/MCC-2027
+          ref: stand/refs
+          token: ${{ secrets.MCC_READ }}
+          path: refs
       - name: Числа части — скрыть до выгрузки (RESULT_SALT)
         if: steps.need.outputs.go == '1'
         env:
           RESULT_SALT: ${{ secrets.RESULT_SALT }}
-        run: python3 tasks/.github/ci/hide_counts.py ${{ matrix.solver }}_${{ matrix.part }}.csv
+        run: python3 tasks/.github/ci/hide_counts.py --ref refs/refs.csv ${{ matrix.solver }}_${{ matrix.part }}.csv
       - uses: actions/upload-artifact@v4
         if: steps.need.outputs.go == '1'
         with:
@@ -334,6 +342,9 @@ jobs:
           SHORT=0; IDS_IN='${{ inputs.ids }}' python3 - <<'PY' || SHORT=1
           import csv, glob, os, sys
           ids = {x.strip() for x in os.environ['IDS_IN'].replace(' ', ',').split(',') if x.strip()}
+          for f in glob.glob('*.csv'):
+              bad = sum(1 for r in csv.DictReader(open(f, newline='')) if r.get('ref_eq') == 'НЕТ')
+              if bad: print(f"::error title=Эталон::{f}: ref_eq = НЕТ у {bad} задач — число не равно эталону (stand/refs)")
           if not ids: sys.exit(0)
           for f in glob.glob('*.csv'):
               n = sum(1 for _ in csv.DictReader(open(f, newline='')))
@@ -448,6 +459,9 @@ jobs:
           SHORT=0; IDS_IN='${{ inputs.ids }}' python3 - <<'PY' || SHORT=1
           import csv, glob, os, sys
           ids = {x.strip() for x in os.environ['IDS_IN'].replace(' ', ',').split(',') if x.strip()}
+          for f in glob.glob('*.csv'):
+              bad = sum(1 for r in csv.DictReader(open(f, newline='')) if r.get('ref_eq') == 'НЕТ')
+              if bad: print(f"::error title=Эталон::{f}: ref_eq = НЕТ у {bad} задач — число не равно эталону (stand/refs)")
           if not ids: sys.exit(0)
           for f in glob.glob('*.csv'):
               n = sum(1 for _ in csv.DictReader(open(f, newline='')))
