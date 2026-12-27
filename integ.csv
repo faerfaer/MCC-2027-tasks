@@ -1,0 +1,5 @@
+id,family,result,status,count_h,time_s,rc,peak_mb,oom_kill
+2025/track1/mc2025_track1_092,F11,SOLVED,SAT,0c9902dd3175b586,2537.97,0,3,0
+2026/track1/081,F11,SOLVED,SAT,eb2cb20813adb5fc,2804.81,0,3,0
+2026/track1/036,F11,SOLVED,SAT,e5a3e5133a0a4494,1654.87,0,3,0
+2026/track1/083,F11,SOLVED,SAT,64bfd2a04234e4ac,1890.96,0,3,0

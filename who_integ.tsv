@@ -1,0 +1,61 @@
+id	line
+2025/track1/mc2025_track1_092	c stat core pre_steps lazy (before pe_probe)
+2025/track1/mc2025_track1_092	c stat rec_card result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_092	c stat is_count result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_092	c stat gf2_route result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_092	c stat comp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_092	c stat latin_band result=refused phase=search t=0.000
+2025/track1/mc2025_track1_092	c stat ham_front result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_092	c stat perm_grid result=refused phase=shape t=0.001
+2025/track1/mc2025_track1_092	c stat lp_route result=refused phase=shape t=0.003
+2025/track1/mc2025_track1_092	c stat ccsp_route result=refused phase=shape t=0.000
+2025/track1/mc2025_track1_092	c stat wordbdd_route result=refused phase=search t=0.008
+2025/track1/mc2025_track1_092	c stat kcol_route result=answered phase=search t=2537.923
+2025/track1/mc2025_track1_092	c stat kcol_route answered=1
+2025/track1/mc2025_track1_092	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2025/track1/mc2025_track1_092	c stat counter peak_rss_mb=7 wall_s=2537.94
+2026/track1/081	c stat core pre_steps lazy (before pe_probe)
+2026/track1/081	c stat rec_card result=refused phase=shape t=0.000
+2026/track1/081	c stat is_count result=refused phase=shape t=0.000
+2026/track1/081	c stat gf2_route result=refused phase=shape t=0.001
+2026/track1/081	c stat comp_route result=refused phase=shape t=0.000
+2026/track1/081	c stat latin_band result=refused phase=search t=0.000
+2026/track1/081	c stat ham_front result=refused phase=shape t=0.000
+2026/track1/081	c stat perm_grid result=refused phase=shape t=0.001
+2026/track1/081	c stat lp_route result=refused phase=shape t=0.003
+2026/track1/081	c stat ccsp_route result=refused phase=shape t=0.000
+2026/track1/081	c stat wordbdd_route result=refused phase=search t=0.008
+2026/track1/081	c stat kcol_route result=answered phase=search t=2804.766
+2026/track1/081	c stat kcol_route answered=1
+2026/track1/081	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2026/track1/081	c stat counter peak_rss_mb=7 wall_s=2804.78
+2026/track1/036	c stat core pre_steps lazy (before pe_probe)
+2026/track1/036	c stat rec_card result=refused phase=shape t=0.000
+2026/track1/036	c stat is_count result=refused phase=shape t=0.001
+2026/track1/036	c stat gf2_route result=refused phase=shape t=0.001
+2026/track1/036	c stat comp_route result=refused phase=shape t=0.001
+2026/track1/036	c stat latin_band result=refused phase=search t=0.000
+2026/track1/036	c stat ham_front result=refused phase=shape t=0.000
+2026/track1/036	c stat perm_grid result=refused phase=shape t=0.001
+2026/track1/036	c stat lp_route result=refused phase=shape t=0.005
+2026/track1/036	c stat ccsp_route result=refused phase=shape t=0.000
+2026/track1/036	c stat wordbdd_route result=refused phase=search t=0.011
+2026/track1/036	c stat kcol_route result=answered phase=search t=1654.808
+2026/track1/036	c stat kcol_route answered=1
+2026/track1/036	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2026/track1/036	c stat counter peak_rss_mb=7 wall_s=1654.83
+2026/track1/083	c stat core pre_steps lazy (before pe_probe)
+2026/track1/083	c stat rec_card result=refused phase=shape t=0.000
+2026/track1/083	c stat is_count result=refused phase=shape t=0.000
+2026/track1/083	c stat gf2_route result=refused phase=shape t=0.001
+2026/track1/083	c stat comp_route result=refused phase=shape t=0.001
+2026/track1/083	c stat latin_band result=refused phase=search t=0.000
+2026/track1/083	c stat ham_front result=refused phase=shape t=0.000
+2026/track1/083	c stat perm_grid result=refused phase=shape t=0.001
+2026/track1/083	c stat lp_route result=refused phase=shape t=0.005
+2026/track1/083	c stat ccsp_route result=refused phase=shape t=0.000
+2026/track1/083	c stat wordbdd_route result=refused phase=search t=0.011
+2026/track1/083	c stat kcol_route result=answered phase=search t=1890.899
+2026/track1/083	c stat kcol_route answered=1
+2026/track1/083	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2026/track1/083	c stat counter peak_rss_mb=7 wall_s=1890.92
