@@ -202,12 +202,21 @@ jobs:
           ids=[x.strip() for x in "${{ inputs.ids }}".split(',') if x.strip()]
           if "${{ inputs.ids_file }}":
               ids+=[x.strip() for x in open(os.path.join('lists/ids',"${{ inputs.ids_file }}")).read().replace('\n',',').split(',') if x.strip()]
+          # 27.12: оба вида id — 2026/track1/NNN и 2026/track1/mc2026_track1_NNN, 2020/track1/NNN и …/mc2020_track1_NNN
+          def norm(x):
+              y,t,n=x.split('/')
+              if y=='2026': return f'2026/{t}/{n.split("_")[-1]}'
+              return x if n.startswith('mc') else f'{y}/{t}/mc{y}_{t}_{n}'
+          ids=[norm(x) for x in ids]
           if ids:
               # Явный список: берём ровно названные задачи, в том числе дубли (раньше дубль
               # молча выпадал — так терялись 2022 №101 и №113 у судьи). Дубль помечаем.
               byid={r['id']:r for r in full}
+              miss=[x for x in ids if x not in byid]
+              if miss:   # 27.12: незнакомая задача — прогон падает (раньше был зелёным и молча терял задачи 2026 года)
+                  print(f"::error title=Нет задачи::{len(miss)} нет в разметке v2.1: {' '.join(miss[:10])}"); raise SystemExit(1)
               for x in ids:
-                  if x not in byid: print(f"::error title=Нет задачи::{x} нет в разметке v2.1")
+                  if x not in byid: pass
                   elif byid[x].get('canonical',x)!=x: print(f"::notice title=Дубль::{x} = {byid[x]['canonical']} (та же формула), считаем как названо")
               allrows=[r for r in full if r['id'] in ids]
           else:
@@ -300,6 +309,16 @@ jobs:
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
           done
           mkdir -p full && cp ../parts/*.csv.full.* full/ 2>/dev/null || rmdir full
+          # Сторож (27.12): строк в итоге меньше, чем задач в списке, — прогон падает (итог всё равно выкладывается)
+          SHORT=0; IDS_IN='${{ inputs.ids }}' python3 - <<'PY' || SHORT=1
+          import csv, glob, os, sys
+          ids = {x.strip() for x in os.environ['IDS_IN'].replace(' ', ',').split(',') if x.strip()}
+          if not ids: sys.exit(0)
+          for f in glob.glob('*.csv'):
+              n = sum(1 for _ in csv.DictReader(open(f, newline='')))
+              if n < len(ids):
+                  print(f"::error title=Мало строк::{f}: {n} строк, а задач в списке {len(ids)} — прогон неполный"); sys.exit(1)
+          PY
           # Репозиторий публичный (решение владельца 16.12: минуты Actions бесплатны только здесь).
           # Поэтому наружу уходят только ответы и времена. Внутренняя телеметрия счётчиков
           # (имена маршрутов, их параметры, счётчики узлов и кэша) из публикуемых таблиц срезается,
@@ -373,6 +392,7 @@ jobs:
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
           git add . && git commit -qm "Стенд ${{ inputs.label }}: ${{ inputs.ref }}, ${{ inputs.timeout }} с, прогон ${{ github.run_id }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/stand-${{ inputs.label }}
+          if [ "${SHORT:-0}" = 1 ]; then echo "::error title=Сторож::итог выложен, но он неполный"; exit 1; fi
   # Сито (Сборщик 26.12): прогоны, поставленные роботом (GITHUB_TOKEN), не будят workflow_run — будим вручную
 
   collect:
@@ -402,6 +422,16 @@ jobs:
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
           done
           mkdir -p full && cp ../parts/*.csv.full.* full/ 2>/dev/null || rmdir full
+          # Сторож (27.12): строк в итоге меньше, чем задач в списке, — прогон падает (итог всё равно выкладывается)
+          SHORT=0; IDS_IN='${{ inputs.ids }}' python3 - <<'PY' || SHORT=1
+          import csv, glob, os, sys
+          ids = {x.strip() for x in os.environ['IDS_IN'].replace(' ', ',').split(',') if x.strip()}
+          if not ids: sys.exit(0)
+          for f in glob.glob('*.csv'):
+              n = sum(1 for _ in csv.DictReader(open(f, newline='')))
+              if n < len(ids):
+                  print(f"::error title=Мало строк::{f}: {n} строк, а задач в списке {len(ids)} — прогон неполный"); sys.exit(1)
+          PY
           # Репозиторий публичный (решение владельца 16.12: минуты Actions бесплатны только здесь).
           # Поэтому наружу уходят только ответы и времена. Внутренняя телеметрия счётчиков
           # (имена маршрутов, их параметры, счётчики узлов и кэша) из публикуемых таблиц срезается,
@@ -475,6 +505,7 @@ jobs:
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
           git add . && git commit -qm "Стенд ${{ inputs.label }}: ${{ inputs.ref }}, ${{ inputs.timeout }} с, прогон ${{ github.run_id }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results/stand-${{ inputs.label }}
+          if [ "${SHORT:-0}" = 1 ]; then echo "::error title=Сторож::итог выложен, но он неполный"; exit 1; fi
   # Сито (Сборщик 26.12): прогоны, поставленные роботом (GITHUB_TOKEN), не будят workflow_run — будим вручную
   wake-sieve:
     needs: collect
