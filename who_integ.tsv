@@ -1,0 +1,56 @@
+id	line
+2023/track1/mc2023_track1_058	c stat core pre_steps lazy (before pe_probe)
+2023/track1/mc2023_track1_058	c stat rec_card result=refused phase=shape t=0.001
+2023/track1/mc2023_track1_058	c stat is_count refused=k too large
+2023/track1/mc2023_track1_058	c stat is_count result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_058	c stat clique_soft result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_058	c stat gf2_route result=refused phase=shape t=0.001
+2023/track1/mc2023_track1_058	c stat comp_route result=refused phase=shape t=0.001
+2023/track1/mc2023_track1_058	c stat latin_band result=refused phase=search t=0.000
+2023/track1/mc2023_track1_058	c stat ham_front result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_058	c stat tot_route result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_058	c stat bad_route result=refused phase=shape t=0.000
+2023/track1/mc2023_track1_058	c stat perm_grid result=refused phase=shape t=0.001
+2023/track1/mc2023_track1_058	c stat lp_route result=answered phase=search t=3.595
+2023/track1/mc2023_track1_058	c stat lp_route answered=1
+2023/track1/mc2023_track1_058	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2023/track1/mc2023_track1_058	c stat counter peak_rss_mb=7 wall_s=3.60171
+2026/track1/031	c stat core pre_steps lazy (before pe_probe)
+2026/track1/031	c stat rec_card result=refused phase=shape t=0.005
+2026/track1/031	c stat is_count refused=k too large
+2026/track1/031	c stat is_count result=refused phase=shape t=0.004
+2026/track1/031	c stat clique_soft result=refused phase=shape t=0.000
+2026/track1/031	c stat gf2_route result=refused phase=shape t=0.010
+2026/track1/031	c stat comp_route result=refused phase=shape t=0.006
+2026/track1/031	c stat latin_band result=refused phase=search t=0.002
+2026/track1/031	c stat ham_front result=refused phase=shape t=0.000
+2026/track1/031	c stat tot_route result=refused phase=shape t=0.000
+2026/track1/031	c stat bad_route result=refused phase=shape t=0.000
+2026/track1/031	c stat perm_grid result=refused phase=shape t=0.004
+2026/track1/031	c stat lp_route result=refused phase=search t=0.034
+2026/track1/031	c stat ccsp_route result=refused phase=search t=0.199
+2026/track1/031	c stat wordbdd_route result=refused phase=search t=0.068
+2026/track1/031	c stat kcol_route result=refused phase=search t=0.049
+2026/track1/031	c stat sdnf result=refused phase=shape t=0.004
+2026/track1/031	c stat domain_lift result=answered phase=search t=0.402
+2026/track1/031	c stat domain_lift answered=1
+2026/track1/031	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2026/track1/031	c stat counter peak_rss_mb=20 wall_s=0.809504
+2026/track1/080	c stat core pre_steps lazy (before pe_probe)
+2026/track1/080	c stat rec_card result=refused phase=shape t=0.000
+2026/track1/080	c stat is_count result=refused phase=shape t=0.000
+2026/track1/080	c stat clique_soft result=refused phase=shape t=0.000
+2026/track1/080	c stat gf2_route result=refused phase=shape t=0.001
+2026/track1/080	c stat comp_route result=refused phase=shape t=0.001
+2026/track1/080	c stat latin_band result=refused phase=search t=0.000
+2026/track1/080	c stat ham_front result=refused phase=shape t=0.000
+2026/track1/080	c stat tot_route result=refused phase=shape t=0.000
+2026/track1/080	c stat bad_route result=refused phase=shape t=0.000
+2026/track1/080	c stat perm_grid result=refused phase=shape t=0.001
+2026/track1/080	c stat lp_route result=refused phase=shape t=0.004
+2026/track1/080	c stat ccsp_route result=refused phase=shape t=0.000
+2026/track1/080	c stat wordbdd_route result=refused phase=search t=0.005
+2026/track1/080	c stat kcol_route result=answered phase=search t=0.495
+2026/track1/080	c stat kcol_route answered=1
+2026/track1/080	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2026/track1/080	c stat counter peak_rss_mb=7 wall_s=0.510075
