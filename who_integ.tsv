@@ -1,0 +1,51 @@
+id	line
+2021/track1/mc2021_track1_183	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_183	c stat rec_card result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_183	c stat is_count result=refused phase=shape t=0.001
+2021/track1/mc2021_track1_183	c stat gf2_route result=refused phase=shape t=0.001
+2021/track1/mc2021_track1_183	c stat comp_route result=refused phase=shape t=0.001
+2021/track1/mc2021_track1_183	c stat latin_band result=refused phase=search t=0.000
+2021/track1/mc2021_track1_183	c stat ham_front result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_183	c stat perm_grid result=refused phase=shape t=0.001
+2021/track1/mc2021_track1_183	c stat lp_route result=refused phase=shape t=0.003
+2021/track1/mc2021_track1_183	c stat ccsp_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_183	c stat wordbdd_route result=refused phase=search t=0.009
+2021/track1/mc2021_track1_183	c stat kcol_route result=refused phase=search t=2880.066
+2021/track1/mc2021_track1_183	c stat sdnf result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_183	c stat domain_lift result=refused phase=search t=180.039
+2021/track1/mc2021_track1_183	c stat ie_branch result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_183	c stat gpt_color result=refused phase=shape t=0.00781524
+2021/track1/mc2021_track1_183	c stat gpt_pattern result=refused phase=shape t=0.00608672
+2021/track1/mc2021_track1_183	c stat gpt_triple result=refused phase=shape t=0.00555993
+2021/track1/mc2021_track1_183	c stat twosat_ord result=refused phase=shape t=0.001
+2021/track1/mc2021_track1_183	c stat hub result=refused phase=shape t=0.003
+2021/track1/mc2021_track1_183	c stat circ_enum result=refused phase=search t=0.001
+2021/track1/mc2021_track1_183	c stat padoa_direct result=refused phase=search t=60.099
+2021/track1/mc2021_track1_183	c stat circ_cut result=refused phase=search t=0.003
+2021/track1/mc2021_track1_183	c stat csp_count result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_183	c stat route_deadline reached=1
+2021/track1/mc2021_track1_192	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_192	c stat rec_card result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_192	c stat is_count result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_192	c stat gf2_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_192	c stat comp_route result=refused phase=shape t=0.001
+2021/track1/mc2021_track1_192	c stat latin_band result=refused phase=search t=0.000
+2021/track1/mc2021_track1_192	c stat ham_front result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_192	c stat perm_grid result=refused phase=shape t=0.001
+2021/track1/mc2021_track1_192	c stat lp_route result=refused phase=shape t=0.003
+2021/track1/mc2021_track1_192	c stat ccsp_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_192	c stat wordbdd_route result=refused phase=search t=0.007
+2021/track1/mc2021_track1_192	c stat kcol_route result=refused phase=search t=2880.213
+2021/track1/mc2021_track1_192	c stat sdnf result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_192	c stat domain_lift result=refused phase=search t=180.079
+2021/track1/mc2021_track1_192	c stat ie_branch result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_192	c stat gpt_color result=refused phase=shape t=0.0226524
+2021/track1/mc2021_track1_192	c stat gpt_pattern result=refused phase=shape t=0.021339
+2021/track1/mc2021_track1_192	c stat gpt_triple result=refused phase=shape t=0.0212709
+2021/track1/mc2021_track1_192	c stat twosat_ord result=refused phase=shape t=0.001
+2021/track1/mc2021_track1_192	c stat hub result=refused phase=shape t=0.002
+2021/track1/mc2021_track1_192	c stat circ_enum result=refused phase=search t=0.000
+2021/track1/mc2021_track1_192	c stat padoa_direct result=refused phase=search t=60.079
+2021/track1/mc2021_track1_192	c stat circ_cut result=refused phase=search t=0.002
+2021/track1/mc2021_track1_192	c stat csp_count result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_192	c stat route_deadline reached=1
