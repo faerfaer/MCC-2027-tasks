@@ -1,0 +1,56 @@
+integration27 3749e8bc4609220d317d0dc5494b488eafb88ef196a50c80d4aadf91ab5bace7
+engine2_add 778ae644b59e0e0bf77ddf221272385daa2561eed0cd017948e804774b959fa8
+lp2txt f88d7c75fe48d67a8a52a1c51aef882d99ee1bea9c729b46a8ab59b83a997ff3
+bpc10 c5de0fa6b0d4279159e1b3a1d34ce3245e2e939dc4fa9a486734f84da2b04a2f
+ccsp 88d384b50ffd6c8ec7e2ddd51eac4ce870859d0c82d43abb2c7d1d5aa1485aec
+wordbdd fa5d0f8633de255e29b6bb1c8362bac6d2f74ed3e7b877f3a44ce032daeeb139
+kcolc bcc8bf110f629d1abeccbae771916197a39fce2dff69fff0c23940c9bd43b630
+SUBMIT_KEYS f7b894fb0af5e215e9a7981f3de9a07f0b4829ad1ff335ecf60516b280e435b8
+run.sh 1396e21859a4bd59e0e09bb1c9a9af564a659ff0fd6a708c92a811e65a142e86
+1. воспроизводимость: две сборки побайтно равны
+== integration27
+tzcnt (= rep bsf): 859 в 228 функциях — поведение на нуле проверяет SDE -snb
+вне разрешённого инструкций новее Sandy Bridge нет
+== engine2_add
+tzcnt (= rep bsf): 405 в 56 функциях — поведение на нуле проверяет SDE -snb
+вне разрешённого инструкций новее Sandy Bridge нет
+== lp2txt
+tzcnt (= rep bsf): 372 в 51 функциях — поведение на нуле проверяет SDE -snb
+вне разрешённого инструкций новее Sandy Bridge нет
+== bpc10
+tzcnt (= rep bsf): 323 в 46 функциях — поведение на нуле проверяет SDE -snb
+вне разрешённого инструкций новее Sandy Bridge нет
+== ccsp
+tzcnt (= rep bsf): 309 в 41 функциях — поведение на нуле проверяет SDE -snb
+вне разрешённого инструкций новее Sandy Bridge нет
+== wordbdd
+tzcnt (= rep bsf): 372 в 51 функциях — поведение на нуле проверяет SDE -snb
+вне разрешённого инструкций новее Sandy Bridge нет
+== kcolc
+tzcnt (= rep bsf): 383 в 56 функциях — поведение на нуле проверяет SDE -snb
+вне разрешённого инструкций новее Sandy Bridge нет
+pkg/SUBMIT_KEYS:   ASCII text
+pkg/bpc10:         ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=7a148471aa7b1cf1721dea466bd877e391817ac6
+pkg/ccsp:          ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=a638756ab6fd7c1758be83c65b30f793380a1a87
+pkg/engine2_add:   ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=c0c33019d7a2dec3e060fe4eb1e43f9d0fab985b
+pkg/integration27: ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=20ea343b2ae060f11bf2bbd512c54a606caf3fe9
+pkg/kcolc:         ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=667c3c1eb1ebc0016980d4fc94d33c46d1d15845
+pkg/lp2txt:        ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=2b071357be796ee2a3c331a7e4d6d98e57a311a4
+pkg/run.sh:        POSIX shell script, Unicode text, UTF-8 text executable
+pkg/wordbdd:       ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=f5178dd137db61b66b4e12c9263506cc74f059e3
+случаев 31; неверных 0; отказов при известном ответе 2
+ok: все задачи refs.txt
+== ubuntu:20.04
+ok: все задачи refs8.txt
+== debian:11
+ok: все задачи refs8.txt
+== rockylinux:8
+ok: все задачи refs8.txt
+== alpine:3.19
+ok: все задачи refs8.txt
+ok: все задачи refs8.txt
+4б. образ SoSy Lab registry.gitlab.com/sosy-lab/benchmarking/competition-scripts/user:latest: ok
+ok: все задачи refs8.txt
+run: вывод после SIGTERM — ok; осталось процессов 0
+7. runsolver: пакета нет — не проверено
+8. SDE: не скачан или хеш не совпал — не проверено

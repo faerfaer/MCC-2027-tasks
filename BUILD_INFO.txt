@@ -1,0 +1,5 @@
+MCC 27 — подача cp-s08
+MCC-2027 2e042067568f50872d2fc34096e16257a0510bb1
+прогон 52008325218
+g++ 13.3.0
+сборка kernel/build_competition.sh, статическая, без -march=native
