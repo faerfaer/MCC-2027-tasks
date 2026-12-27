@@ -42,6 +42,9 @@ on:
       machines:
         description: "Машин на прогон (всего на все счётчики). Частей на счётчик = min(10, machines / счётчиков)"
         default: "20"
+      closed:
+        description: "1 — закрытый набор (Контроль 27.12): в ветку итога идёт только report.md с итогами, без номеров задач и построчных файлов"
+        default: "0"
 
 concurrency:
   group: widestand
@@ -419,7 +422,14 @@ jobs:
         if: always()
         run: |
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
-          mkdir -p stand/wide/results && cp out/* stand/wide/results/ 2>/dev/null || true
+          mkdir -p stand/wide/results
+          if [ "${{ inputs.closed }}" = "1" ]; then
+            # закрытый набор: наружу только итоги; строки с номерами задач вычищаются, построчные файлы остаются в артефактах прогона (3 дня)
+            grep -v -E '^  - |с проекцией' out/report.md > stand/wide/results/report.md 2>/dev/null || true
+            echo "- закрытый набор: построчных итогов в ветке нет" >> stand/wide/results/report.md
+          else
+            cp out/* stand/wide/results/ 2>/dev/null || true
+          fi
           git add stand/wide/results && git commit -qm "Н-40: итог прогона по широкому набору ${{ inputs.label }}" || true
           RL="${{ inputs.run_label }}"; [ -n "$RL" ] || RL="${{ inputs.label }}-${{ github.run_id }}"
           B="results/wide-$RL"
