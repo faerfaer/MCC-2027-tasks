@@ -240,6 +240,14 @@ jobs:
         with:
           name: wide-tasks
           path: sel
+      - uses: actions/checkout@v4
+        if: steps.need.outputs.go == '1'
+        with:
+          repository: faerfaer/MCC-2027
+          ref: main
+          token: ${{ secrets.MCC_READ }}
+          path: runner
+          sparse-checkout: stand
       - name: Сборка
         if: steps.need.outputs.go == '1' && matrix.solver != 'ganak'
         working-directory: mcc
@@ -301,8 +309,22 @@ jobs:
             ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
           esac
           if [ "${{ inputs.cgroup }}" = 1 ]; then MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))"); export CGRUN_CMD="${CMD//\{file\}/@FILE@}"; CMD="python3 $PWD/tasks/.github/ci/cgrun.py --mem-mb $MB --peaks $PWD/peak_${{ matrix.solver }}_${{ matrix.part }}.tsv --tag {file} --env-cmd"; fi
-          python3 mcc/stand/run.py --cmd "$CMD" --tasks shard.csv --root sel --timeout ${{ inputs.timeout }} \
-            --mem-gib ${{ inputs.mem }} --jobs 2 --out part_${{ matrix.solver }}_${{ matrix.part }}.csv 2> run.log || true
+          # 27.12: прогонщик — из main MCC-2027 (runner/), не из проверяемой ветки: мягкий стоп TERM → 5 с → KILL и полный stderr
+          RUN=runner/stand/run.py; [ -f "$RUN" ] || RUN=mcc/stand/run.py
+          EXTRA_RUN=""; grep -q -- '--term-grace' "$RUN" && EXTRA_RUN="--term-grace 5 --stderr-dir errs"
+          python3 "$RUN" --cmd "$CMD" --tasks shard.csv --root sel --timeout ${{ inputs.timeout }} \
+            --mem-gib ${{ inputs.mem }} --jobs 2 --out part_${{ matrix.solver }}_${{ matrix.part }}.csv $EXTRA_RUN 2> run.log || true
+          # служебные строки ядра (без чисел решений): «c stat core …» и «c engine2 …» — для карты ядра (Замглавкома)
+          python3 - <<'PY' > stats_${{ matrix.solver }}_${{ matrix.part }}.tsv
+          import glob, lzma, os
+          print('id\tline')
+          for f in sorted(glob.glob('errs/*.err.xz')):
+              i = os.path.basename(f)[:-7].replace('__', '/')
+              for l in lzma.open(f, 'rt', errors='replace'):
+                  if l.startswith('c stat core') or l.startswith('c engine2 ') or l.startswith('c stat '):
+                      print(i + '\t' + l.rstrip('\n').replace('\t', ' '))
+          PY
+          echo "служебных строк: $(($(wc -l < stats_${{ matrix.solver }}_${{ matrix.part }}.tsv) - 1))"
           tail -2 run.log
           # Падение самого стенда — ошибка задания, а не «0 решено» (17.12 так прошёл пустой прогон 50085444901)
           if grep -q Traceback run.log || [ ! -s part_${{ matrix.solver }}_${{ matrix.part }}.csv ]; then
@@ -316,6 +338,7 @@ jobs:
           path: |
             part_${{ matrix.solver }}_${{ matrix.part }}.csv
             peak_${{ matrix.solver }}_${{ matrix.part }}.tsv
+            stats_${{ matrix.solver }}_${{ matrix.part }}.tsv
 
   collect:
     permissions:
@@ -348,6 +371,11 @@ jobs:
               s=os.path.basename(f).split('_')[1]
               for r in csv.DictReader(open(f,newline='')):
                   res.setdefault(s,{})[r['id']]=r
+          # служебные строки ядра (c stat core / c engine2) — по счётчикам, для карты ядра (27.12)
+          for sv in sorted({os.path.basename(f).split('_')[1] for f in glob.glob('parts/stats_*.tsv')}):
+              with open(f'out/core_stats_{sv}.tsv', 'w') as o:
+                  o.write('id\tline\n')
+                  for f in sorted(glob.glob(f'parts/stats_{sv}_*.tsv')): o.writelines(open(f).readlines()[1:])
           # наружу — без телеметрии (репозиторий публичный)
           for s,d in res.items():
               pk={}
