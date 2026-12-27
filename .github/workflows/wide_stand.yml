@@ -193,7 +193,7 @@ jobs:
         run: |
           python3 - <<'PYX'
           import json, os, sys
-          ok = ['lisa', 'integ', 'ganak']
+          ok = ['lisa', 'integ', 'ganak', 'e2']   # e2 — голое ядро engine2_add без маршрутов (Сборщик 27.12; ключи — kernel/engine2/E2BARE_KEYS)
           sv = [s.strip() for s in os.environ['SOLVERS'].split(',') if s.strip()]
           bad = [s for s in sv if s not in ok]
           for b in bad: print(f"::error title=Нет счётчика::{b}")
@@ -294,6 +294,10 @@ jobs:
           case "${{ matrix.solver }}" in
             lisa)  CMD="mcc/build/lisa27 {file} --time-limit ${{ inputs.timeout }} ${{ inputs.extra }}" ;;
             integ) CMD="mcc/build/integration27 {file} --time-limit ${{ inputs.timeout }} ${{ inputs.extra }}" ;;
+            e2)    [ -x mcc/build/engine2_add ] || { echo "::error title=e2::engine2_add не собран"; exit 1; }
+                   EK="--mem-mb 7000 --stats --sup-growth 3 --sup-both 400 --sup-both-share 0.5"; [ -s mcc/kernel/engine2/E2BARE_KEYS ] && EK="$(cat mcc/kernel/engine2/E2BARE_KEYS)"
+                   echo "e2: голое ядро, ключи: $EK ${{ inputs.extra }}"
+                   CMD="mcc/build/engine2_add {file} --time-limit ${{ inputs.timeout }} $EK ${{ inputs.extra }}" ;;
             ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
           esac
           if [ "${{ inputs.cgroup }}" = 1 ]; then MB=$(python3 -c "print(int(float('${{ inputs.mem }}')*1024))"); export CGRUN_CMD="${CMD//\{file\}/@FILE@}"; CMD="python3 $PWD/tasks/.github/ci/cgrun.py --mem-mb $MB --peaks $PWD/peak_${{ matrix.solver }}_${{ matrix.part }}.tsv --tag {file} --env-cmd"; fi
@@ -360,17 +364,17 @@ jobs:
               print("::error title=Пусто::ни одного результата — прогон не состоялся"); raise SystemExit(1)
           def solved(s): return {k for k,v in res.get(s,{}).items() if v['result']=='SOLVED'}
           proj={r['short']:r['kind'] for r in csv.DictReader(open('sel/proj.csv'))} if os.path.exists('sel/proj.csv') else {}
-          L,I,G = solved('lisa'), solved('integ'), solved('ganak')
-          ours = L|I
+          L,I,G,E = solved('lisa'), solved('integ'), solved('ganak'), solved('e2')
+          ours = L|I|E
           Gm = G - set(proj)                        # Ganak на задачах с проекцией считал другое — в сравнение не берём
           cnt = lambda s,k: res[s][k]['count'].strip()
           # 18.12: расхождение — только между двумя SOLVED-ответами (раньше брался ответ Лизы и при её тайм-ауте)
-          bad=[(k,s) for s in ('lisa','integ') for k in (solved(s)&Gm) if cnt(s,k)!=cnt('ganak',k)]
+          bad=[(k,s) for s in ('lisa','integ','e2') for k in (solved(s)&Gm) if cnt(s,k)!=cnt('ganak',k)]
           li=[k for k in L&I if cnt('lisa',k)!=cnt('integ',k)]
           with open('out/report.md','w') as f:
               f.write("# Н-40: прогон по широкому набору (НЕ метрика зачёта)\n\n")
               f.write(f"- задач в наборе: **{len(set().union(*[set(d) for d in res.values()]) if res else [])}**\n")
-              f.write(f"- Лиза: **{len(L)}** · Интеграция: **{len(I)}** · вместе: **{len(ours)}** · Ganak: **{len(G)}**\n")
+              f.write(f"- Лиза: **{len(L)}** · Интеграция: **{len(I)}** · Ядро (e2): **{len(E)}** · вместе: **{len(ours)}** · Ganak: **{len(G)}**\n")
               f.write(f"- **расхождений с Ganak: {len(bad)}** (сравниваются только два SOLVED-ответа) · **Лиза ≠ Интеграция: {len(li)}**\n")
               for k,s in bad[:20]: f.write(f"  - РАСХОЖДЕНИЕ {k} ({s} {cnt(s,k)} / Ganak {cnt('ganak',k)})\n")
               for k in li[:20]: f.write(f"  - ЛИЗА≠ИНТЕГРАЦИЯ {k}\n")

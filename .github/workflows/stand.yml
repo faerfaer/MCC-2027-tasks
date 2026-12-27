@@ -79,7 +79,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, sys
-          ok = ['lisa', 'integ', 'pkg', 'ganak', 'ganakp1', 'd4', 'supganak', 'supganakshow', 'supd4', 'supcert', 'supwcert', 'gptcp09']
+          ok = ['lisa', 'integ', 'pkg', 'e2', 'ganak', 'ganakp1', 'd4', 'supganak', 'supganakshow', 'supd4', 'supcert', 'supwcert', 'gptcp09']
           sv = [s.strip() for s in os.environ['SOLVERS'].split(',') if s.strip()]
           bad = [s for s in sv if s not in ok]
           for b in bad: print(f"::error title=Нет счётчика::{b}")
@@ -141,7 +141,7 @@ jobs:
           token: ${{ secrets.MCC_READ }}
           path: mcc
       - uses: actions/checkout@v4
-        if: steps.need.outputs.go == '1' && matrix.solver != 'lisa' && matrix.solver != 'integ' && matrix.solver != 'pkg' && matrix.solver != 'supcert' && matrix.solver != 'supwcert' && matrix.solver != 'gptcp09'
+        if: steps.need.outputs.go == '1' && matrix.solver != 'lisa' && matrix.solver != 'integ' && matrix.solver != 'pkg' && matrix.solver != 'e2' && matrix.solver != 'supcert' && matrix.solver != 'supwcert' && matrix.solver != 'gptcp09'
         with:
           repository: faerfaer/MCC-2027
           ref: bin/${{ (matrix.solver == 'ganak' || matrix.solver == 'ganakp1' || matrix.solver == 'supganak' || matrix.solver == 'supganakshow') && 'ganak' || 'd4' }}
@@ -156,7 +156,7 @@ jobs:
           sudo apt-get install -y -qq libboost-dev >/dev/null 2>&1
           if (cd gpt_cp09/src && bash BUILD_CP09.sh) >/tmp/gpt.log 2>&1; then sha256sum gpt_cp09/src/UNIFIED/bin/addams; else echo "::error title=Сборка CP09::не собрано (журнал не выводится)"; exit 1; fi
       - name: Сборка
-        if: steps.need.outputs.go == '1' && (matrix.solver == 'lisa' || matrix.solver == 'integ')
+        if: steps.need.outputs.go == '1' && (matrix.solver == 'lisa' || matrix.solver == 'integ' || matrix.solver == 'e2')
         working-directory: mcc
         run: |
           (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
@@ -223,6 +223,8 @@ jobs:
           case "${{ matrix.solver }}" in
             lisa)  CMD="mcc/build/lisa27 {file} $XK" ;;
             integ) CMD="mcc/build/integration27 {file} $XK" ;;
+            e2)    EK="--mem-mb 7000 --stats --sup-growth 3 --sup-both 400 --sup-both-share 0.5"; [ -s mcc/kernel/engine2/E2BARE_KEYS ] && EK="$(cat mcc/kernel/engine2/E2BARE_KEYS)"
+                   CMD="mcc/build/engine2_add {file} $EK $XK" ;;
             # пакет: строка ключей не принимается (она в SUBMIT_KEYS); срок = timeout − 10 с, как у прогонов стенда
             pkg)   [ -z "$XK" ] || { echo "::error title=Ключи::pkg ключей не принимает"; exit 1; }; CMD="env MCC_TIME_LIMIT=$(( ${{ inputs.timeout }} - 10 )) mcc/run.sh {file}" ;;
             ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
@@ -292,7 +294,7 @@ jobs:
           RESULT_SALT: ${{ secrets.RESULT_SALT }}
         run: |
           rm -rf out && mkdir out && cd out
-          for s in lisa integ pkg ganak ganakp1 d4 supganak supganakshow supd4 supcert supwcert gptcp09; do
+          for s in lisa integ pkg e2 ganak ganakp1 d4 supganak supganakshow supd4 supcert supwcert gptcp09; do
             ls ../parts/${s}_*.csv >/dev/null 2>&1 || continue
             f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
@@ -394,7 +396,7 @@ jobs:
         run: |
           if git clone -q --depth 1 -b results/stand-${{ inputs.label }} "https://github.com/${{ github.repository }}" chk 2>/dev/null && grep -q "^прогон ${{ github.run_id }}$" chk/RUN.txt; then echo "итог уже выложила последняя часть"; exit 0; fi
           mkdir out && cd out
-          for s in lisa integ pkg ganak ganakp1 d4 supganak supganakshow supd4 supcert supwcert gptcp09; do
+          for s in lisa integ pkg e2 ganak ganakp1 d4 supganak supganakshow supd4 supcert supwcert gptcp09; do
             ls ../parts/${s}_*.csv >/dev/null 2>&1 || continue
             f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
