@@ -189,6 +189,15 @@ jobs:
       matrix: ${{ steps.m.outputs.matrix }}
       parts: ${{ steps.m.outputs.parts }}
     steps:
+      - name: Заслон закрытого набора
+        env: { CL: "${{ inputs.closed }}", IDF: "${{ inputs.ids_file }}", IDS: "${{ inputs.ids }}" }
+        run: |
+          # Контроль 28.12: списки wide200* и closed* гоняются только с closed=1; номера в поле ids видны всем — только файлом
+          case "$IDF" in wide200*|closed*) [ "$CL" = 1 ] || { echo "::error title=Закрытый набор::этот список — только с closed=1"; exit 1; } ;; esac
+          if [ "$CL" = 1 ]; then
+            [ -z "$IDS" ] || { echo "::error title=Закрытый набор::ids не заполнять, список — только через ids_file"; exit 1; }
+            [ -n "$IDF" ] || { echo "::error title=Закрытый набор::нужен ids_file"; exit 1; }
+          fi
       - id: m
         env:
           SOLVERS: ${{ inputs.solvers }}
@@ -328,22 +337,38 @@ jobs:
                       print(i + '\t' + l.rstrip('\n').replace('\t', ' '))
           PY
           echo "служебных строк: $(($(wc -l < stats_${{ matrix.solver }}_${{ matrix.part }}.tsv) - 1))"
-          tail -2 run.log
+          if [ "${{ inputs.closed }}" = 1 ]; then echo "закрытый набор: журнал прогонщика не печатается"; else tail -2 run.log; fi
           # Падение самого стенда — ошибка задания, а не «0 решено» (17.12 так прошёл пустой прогон 50085444901)
           if grep -q Traceback run.log || [ ! -s part_${{ matrix.solver }}_${{ matrix.part }}.csv ]; then
-            tail -20 run.log; echo "::error title=Стенд::run.py упал или не дал строк"; exit 1; fi
+            if [ "${{ inputs.closed }}" = 1 ]; then grep -A15 Traceback run.log | sed -E 's#20[0-9]{2}/wide/w[0-9]+#<задача>#g; s#w[0-9]{4}#<задача>#g' | tail -20 || true; else tail -20 run.log; fi
+            echo "::error title=Стенд::run.py упал или не дал строк"; exit 1; fi
           grep -c 'нет файла для' run.log && echo "::warning title=Нет файла::$(grep -c 'нет файла для' run.log) задач не найдено" || true
       - name: Числа части — скрыть до выгрузки (RESULT_SALT)
         if: steps.need.outputs.go == '1'
         env:
           RESULT_SALT: ${{ secrets.RESULT_SALT }}
         run: python3 tasks/.github/ci/hide_counts.py part_${{ matrix.solver }}_${{ matrix.part }}.csv
+      - name: Закрытый набор — запечатать часть до выгрузки
+        if: steps.need.outputs.go == '1' && inputs.closed == '1'
+        env:
+          RESULT_SALT: ${{ secrets.RESULT_SALT }}
+        run: |
+          # Артефакты публичного репозитория может скачать любой вошедший в GitHub: номера и статусы — только шифром (Контроль 28.12)
+          [ -n "$RESULT_SALT" ] || { echo "::error title=Закрытый набор::нет секрета — часть не выгружаю"; rm -f part_* peak_* stats_*; exit 1; }
+          T="${{ matrix.solver }}_${{ matrix.part }}"
+          a=$(($(wc -l < shard.csv) - 1)); echo "$a" > want_$T.txt
+          tar -cf closed_$T.tar $(ls part_$T.csv peak_$T.tsv stats_$T.tsv want_$T.txt 2>/dev/null)
+          export SEAL="closed:$RESULT_SALT"
+          openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:SEAL -in closed_$T.tar -out closed_$T.tar.enc
+          rm -f closed_$T.tar part_* peak_* stats_* want_*
+          echo "часть запечатана"
       - uses: actions/upload-artifact@v4
         if: steps.need.outputs.go == '1'
         with:
           retention-days: 1
           name: wide-${{ matrix.solver }}-${{ matrix.part }}
           path: |
+            closed_${{ matrix.solver }}_${{ matrix.part }}.tar.enc
             part_${{ matrix.solver }}_${{ matrix.part }}.csv
             part_${{ matrix.solver }}_${{ matrix.part }}.csv.full.*
             peak_${{ matrix.solver }}_${{ matrix.part }}.tsv
@@ -352,8 +377,8 @@ jobs:
   collect:
     permissions:
       contents: write
-    needs: run
-    if: always()
+    needs: [plan, run]
+    if: always() && needs.plan.result == 'success'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -369,6 +394,14 @@ jobs:
         with:
           name: wide-proj
           path: sel
+      - name: Закрытый набор — вскрыть части (только на этой машине)
+        if: inputs.closed == '1'
+        env:
+          RESULT_SALT: ${{ secrets.RESULT_SALT }}
+        run: |
+          export SEAL="closed:$RESULT_SALT"
+          for f in parts/closed_*.tar.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:SEAL -in "$f" -out t.tar && tar -xf t.tar -C parts && rm -f t.tar; done
+          echo "частей вскрыто: $(ls parts/part_*.csv | wc -l)"
       - name: Свести и сравнить
         run: |
           mkdir -p out
@@ -390,6 +423,10 @@ jobs:
           for sv, d in res.items():
               if want and len(d) < len(want):
                   print(f'::error title=Мало строк::{sv}: строк {len(d)}, задач в списке {len(want)} — прогон неполный'); open('out/SHORT.txt', 'a').write(sv + '\n')
+          for sv, d in res.items():      # закрытый набор: сколько задач было в долях (want_*.txt), столько строк и должно прийти
+              ws = [int(open(f).read()) for f in glob.glob(f'parts/want_{sv}_*.txt')]
+              if ws and (len(ws) != int('${{ needs.plan.outputs.parts }}' or 0) or len(d) < sum(ws)):
+                  print(f'::error title=Мало строк::{sv}: строк {len(d)}, в долях {sum(ws)}, частей {len(ws)} — прогон неполный'); open('out/SHORT.txt', 'a').write(sv + '\n')
           # наружу — без телеметрии (репозиторий публичный)
           for s,d in res.items():
               pk={}
@@ -426,7 +463,10 @@ jobs:
                           + ", ".join(sorted(proj)[:30]) + ("…" if len(proj)>30 else "") + "\n")
           import shutil
           if os.path.exists('sel/proj.csv'): shutil.copy('sel/proj.csv','out/proj.csv')
-          print(open('out/report.md').read())
+          import re
+          t = open('out/report.md').read()
+          if '${{ inputs.closed }}' == '1': t = '\n'.join(l for l in t.split('\n') if not re.search(r'^  - |с проекцией|w\d{4}', l))
+          print(t)
           if bad or li: print("::error title=Расхождение::числа разошлись — стоп и владельцу"); raise SystemExit(1)
           PY
       - name: Ветка с итогом
@@ -435,7 +475,7 @@ jobs:
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
           mkdir -p stand/wide/results
           if [ "${{ inputs.closed }}" = "1" ]; then
-            # закрытый набор: наружу только итоги; строки с номерами задач вычищаются, построчные файлы остаются в артефактах прогона (3 дня)
+            # закрытый набор: наружу только итоги; строки с номерами задач вычищаются, построчные файлы — только шифром в артефактах (сутки)
             grep -v -E '^  - |с проекцией' out/report.md > stand/wide/results/report.md 2>/dev/null || true
             echo "- закрытый набор: построчных итогов в ветке нет" >> stand/wide/results/report.md
           else
