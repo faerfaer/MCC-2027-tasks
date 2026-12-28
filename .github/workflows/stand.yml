@@ -346,10 +346,17 @@ jobs:
               bad = sum(1 for r in csv.DictReader(open(f, newline='')) if r.get('ref_eq') == 'НЕТ')
               if bad: print(f"::error title=Эталон::{f}: ref_eq = НЕТ у {bad} задач — число не равно эталону (stand/refs)")
           if not ids: sys.exit(0)
+          def nid(i):
+              import re
+              m = re.match(r'(\d{4})/track1/(?:mc\d{4}_track1_)?(\d+)$', i.strip()); return (m[1], int(m[2])) if m else i.strip()
+          short = False
           for f in glob.glob('*.csv'):
-              n = sum(1 for _ in csv.DictReader(open(f, newline='')))
-              if n < len(ids):
-                  print(f"::error title=Мало строк::{f}: {n} строк, а задач в списке {len(ids)} — прогон неполный"); sys.exit(1)
+              got = {nid(r['id']) for r in csv.DictReader(open(f, newline=''))}
+              miss = sorted(i for i in ids if nid(i) not in got)
+              if miss:
+                  print(f"::error title=Мало строк::{f}: строк {len(got)}, задач в списке {len(ids)}, без строки {len(miss)} — прогон неполный")
+                  open('MISSING.txt', 'a').write(f"{f}: без строки {len(miss)}: {','.join(miss)}\n"); short = True
+          sys.exit(1 if short else 0)
           PY
           # Репозиторий публичный (решение владельца 16.12: минуты Actions бесплатны только здесь).
           # Поэтому наружу уходят только ответы и времена. Внутренняя телеметрия счётчиков
@@ -400,6 +407,8 @@ jobs:
           printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nфлаги %s\nлимит %s с, %s ГиБ, по %s задачи на машине, %s машин, задачи: %s\n' \
             "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.extra }}" "${{ inputs.timeout }}" "${{ inputs.mem }}" "${{ inputs.jobs }}" "${{ inputs.machines }}" "${{ inputs.ids }} ${{ inputs.ids_file }}" > RUN.txt
           echo "перемешивание: ${{ inputs.shuffle || 'нет' }}" >> RUN.txt
+          # Сторож (28.12, урок n10-3): неполнота пишется в RUN.txt — collect и разборы её видят
+          if [ "${SHORT:-0}" = 1 ]; then echo "НЕПОЛНЫЙ: $(cat MISSING.txt 2>/dev/null | cut -c1-300 | tr '\n' ' ')" >> RUN.txt; fi
           # Срок (правило 26.12 10:53, Сборщик): «опоздание» = время конца − заявленный срок; ответ позже срока не засчитывается
           EXTRA='${{ inputs.extra }}' TOUT='${{ inputs.timeout }}' python3 - <<'PY' | tee -a RUN.txt "$GITHUB_STEP_SUMMARY"
           import csv, glob, os, re
@@ -446,7 +455,7 @@ jobs:
         env:
           RESULT_SALT: ${{ secrets.RESULT_SALT }}
         run: |
-          if git clone -q --depth 1 -b results/stand-${{ inputs.label }} "https://github.com/${{ github.repository }}" chk 2>/dev/null && grep -q "^прогон ${{ github.run_id }}$" chk/RUN.txt; then echo "итог уже выложила последняя часть"; exit 0; fi
+          if git clone -q --depth 1 -b results/stand-${{ inputs.label }} "https://github.com/${{ github.repository }}" chk 2>/dev/null && grep -q "^прогон ${{ github.run_id }}$" chk/RUN.txt; then echo "итог уже выложила последняя часть"; if grep -q "^НЕПОЛНЫЙ" chk/RUN.txt; then grep "^НЕПОЛНЫЙ" chk/RUN.txt; echo "::error title=Сторож::итог выложен, но он неполный (выложила часть, которая сама кончилась не успехом)"; exit 1; fi; exit 0; fi
           mkdir out && cd out
           for s in lisa integ pkg e2 ganak ganakp1 d4 supganak supganakshow supd4 supcert supwcert gptcp09; do
             ls ../parts/${s}_*.csv >/dev/null 2>&1 || continue
@@ -463,10 +472,17 @@ jobs:
               bad = sum(1 for r in csv.DictReader(open(f, newline='')) if r.get('ref_eq') == 'НЕТ')
               if bad: print(f"::error title=Эталон::{f}: ref_eq = НЕТ у {bad} задач — число не равно эталону (stand/refs)")
           if not ids: sys.exit(0)
+          def nid(i):
+              import re
+              m = re.match(r'(\d{4})/track1/(?:mc\d{4}_track1_)?(\d+)$', i.strip()); return (m[1], int(m[2])) if m else i.strip()
+          short = False
           for f in glob.glob('*.csv'):
-              n = sum(1 for _ in csv.DictReader(open(f, newline='')))
-              if n < len(ids):
-                  print(f"::error title=Мало строк::{f}: {n} строк, а задач в списке {len(ids)} — прогон неполный"); sys.exit(1)
+              got = {nid(r['id']) for r in csv.DictReader(open(f, newline=''))}
+              miss = sorted(i for i in ids if nid(i) not in got)
+              if miss:
+                  print(f"::error title=Мало строк::{f}: строк {len(got)}, задач в списке {len(ids)}, без строки {len(miss)} — прогон неполный")
+                  open('MISSING.txt', 'a').write(f"{f}: без строки {len(miss)}: {','.join(miss)}\n"); short = True
+          sys.exit(1 if short else 0)
           PY
           # Репозиторий публичный (решение владельца 16.12: минуты Actions бесплатны только здесь).
           # Поэтому наружу уходят только ответы и времена. Внутренняя телеметрия счётчиков
@@ -517,6 +533,8 @@ jobs:
           printf 'прогон %s\nMCC-2027 %s\nсчётчики %s\nфлаги %s\nлимит %s с, %s ГиБ, по %s задачи на машине, %s машин, задачи: %s\n' \
             "${{ github.run_id }}" "${{ inputs.ref }}" "${{ inputs.solvers }}" "${{ inputs.extra }}" "${{ inputs.timeout }}" "${{ inputs.mem }}" "${{ inputs.jobs }}" "${{ inputs.machines }}" "${{ inputs.ids }} ${{ inputs.ids_file }}" > RUN.txt
           echo "перемешивание: ${{ inputs.shuffle || 'нет' }}" >> RUN.txt
+          # Сторож (28.12, урок n10-3): неполнота пишется в RUN.txt — collect и разборы её видят
+          if [ "${SHORT:-0}" = 1 ]; then echo "НЕПОЛНЫЙ: $(cat MISSING.txt 2>/dev/null | cut -c1-300 | tr '\n' ' ')" >> RUN.txt; fi
           # Срок (правило 26.12 10:53, Сборщик): «опоздание» = время конца − заявленный срок; ответ позже срока не засчитывается
           EXTRA='${{ inputs.extra }}' TOUT='${{ inputs.timeout }}' python3 - <<'PY' | tee -a RUN.txt "$GITHUB_STEP_SUMMARY"
           import csv, glob, os, re
