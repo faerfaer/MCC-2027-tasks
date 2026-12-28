@@ -37,12 +37,12 @@ jobs:
           [ -n "${{ inputs.ids_file }}${{ inputs.ids }}" ] || { echo "::error::нужен ids_file или ids"; exit 1; }
           i=0; : > PLAN.txt
           echo "" > sets.txt; echo "$KEYS" | tr ';' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^$' >> sets.txt || true
-          TO="${{ inputs.timeout }}"; MEM="${{ inputs.mem }}"; JB="${{ inputs.jobs }}"; NOTE=""
-          if [ "${{ inputs.full }}" = 1 ]; then TO=3600; JB=1; MEM=14; NOTE="full=1: соревновательные условия — 3 600 с, один процесс на машину, память 14 ГиБ (машина стенда 16 ГБ; соревнование — 32 ГБ, столько стенд не даёт)"; fi
+          TO="${{ inputs.timeout }}"; MEM="${{ inputs.mem }}"; JB="${{ inputs.jobs }}"; NOTE=""; MEMK=""
+          if [ "${{ inputs.full }}" = 1 ]; then TO=3600; JB=1; MEM=14; NOTE="full=1: соревновательные условия — 3 600 с, один процесс на машину, память 14 ГиБ (машина стенда 16 ГБ; соревнование — 32 ГБ, столько стенд не даёт); ядру --mem-mb 13000 последним ключом (берёт верх над 7000 из E2BARE_KEYS)"; MEMK=" --mem-mb 13000"; fi
           put() {  # $1 метка, $2 ключи, $3 зерно
             gh api -X POST "repos/${{ github.repository }}/actions/workflows/stand.yml/dispatches" -f ref=main \
               -f "inputs[ref]=${{ inputs.ref }}" -f "inputs[label]=$1" -f "inputs[solvers]=e2" \
-              -f "inputs[timeout]=$TO" -f "inputs[extra]=$BASE $2" -f "inputs[ids]=${{ inputs.ids }}" \
+              -f "inputs[timeout]=$TO" -f "inputs[extra]=$BASE $2$MEMK" -f "inputs[ids]=${{ inputs.ids }}" \
               -f "inputs[ids_file]=${{ inputs.ids_file }}" -f "inputs[shuffle]=$3" -f "inputs[mem]=$MEM" \
               -f "inputs[jobs]=$JB" -f "inputs[machines]=${{ inputs.machines }}" -f "inputs[kind]=search"
           }
