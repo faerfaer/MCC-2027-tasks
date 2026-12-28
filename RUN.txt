@@ -1,0 +1,7 @@
+прогон 52336142676
+MCC-2027 1decaca30acda97a2f24f0922b0380607400dc3d
+счётчики e2
+флаги --stats --e2-sat-first --e2-split-touched --e2-keep-units --e2-root-search --e2-root-search-conf 1000000 --e2-root-few 4
+лимит 3600 с, 14 ГиБ, по 1 задачи на машине, 7 машин, задачи: 2021/track1/mc2021_track1_049,2021/track1/mc2021_track1_072,2021/track1/mc2021_track1_099,2021/track1/mc2021_track1_143,2021/track1/mc2021_track1_173,2021/track1/mc2021_track1_188,2021/track1/mc2021_track1_197,2021/track1/mc2021_track1_199,2022/track1/mc2022_track1_135,2022/track1/mc2022_track1_157,2022/track1/mc2022_track1_178,2022/track1/mc2022_track1_179,2026/track1/182,2026/track1/183,2026/track1/184,2026/track1/188,2026/track1/191,2026/track1/192,2026/track1/193,2026/track1/194,2026/track1/195,2026/track1/196,2026/track1/197,2026/track1/198,2026/track1/199 
+перемешивание: нет
+26 e2.csv
