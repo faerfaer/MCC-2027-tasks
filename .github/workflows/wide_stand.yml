@@ -378,7 +378,7 @@ jobs:
     permissions:
       contents: write
     needs: [plan, run]
-    if: always() && needs.plan.result == 'success'
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}   # 28.12: снимается обычной отменой
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

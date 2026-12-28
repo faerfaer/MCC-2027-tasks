@@ -455,7 +455,7 @@ jobs:
     permissions:
       contents: write
     needs: run
-    if: always()
+    if: ${{ !cancelled() }}   # 28.12: не always() — иначе после отмены задание встаёт в очередь и снимается только принудительно
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -593,7 +593,7 @@ jobs:
   # Сито (Сборщик 26.12): прогоны, поставленные роботом (GITHUB_TOKEN), не будят workflow_run — будим вручную
   wake-sieve:
     needs: collect
-    if: always() && github.actor == 'github-actions[bot]'
+    if: ${{ !cancelled() && github.actor == 'github-actions[bot]' }}
     runs-on: ubuntu-24.04
     permissions:
       actions: write

@@ -223,7 +223,7 @@ jobs:
 
   summary:
     needs: [plan, run]
-    if: always() && needs.plan.result == 'success'
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}   # 28.12: снимается обычной отменой
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -342,7 +342,7 @@ jobs:
   # Сито (Сборщик 26.12): прогоны, поставленные роботом (GITHUB_TOKEN), не будят workflow_run — будим вручную
   wake-sieve:
     needs: summary
-    if: always() && github.actor == 'github-actions[bot]'
+    if: ${{ !cancelled() && github.actor == 'github-actions[bot]' }}
     runs-on: ubuntu-24.04
     permissions:
       actions: write
