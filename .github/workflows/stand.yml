@@ -320,6 +320,13 @@ jobs:
         with:
           path: tasks_c
           sparse-checkout: .github/ci
+      - uses: actions/checkout@v4   # сторож 28.12: список ids_file — тот же, что у частей
+        if: always() && steps.last.outputs.last == '1' && inputs.ids_file != ''
+        with:
+          repository: faerfaer/MCC-2027
+          ref: stand/glavkom-1712
+          token: ${{ secrets.MCC_READ }}
+          path: lists
       - uses: actions/download-artifact@v4
         if: always() && steps.last.outputs.last == '1'
         with:
@@ -339,9 +346,14 @@ jobs:
           mkdir -p full && cp ../parts/*.csv.full.* full/ 2>/dev/null || rmdir full
           for st in ../parts/stats_*_*.tsv; do [ -f "$st" ] || continue; sv=$(basename "$st" | cut -d_ -f2); [ -f "who_$sv.tsv" ] || echo -e "id\tline" > "who_$sv.tsv"; tail -n +2 "$st" >> "who_$sv.tsv"; done
           # Сторож (27.12): строк в итоге меньше, чем задач в списке, — прогон падает (итог всё равно выкладывается)
-          SHORT=0; IDS_IN='${{ inputs.ids }}' python3 - <<'PY' || SHORT=1
+          SHORT=0; IDS_IN='${{ inputs.ids }}' IDS_FILE='${{ inputs.ids_file }}' CLOSED='${{ inputs.closed }}' python3 - <<'PY' || SHORT=1
           import csv, glob, os, sys
           ids = {x.strip() for x in os.environ['IDS_IN'].replace(' ', ',').split(',') if x.strip()}
+          # сторож 28.12: список из файла тоже считается (раньше при ids_file сторож был слеп)
+          if os.environ.get('IDS_FILE'):
+              fp = next((q for q in ('../lists/ids/',) if os.path.exists(q + os.environ['IDS_FILE'])), None)
+              if fp: ids |= {x.strip() for x in open(fp + os.environ['IDS_FILE']).read().replace('\n', ',').replace(' ', ',').split(',') if x.strip()}
+              else: print(f"::warning title=Сторож::список {os.environ['IDS_FILE']} не найден в lists/ids — строки по нему не сверены")
           for f in glob.glob('*.csv'):
               bad = sum(1 for r in csv.DictReader(open(f, newline='')) if r.get('ref_eq') == 'НЕТ')
               if bad: print(f"::error title=Эталон::{f}: ref_eq = НЕТ у {bad} задач — число не равно эталону (stand/refs)")
@@ -355,7 +367,7 @@ jobs:
               miss = sorted(i for i in ids if nid(i) not in got)
               if miss:
                   print(f"::error title=Мало строк::{f}: строк {len(got)}, задач в списке {len(ids)}, без строки {len(miss)} — прогон неполный")
-                  open('MISSING.txt', 'a').write(f"{f}: без строки {len(miss)}: {','.join(miss)}\n"); short = True
+                  open('MISSING.txt', 'a').write(f"{f}: без строки {len(miss)}" + ("" if os.environ.get('CLOSED') in ('1', 'true') else f": {','.join(miss)}") + "\n"); short = True   # закрытый набор: только число
           sys.exit(1 if short else 0)
           PY
           # Репозиторий публичный (решение владельца 16.12: минуты Actions бесплатны только здесь).
@@ -447,6 +459,13 @@ jobs:
         with:
           path: tasks
           sparse-checkout: .github/ci
+      - uses: actions/checkout@v4   # сторож 28.12: список ids_file — тот же, что у частей
+        if: inputs.ids_file != ''
+        with:
+          repository: faerfaer/MCC-2027
+          ref: stand/glavkom-1712
+          token: ${{ secrets.MCC_READ }}
+          path: lists
       - uses: actions/download-artifact@v4
         with:
           path: parts
@@ -465,9 +484,14 @@ jobs:
           mkdir -p full && cp ../parts/*.csv.full.* full/ 2>/dev/null || rmdir full
           for st in ../parts/stats_*_*.tsv; do [ -f "$st" ] || continue; sv=$(basename "$st" | cut -d_ -f2); [ -f "who_$sv.tsv" ] || echo -e "id\tline" > "who_$sv.tsv"; tail -n +2 "$st" >> "who_$sv.tsv"; done
           # Сторож (27.12): строк в итоге меньше, чем задач в списке, — прогон падает (итог всё равно выкладывается)
-          SHORT=0; IDS_IN='${{ inputs.ids }}' python3 - <<'PY' || SHORT=1
+          SHORT=0; IDS_IN='${{ inputs.ids }}' IDS_FILE='${{ inputs.ids_file }}' CLOSED='${{ inputs.closed }}' python3 - <<'PY' || SHORT=1
           import csv, glob, os, sys
           ids = {x.strip() for x in os.environ['IDS_IN'].replace(' ', ',').split(',') if x.strip()}
+          # сторож 28.12: список из файла тоже считается (раньше при ids_file сторож был слеп)
+          if os.environ.get('IDS_FILE'):
+              fp = next((q for q in ('../lists/ids/',) if os.path.exists(q + os.environ['IDS_FILE'])), None)
+              if fp: ids |= {x.strip() for x in open(fp + os.environ['IDS_FILE']).read().replace('\n', ',').replace(' ', ',').split(',') if x.strip()}
+              else: print(f"::warning title=Сторож::список {os.environ['IDS_FILE']} не найден в lists/ids — строки по нему не сверены")
           for f in glob.glob('*.csv'):
               bad = sum(1 for r in csv.DictReader(open(f, newline='')) if r.get('ref_eq') == 'НЕТ')
               if bad: print(f"::error title=Эталон::{f}: ref_eq = НЕТ у {bad} задач — число не равно эталону (stand/refs)")
@@ -481,7 +505,7 @@ jobs:
               miss = sorted(i for i in ids if nid(i) not in got)
               if miss:
                   print(f"::error title=Мало строк::{f}: строк {len(got)}, задач в списке {len(ids)}, без строки {len(miss)} — прогон неполный")
-                  open('MISSING.txt', 'a').write(f"{f}: без строки {len(miss)}: {','.join(miss)}\n"); short = True
+                  open('MISSING.txt', 'a').write(f"{f}: без строки {len(miss)}" + ("" if os.environ.get('CLOSED') in ('1', 'true') else f": {','.join(miss)}") + "\n"); short = True   # закрытый набор: только число
           sys.exit(1 if short else 0)
           PY
           # Репозиторий публичный (решение владельца 16.12: минуты Actions бесплатны только здесь).
