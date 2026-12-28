@@ -1,0 +1,5 @@
+замер dom029 · MCC-2027 435884f3e537 · задачи 2021/track1/mc2021_track1_030,2021/track1/mc2021_track1_045,2021/track1/mc2021_track1_049,2021/track1/mc2021_track1_064,2021/track1/mc2021_track1_068,2021/track1/mc2021_track1_077,2021/track1/mc2021_track1_110,2021/track1/mc2021_track1_122,2021/track1/mc2021_track1_126,2021/track1/mc2021_track1_175,2021/track1/mc2021_track1_189,2022/track1/mc2022_track1_086,2022/track1/mc2022_track1_095,2022/track1/mc2022_track1_124,2022/track1/mc2022_track1_129,2022/track1/mc2022_track1_130,2022/track1/mc2022_track1_151,2022/track1/mc2022_track1_154,2023/track1/mc2023_track1_160,2023/track1/mc2023_track1_173,2023/track1/mc2023_track1_187,2025/track1/mc2025_track1_033,2025/track1/mc2025_track1_089,2026/track1/032,2026/track1/034 · 3600 с · память 7 ГиБ · задач на машину 2 · поставлено 52397398914
+k0	results/stand-e2m-dom029-k0	 	—
+k1	results/stand-e2m-dom029-k1	 --no-sup	—
+k2	results/stand-e2m-dom029-k2	 --e2-domain --no-sup	—
+k3	results/stand-e2m-dom029-k3	 --e2-domain	—
