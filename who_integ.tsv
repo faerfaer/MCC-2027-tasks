@@ -1,0 +1,617 @@
+id	line
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=5733 merged=5892 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=13 t_gc=0.0 t=0.02/0.00/0.00/0.00/0.00 total=0.0355202
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.009
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.215
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.008
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.248
+2021/track1/mc2021_track1_184	c stat word_bdd result=refused phase=search t=111.462
+2021/track1/mc2021_track1_184	c stat proj_split result=refused phase=shape t=0.834
+2021/track1/mc2021_track1_184	c stat gf2_route result=refused phase=shape t=0.036
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=0 merged=0 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.000146249
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.037
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=75 wall_s=0.0371952
+2021/track1/mc2021_track1_184	c stat budget route=comp_route child_mem_mb=9589
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=0 merged=0 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.000149083
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.028
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=75 wall_s=0.0284281
+2021/track1/mc2021_track1_184	c stat budget route=comp_route child_mem_mb=9589
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=0 merged=0 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.000159444
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.025
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=75 wall_s=0.0256311
+2021/track1/mc2021_track1_184	c stat budget route=comp_route child_mem_mb=9589
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=0 merged=0 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.000157606
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.023
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=75 wall_s=0.0241728
+2021/track1/mc2021_track1_184	c stat budget route=comp_route child_mem_mb=9589
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=0 merged=0 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.000145159
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.023
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=75 wall_s=0.0233859
+2021/track1/mc2021_track1_184	c stat budget route=comp_route child_mem_mb=9589
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=0 merged=0 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.000136509
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.023
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=75 wall_s=0.0231539
+2021/track1/mc2021_track1_184	c stat budget route=comp_route child_mem_mb=9589
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=0 merged=0 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.000224747
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.026
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=75 wall_s=0.026923
+2021/track1/mc2021_track1_184	c stat budget route=comp_route child_mem_mb=9589
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=0 merged=0 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00021267
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.026
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=75 wall_s=0.0270125
+2021/track1/mc2021_track1_184	c stat budget route=comp_route child_mem_mb=9589
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=0 merged=0 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.000211906
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.000
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.027
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=75 wall_s=0.0275899
+2021/track1/mc2021_track1_184	c stat budget route=comp_route child_mem_mb=9589
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=0 merged=1 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00210559
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.001
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.001
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.001
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.001
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.064
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=79 wall_s=0.0711161
+2021/track1/mc2021_track1_184	c stat budget route=comp_route child_mem_mb=9589
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=0 merged=5891 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.01/0.00/0.00/0.00/0.00 total=0.0204604
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.009
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.005
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.005
+2021/track1/mc2021_track1_184	c stat word_bdd result=refused phase=search t=106.569
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=14720 merged=3097 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00653941
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.190
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.748
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=5.703
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=98 wall_s=6.68847
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=14818 merged=2996 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00651349
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.191
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.005
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.743
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=9.941
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=107 wall_s=10.9238
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=15026 merged=2782 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.0064602
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.189
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.005
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.731
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=7.807
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=106 wall_s=8.76899
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=13810 merged=4046 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00684759
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.197
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.728
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=1.841
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=93 wall_s=2.80971
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=13906 merged=3944 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.0068146
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.007
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.190
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.730
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=1.805
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=96 wall_s=2.76781
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=15250 merged=2552 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00614747
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.007
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.187
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.742
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.360
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=90 wall_s=1.33104
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=15136 merged=2669 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00702275
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.009
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.214
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.743
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=2.267
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=96 wall_s=3.27219
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=14080 merged=3761 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.0073323
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.198
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.743
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=3.009
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=94 wall_s=4.00079
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=13856 merged=3997 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00705991
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.191
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.721
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=1.794
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=96 wall_s=2.74949
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=13667 merged=4213 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00688487
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.007
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.169
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.736
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.301
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=88 wall_s=1.24835
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=13696 merged=4169 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.006881
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.007
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.189
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.758
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=1.157
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=96 wall_s=2.15135
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=14368 merged=3461 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.0067056
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.009
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.193
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.741
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=4.511
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=98 wall_s=5.48976
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=14920 merged=2891 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00631832
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.190
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.733
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=4.788
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=102 wall_s=5.75473
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=15368 merged=2431 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.0061782
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.007
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.189
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.005
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.735
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.338
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=88 wall_s=1.30873
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=14536 merged=3287 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00681884
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.191
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.005
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.736
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=13.551
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=116 wall_s=14.5266
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=14216 merged=3619 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00704038
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.194
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.747
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=3.182
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=98 wall_s=4.16524
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=13768 merged=4091 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00683448
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.190
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.754
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=2.049
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=96 wall_s=3.03822
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=13960 merged=3887 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00758056
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.196
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.757
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=1.427
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=94 wall_s=2.43158
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=13642 merged=4230 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00695531
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.189
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.005
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.759
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.385
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=91 wall_s=1.38227
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=16122 merged=2113 items=0 k=0 flips=0 overlap=0 cl_gate=1 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00556996
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.174
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.005
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.745
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.298
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=88 wall_s=1.25966
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=14626 merged=3194 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.0071969
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.197
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.753
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=6.454
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=107 wall_s=7.45638
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=15490 merged=2306 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00624512
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.185
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.005
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.735
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=0.324
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=87 wall_s=1.29252
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=14146 merged=3692 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00688113
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.193
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.728
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=2.962
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=97 wall_s=3.93064
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=14018 merged=3826 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00677284
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.193
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.005
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.758
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=1.605
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=96 wall_s=2.60414
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=13667 merged=4201 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00685998
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.189
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.005
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.754
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=1.411
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=95 wall_s=2.40277
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=13730 merged=4132 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.0080876
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.201
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.005
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.769
+2021/track1/mc2021_track1_184	c stat word_bdd result=answered phase=search t=1.124
+2021/track1/mc2021_track1_184	c stat word_bdd answered=1
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=95 wall_s=2.14469
+2021/track1/mc2021_track1_184	c stat f30 result=refused why=shape (no items) price=0 budget=0 engine=- tables=- levels=- lev_sup=0 lev_bad=0 lev_states=0 lev_iface=0 lev_sym=0 lev_dups=0 lev_diss=0 lev_sem=0 lev_heavy=0 lev_evals=0 t_lev=0.00 fixed=12075 merged=2833 items=0 k=0 flips=0 overlap=0 cl_gate=0 gates=0 cone=0 base=0 cons=0 laminar=0 order=-1 nodes=0 live=0 bdd=0 gcs=0 estar=-1 B=-1 threshold=0 tw=-1 primes=0 free=0 t_gc=0.0 t=0.00/0.00/0.00/0.00/0.00 total=0.00933981
+2021/track1/mc2021_track1_184	c stat core pre_steps lazy (before pe_probe)
+2021/track1/mc2021_track1_184	c stat rec_card result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat is_count result=refused phase=shape t=0.169
+2021/track1/mc2021_track1_184	c stat clique_soft result=refused phase=search t=0.005
+2021/track1/mc2021_track1_184	c stat bilin result=refused phase=search t=0.727
+2021/track1/mc2021_track1_184	c stat word_bdd result=refused phase=search t=113.503
+2021/track1/mc2021_track1_184	c stat proj_split result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat gf2_route result=refused phase=shape t=0.019
+2021/track1/mc2021_track1_184	c stat comp_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat word_sep result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=latin_band price=- budget=600.000 old_cap=600.000 left=3137.639
+2021/track1/mc2021_track1_184	c stat latin_band result=refused phase=search t=0.007
+2021/track1/mc2021_track1_184	c stat budget route=ham_front_shape price=- budget=30.000 old_cap=30.000 left=3137.631
+2021/track1/mc2021_track1_184	c stat ham_front result=refused phase=shape t=0.009
+2021/track1/mc2021_track1_184	c stat tot_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat bad_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=perm_grid_shape price=- budget=30.000 old_cap=30.000 left=3137.622
+2021/track1/mc2021_track1_184	c stat perm_grid result=refused phase=shape t=0.009
+2021/track1/mc2021_track1_184	c stat budget route=lp_route_conv price=- budget=30.000 old_cap=30.000 left=3137.609
+2021/track1/mc2021_track1_184	c stat lp_route result=refused phase=shape t=0.025
+2021/track1/mc2021_track1_184	c stat ccsp_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=wordbdd_route price=- budget=30.000 old_cap=30.000 left=3137.584
+2021/track1/mc2021_track1_184	c stat wordbdd_route result=refused phase=search t=3.228
+2021/track1/mc2021_track1_184	c stat budget route=kcol_route price=inside budget=2880
+2021/track1/mc2021_track1_184	c stat kcol_route result=refused phase=search t=0.037
+2021/track1/mc2021_track1_184	c stat gcover result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat mcol_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat sudoku9 result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=sdnf price=- budget=535.958 old_cap=535.958 left=3134.319
+2021/track1/mc2021_track1_184	c stat sdnf result=refused phase=shape t=0.006
+2021/track1/mc2021_track1_184	c stat budget route=domain_lift price=- budget=30.000 old_cap=30.000 left=3134.283
+2021/track1/mc2021_track1_184	c stat budget route=domain_lift price=- budget=30.000 old_cap=30.000 left=3134.262
+2021/track1/mc2021_track1_184	c stat budget route=domain_lift price=- budget=30.000 old_cap=30.000 left=3134.226
+2021/track1/mc2021_track1_184	c stat budget route=domain_lift price=- budget=30.000 old_cap=30.000 left=3134.225
+2021/track1/mc2021_track1_184	c stat domain_lift result=refused phase=shape t=0.110
+2021/track1/mc2021_track1_184	c stat ie_branch result=refused phase=shape t=0.002
+2021/track1/mc2021_track1_184	c stat gpt_color result=refused phase=shape t=0.000612
+2021/track1/mc2021_track1_184	c stat gpt_pattern result=refused phase=shape t=0.00037974
+2021/track1/mc2021_track1_184	c stat gpt_triple result=refused phase=shape t=0.000418963
+2021/track1/mc2021_track1_184	c stat budget route=twosat_ord price=- budget=30.000 old_cap=30.000 left=3134.194
+2021/track1/mc2021_track1_184	c stat twosat_ord result=refused phase=shape t=0.014
+2021/track1/mc2021_track1_184	c stat hub result=refused phase=shape t=0.003
+2021/track1/mc2021_track1_184	c stat budget route=circ_enum price=- budget=783.544 old_cap=900.000 left=3134.176
+2021/track1/mc2021_track1_184	c stat budget route=circ_enum price=- budget=783.544 old_cap=900.000 left=3134.176
+2021/track1/mc2021_track1_184	c stat circ_enum result=refused phase=shape t=0.070
+2021/track1/mc2021_track1_184	c stat budget route=padoa_direct price=- budget=60.000 old_cap=60.000 left=3134.106
+2021/track1/mc2021_track1_184	c stat padoa_direct result=refused phase=search t=63.282
+2021/track1/mc2021_track1_184	c stat budget route=circ_cut price=- budget=20.000 old_cap=20.000 left=3070.825
+2021/track1/mc2021_track1_184	c stat circ_cut result=refused phase=search t=0.390
+2021/track1/mc2021_track1_184	c stat budget route=csp_count price=- budget=1800.000 old_cap=1800.000 left=3070.434
+2021/track1/mc2021_track1_184	c stat csp_count result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat budget route=color_count price=- budget=1800.000 old_cap=1800.000 left=3070.427
+2021/track1/mc2021_track1_184	c stat color_count result=refused phase=shape t=0.006
+2021/track1/mc2021_track1_184	c stat budget route=pair_csp price=- budget=472.080 old_cap=472.080 left=3070.420
+2021/track1/mc2021_track1_184	c stat pair_csp result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat twocnf result=refused phase=shape t=0.002
+2021/track1/mc2021_track1_184	c stat subcube_cover result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat forest_color result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat path_exact result=refused phase=shape t=0.001
+2021/track1/mc2021_track1_184	c stat module_cover result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat cover_exact result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat wide_unate result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat wide_color result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat exact_unate result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat cover_plus result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=wide_split price=- budget=767.602 old_cap=900.000 left=3070.410
+2021/track1/mc2021_track1_184	c stat wide_split result=refused phase=search t=0.010
+2021/track1/mc2021_track1_184	c stat budget route=uniq_count price=- budget=40.000 old_cap=40.000 left=3070.400
+2021/track1/mc2021_track1_184	c stat uniq_count result=refused phase=search t=1.044
+2021/track1/mc2021_track1_184	c stat core pre_steps u=12075 eq=2833 fl=0 bb=0 eq2=0 gate=2979 sup=101 pad=527 unk=99 elim=7 red=0 t=0.03/0.03/0.98/8.14/0.92 total=10.14 n=18515->621 m=49539->10821 lits=111827->58508 applied=1 (lazy)
+2021/track1/mc2021_track1_184	c stat comp_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=pe_probe price=- budget=30.000 old_cap=30.000 left=3059.212
+2021/track1/mc2021_track1_184	c stat budget route=pe_probe pre=core_pre
+2021/track1/mc2021_track1_184	c stat pe_probe result=refused phase=search t=4.514
+2021/track1/mc2021_track1_184	c stat budget route=medd_early price=- budget=180.000 old_cap=180.000 left=3054.698
+2021/track1/mc2021_track1_184	c stat budget route=medd_early price=- budget=180.000 old_cap=180.000 left=3054.698
+2021/track1/mc2021_track1_184	c stat factor_medd result=refused phase=search t=196.542
+2021/track1/mc2021_track1_184	c stat budget route=probe_b price=- budget=5.000 old_cap=5.000 left=2858.156 class=core
+2021/track1/mc2021_track1_184	c stat budget route=f01_split price=- budget=714.538 old_cap=1800.000 left=2858.153
+2021/track1/mc2021_track1_184	c stat route_deadline reached=1
+2021/track1/mc2021_track1_184	c stat route_probe_B result=refused t=6.00423
+2021/track1/mc2021_track1_184	c stat budget route=e2 price=- budget=1626.047 old_cap=1626.047 left=2852.152 class=core
+2021/track1/mc2021_track1_184	c stat core role=e2 decisions 16524919 conflicts 44727 learned 44727 deleted 25915 splits 16480194 comps 8305214 elim 42723/4365811 skip 0 quick 6408 ve 0/0 core_br 0 rup 44727 hints 44727/0 zero_splits 16877 hits 6/8305213 td_w 98 td_used 1 flatw 0 td_s 0.361947 | prof_Mcy key 101800 look 4973 leaf 550941 prop 918974 split 2232768 learn 678 | cache entries 1207018 MB 1839 keyMB 1600 stores 8305140 dropped 6454302
+2021/track1/mc2021_track1_184	c stat e2 result=refused t=1626.24
+2021/track1/mc2021_track1_184	c stat budget route=f01_split price=- budget=306.478 old_cap=1800.000 left=1225.911
+2021/track1/mc2021_track1_184	c stat f01_split result=refused phase=search t=153.491
+2021/track1/mc2021_track1_184	c stat add_gc result=refused phase=search t=0.978
+2021/track1/mc2021_track1_184	c stat budget route=sup_add_gc_sup price=- budget=267.848 old_cap=300.000 left=1071.393
+2021/track1/mc2021_track1_184	c stat sup_add_gc result=refused phase=search t=173.486
+2021/track1/mc2021_track1_184	c stat budget route=padoa_elim price=- budget=224.489 old_cap=2700.000 left=897.956
+2021/track1/mc2021_track1_184	c stat padoa_elim result=refused phase=search t=74.859
+2021/track1/mc2021_track1_184	c stat budget route=probe_g price=- budget=30.000 old_cap=30.000 left=823.098 class=core
+2021/track1/mc2021_track1_184	c stat budget route=sup_first price=- budget=3.000 old_cap=3.000 left=823.097 class=core
+2021/track1/mc2021_track1_184	c stat route_deadline reached=1
+2021/track1/mc2021_track1_184	c stat route_probe_G result=refused t=31.0034
+2021/track1/mc2021_track1_184	c stat budget route=sup_first price=- budget=325.209 old_cap=325.209 left=792.094 class=core
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat engine_first result=refused why=exit 152, exit status, cpu limit 456 s
+2021/track1/mc2021_track1_184	c stat proj_split result=refused phase=search t=3358.884
+2021/track1/mc2021_track1_184	c stat gf2_route result=refused phase=shape t=0.021
+2021/track1/mc2021_track1_184	c stat comp_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat word_sep result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=latin_band price=- budget=4.242 old_cap=600.000 left=16.967
+2021/track1/mc2021_track1_184	c stat latin_band result=refused phase=search t=0.007
+2021/track1/mc2021_track1_184	c stat ham_front result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat tot_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat bad_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=perm_grid_shape price=- budget=4.240 old_cap=30.000 left=16.959
+2021/track1/mc2021_track1_184	c stat perm_grid result=refused phase=shape t=0.009
+2021/track1/mc2021_track1_184	c stat budget route=lp_route_conv price=- budget=4.237 old_cap=30.000 left=16.946
+2021/track1/mc2021_track1_184	c stat lp_route result=refused phase=shape t=0.026
+2021/track1/mc2021_track1_184	c stat ccsp_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=wordbdd_route price=- budget=4.230 old_cap=30.000 left=16.920
+2021/track1/mc2021_track1_184	c stat wordbdd_route result=refused phase=search t=4.104
+2021/track1/mc2021_track1_184	c stat budget route=kcol_route price=inside budget=12.8167
+2021/track1/mc2021_track1_184	c stat kcol_route result=refused phase=search t=0.037
+2021/track1/mc2021_track1_184	c stat gcover result=refused phase=search t=0.004
+2021/track1/mc2021_track1_184	c stat mcol_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat sudoku9 result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=sdnf price=- budget=3.195 old_cap=588.692 left=12.779
+2021/track1/mc2021_track1_184	c stat sdnf result=refused phase=shape t=0.006
+2021/track1/mc2021_track1_184	c stat budget route=domain_lift price=- budget=3.186 old_cap=30.000 left=12.743
+2021/track1/mc2021_track1_184	c stat budget route=domain_lift price=- budget=3.180 old_cap=30.000 left=12.722
+2021/track1/mc2021_track1_184	c stat budget route=domain_lift price=- budget=3.176 old_cap=30.000 left=12.705
+2021/track1/mc2021_track1_184	c stat budget route=domain_lift price=- budget=3.176 old_cap=30.000 left=12.705
+2021/track1/mc2021_track1_184	c stat domain_lift result=refused phase=shape t=0.090
+2021/track1/mc2021_track1_184	c stat ie_branch result=refused phase=shape t=0.002
+2021/track1/mc2021_track1_184	c stat gpt_color result=refused phase=shape t=0.000684119
+2021/track1/mc2021_track1_184	c stat gpt_pattern result=refused phase=shape t=0.000419346
+2021/track1/mc2021_track1_184	c stat gpt_triple result=refused phase=shape t=0.000418275
+2021/track1/mc2021_track1_184	c stat budget route=twosat_ord price=- budget=3.168 old_cap=30.000 left=12.673
+2021/track1/mc2021_track1_184	c stat twosat_ord result=refused phase=shape t=0.016
+2021/track1/mc2021_track1_184	c stat hub result=refused phase=shape t=0.003
+2021/track1/mc2021_track1_184	c stat budget route=circ_enum price=- budget=3.163 old_cap=900.000 left=12.653
+2021/track1/mc2021_track1_184	c stat budget route=circ_enum price=- budget=3.163 old_cap=900.000 left=12.653
+2021/track1/mc2021_track1_184	c stat circ_enum result=refused phase=shape t=0.122
+2021/track1/mc2021_track1_184	c stat budget route=padoa_direct price=- budget=3.133 old_cap=60.000 left=12.531
+2021/track1/mc2021_track1_184	c stat padoa_direct result=refused phase=search t=3.143
+2021/track1/mc2021_track1_184	c stat budget route=circ_cut price=- budget=2.347 old_cap=20.000 left=9.389
+2021/track1/mc2021_track1_184	c stat circ_cut result=refused phase=search t=2.367
+2021/track1/mc2021_track1_184	c stat budget route=csp_count price=- budget=7.021 old_cap=1800.000 left=7.021
+2021/track1/mc2021_track1_184	c stat csp_count result=refused phase=shape t=0.009
+2021/track1/mc2021_track1_184	c stat budget route=color_count price=- budget=7.012 old_cap=1800.000 left=7.012
+2021/track1/mc2021_track1_184	c stat color_count result=refused phase=shape t=0.006
+2021/track1/mc2021_track1_184	c stat budget route=pair_csp price=- budget=1.751 old_cap=582.926 left=7.006
+2021/track1/mc2021_track1_184	c stat pair_csp result=refused phase=shape t=0.008
+2021/track1/mc2021_track1_184	c stat twocnf result=refused phase=shape t=0.002
+2021/track1/mc2021_track1_184	c stat subcube_cover result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat forest_color result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat path_exact result=refused phase=shape t=0.001
+2021/track1/mc2021_track1_184	c stat module_cover result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat cover_exact result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat wide_unate result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat wide_color result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat exact_unate result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat cover_plus result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=wide_split price=- budget=1.749 old_cap=900.000 left=6.995
+2021/track1/mc2021_track1_184	c stat wide_split result=refused phase=search t=0.011
+2021/track1/mc2021_track1_184	c stat budget route=uniq_count price=- budget=1.746 old_cap=40.000 left=6.984
+2021/track1/mc2021_track1_184	c stat uniq_count result=refused phase=search t=1.789
+2021/track1/mc2021_track1_184	c stat core pre_steps u=552 eq=6433 fl=15 bb=0 eq2=0 gate=7649 sup=934 pad=2956 unk=29 elim=730 red=0 t=0.74/0.41/0.54/2.87/0.37 total=4.96 n=18515->3151 m=49532->40403 lits=111820->192920 why=padoa-time; applied=0 (lazy)
+2021/track1/mc2021_track1_184	c stat budget route=pe_probe price=- budget=0.055 old_cap=30.000 left=0.221
+2021/track1/mc2021_track1_184	c stat pe_probe result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=medd_early price=- budget=0.055 old_cap=180.000 left=0.221
+2021/track1/mc2021_track1_184	c stat budget route=probe_b price=- budget=0.221 old_cap=5.000 left=0.221 class=core
+2021/track1/mc2021_track1_184	c stat factor_medd result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=f01_split price=- budget=0.054 old_cap=1800.000 left=0.217
+2021/track1/mc2021_track1_184	c stat f01_split result=refused phase=search t=0.057
+2021/track1/mc2021_track1_184	c stat add_gc result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat sup_add_gc result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat padoa_elim result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=sup_first price=- budget=0.022 old_cap=0.022 left=0.162 class=core
+2021/track1/mc2021_track1_184	c stat route_probe_B result=refused t=0.430078
+2021/track1/mc2021_track1_184	c stat budget route=probe_g price=- budget=0.000 old_cap=0.500 left=0.000 class=core
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=1002 wall_s=3482.71
+2021/track1/mc2021_track1_184	c stat budget route=comp_route child_mem_mb=9589
+2021/track1/mc2021_track1_184	c stat comp_route result=refused phase=search t=3483.337
+2021/track1/mc2021_track1_184	c stat word_sep result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=latin_band price=- budget=0.445 old_cap=600.000 left=1.782
+2021/track1/mc2021_track1_184	c stat latin_band result=refused phase=search t=0.007
+2021/track1/mc2021_track1_184	c stat budget route=ham_front_shape price=- budget=0.443 old_cap=30.000 left=1.774
+2021/track1/mc2021_track1_184	c stat ham_front result=refused phase=shape t=0.017
+2021/track1/mc2021_track1_184	c stat tot_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat bad_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=perm_grid_shape price=- budget=0.439 old_cap=30.000 left=1.757
+2021/track1/mc2021_track1_184	c stat perm_grid result=refused phase=shape t=0.017
+2021/track1/mc2021_track1_184	c stat budget route=lp_route_conv price=- budget=0.433 old_cap=30.000 left=1.733
+2021/track1/mc2021_track1_184	c stat lp_route result=refused phase=shape t=0.042
+2021/track1/mc2021_track1_184	c stat ccsp_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=wordbdd_route price=- budget=0.423 old_cap=30.000 left=1.692
+2021/track1/mc2021_track1_184	c stat wordbdd_route result=refused phase=search t=0.611
+2021/track1/mc2021_track1_184	c stat budget route=kcol_route price=inside budget=1.08059
+2021/track1/mc2021_track1_184	c stat kcol_route result=refused phase=search t=0.058
+2021/track1/mc2021_track1_184	c stat gcover result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat mcol_route result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat sudoku9 result=refused phase=shape t=0.000
+2021/track1/mc2021_track1_184	c stat budget route=sdnf price=- budget=0.257 old_cap=600.000 left=1.028
+2021/track1/mc2021_track1_184	c stat sdnf result=refused phase=shape t=0.013
+2021/track1/mc2021_track1_184	c stat budget route=domain_lift price=- budget=0.241 old_cap=30.000 left=0.963
+2021/track1/mc2021_track1_184	c stat budget route=domain_lift price=- budget=0.231 old_cap=30.000 left=0.926
+2021/track1/mc2021_track1_184	c stat budget route=domain_lift price=- budget=0.221 old_cap=30.000 left=0.885
+2021/track1/mc2021_track1_184	c stat budget route=domain_lift price=- budget=0.221 old_cap=30.000 left=0.885
+2021/track1/mc2021_track1_184	c stat domain_lift result=refused phase=shape t=0.171
+2021/track1/mc2021_track1_184	c stat ie_branch result=refused phase=shape t=0.004
+2021/track1/mc2021_track1_184	c stat gpt_color result=refused phase=shape t=0.000760458
+2021/track1/mc2021_track1_184	c stat gpt_pattern result=refused phase=shape t=0.000409587
+2021/track1/mc2021_track1_184	c stat gpt_triple result=refused phase=shape t=0.000426859
+2021/track1/mc2021_track1_184	c stat budget route=twosat_ord price=- budget=0.208 old_cap=30.000 left=0.830
+2021/track1/mc2021_track1_184	c stat twosat_ord result=refused phase=shape t=0.027
+2021/track1/mc2021_track1_184	c stat hub result=refused phase=shape t=0.006
+2021/track1/mc2021_track1_184	c stat budget route=circ_enum price=- budget=0.200 old_cap=900.000 left=0.798
+2021/track1/mc2021_track1_184	c stat budget route=circ_enum price=- budget=0.200 old_cap=900.000 left=0.798
+2021/track1/mc2021_track1_184	c stat circ_enum result=refused phase=shape t=0.183
+2021/track1/mc2021_track1_184	c stat budget route=padoa_direct price=- budget=0.154 old_cap=60.000 left=0.615
+2021/track1/mc2021_track1_184	c stat padoa_direct result=refused phase=search t=0.193
+2021/track1/mc2021_track1_184	c stat budget route=circ_cut price=- budget=0.106 old_cap=20.000 left=0.423
+2021/track1/mc2021_track1_184	c stat circ_cut result=refused phase=search t=0.288
+2021/track1/mc2021_track1_184	c stat budget route=csp_count price=- budget=0.133 old_cap=1800.000 left=0.133
+2021/track1/mc2021_track1_184	c stat csp_count result=refused phase=shape t=0.013
+2021/track1/mc2021_track1_184	c stat budget route=color_count price=- budget=0.121 old_cap=1800.000 left=0.121
+2021/track1/mc2021_track1_184	c stat color_count result=refused phase=shape t=0.012
+2021/track1/mc2021_track1_184	c stat budget route=pair_csp price=- budget=0.027 old_cap=600.000 left=0.109
+2021/track1/mc2021_track1_184	c stat pair_csp result=refused phase=shape t=0.387
+2021/track1/mc2021_track1_184	c stat budget route=probe_b price=- budget=0.000 old_cap=5.000 left=0.000 class=core
+2021/track1/mc2021_track1_184	c stat budget route=probe_g price=- budget=0.000 old_cap=0.861 left=0.000 class=core
+2021/track1/mc2021_track1_184	c stat time_left refused=before_sup
+2021/track1/mc2021_track1_184	c stat core role=main pre_n -1->-1 pre_m -1->-1 pre_fixed 0 pre_t 0.000 eng - bk_nodes 0 bk_hits 0 bk_cache 0/0 bk_evict 0 pe - e2 - e2_t 0.000
+2021/track1/mc2021_track1_184	c stat counter peak_rss_mb=1004 wall_s=3598.28
