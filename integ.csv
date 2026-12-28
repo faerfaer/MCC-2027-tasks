@@ -1,0 +1,2 @@
+id,family,result,status,count_h,time_s,rc,ref_eq,peak_mb,oom_kill
+2021/track1/mc2021_track1_184,F09,SOLVED,SAT,9f87deb85c7368ab,366.86,0,нет эталона,739,0
