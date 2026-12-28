@@ -20,6 +20,7 @@ on:
       mem: {description: 'ГиБ на задачу', default: '14'}
       jobs: {description: 'задач на машине', default: '1'}
       machines: {description: 'машин на каждый прогон', default: '10'}
+      full: {description: '1 — «только E2 в соревновательных условиях»: 3 600 с, 1 задача на машину, память — сколько даёт машина стенда (16 ГБ → 14), пишется в PLAN.txt', default: '0'}
 permissions:
   contents: write
   actions: write
@@ -36,12 +37,14 @@ jobs:
           [ -n "${{ inputs.ids_file }}${{ inputs.ids }}" ] || { echo "::error::нужен ids_file или ids"; exit 1; }
           i=0; : > PLAN.txt
           echo "" > sets.txt; echo "$KEYS" | tr ';' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^$' >> sets.txt || true
+          TO="${{ inputs.timeout }}"; MEM="${{ inputs.mem }}"; JB="${{ inputs.jobs }}"; NOTE=""
+          if [ "${{ inputs.full }}" = 1 ]; then TO=3600; JB=1; MEM=14; NOTE="full=1: соревновательные условия — 3 600 с, один процесс на машину, память 14 ГиБ (машина стенда 16 ГБ; соревнование — 32 ГБ, столько стенд не даёт)"; fi
           put() {  # $1 метка, $2 ключи, $3 зерно
             gh api -X POST "repos/${{ github.repository }}/actions/workflows/stand.yml/dispatches" -f ref=main \
               -f "inputs[ref]=${{ inputs.ref }}" -f "inputs[label]=$1" -f "inputs[solvers]=e2" \
-              -f "inputs[timeout]=${{ inputs.timeout }}" -f "inputs[extra]=$BASE $2" -f "inputs[ids]=${{ inputs.ids }}" \
-              -f "inputs[ids_file]=${{ inputs.ids_file }}" -f "inputs[shuffle]=$3" -f "inputs[mem]=${{ inputs.mem }}" \
-              -f "inputs[jobs]=${{ inputs.jobs }}" -f "inputs[machines]=${{ inputs.machines }}" -f "inputs[kind]=search"
+              -f "inputs[timeout]=$TO" -f "inputs[extra]=$BASE $2" -f "inputs[ids]=${{ inputs.ids }}" \
+              -f "inputs[ids_file]=${{ inputs.ids_file }}" -f "inputs[shuffle]=$3" -f "inputs[mem]=$MEM" \
+              -f "inputs[jobs]=$JB" -f "inputs[machines]=${{ inputs.machines }}" -f "inputs[kind]=search"
           }
           while IFS= read -r k; do
             lab="e2m-${{ inputs.label }}-k$i"; put "$lab" "$k" ""
@@ -50,7 +53,7 @@ jobs:
               printf 'k%s-s\tresults/stand-%s-s\t%s\t%s\n' "$i" "$lab" "$BASE $k" "${{ inputs.seed }}" | tee -a PLAN.txt; fi
             i=$((i+1))
           done < sets.txt
-          { echo "замер ${{ inputs.label }} · MCC-2027 ${{ inputs.ref }} · задачи ${{ inputs.ids_file }}${{ inputs.ids }} · ${{ inputs.timeout }} с · поставлено ${{ github.run_id }}"; cat PLAN.txt; } > PLAN2.txt
+          { echo "замер ${{ inputs.label }} · MCC-2027 ${{ inputs.ref }} · задачи ${{ inputs.ids_file }}${{ inputs.ids }} · $TO с · память $MEM ГиБ · задач на машину $JB · поставлено ${{ github.run_id }}"; [ -n "$NOTE" ] && echo "$NOTE"; cat PLAN.txt; } > PLAN2.txt
           git init -q -b r && git config user.name stand && git config user.email stand@users.noreply.github.com
           cp PLAN2.txt PLAN.txt && git add PLAN.txt && git commit -qm "e2m ${{ inputs.label }}: план"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" r:refs/heads/results/e2m-${{ inputs.label }}
