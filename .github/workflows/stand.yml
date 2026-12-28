@@ -337,6 +337,9 @@ jobs:
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
           done
           mkdir -p full && cp ../parts/*.csv.full.* full/ 2>/dev/null || rmdir full
+          # Замглавкома 28.12: запечатанные журналы частей — в ветку итога (артефакт живёт сутки и не всем доступен).
+          # Имена err_<s>_<p>.tar.enc / .tar.key.enc → errlog/err_<s>_<p>_tar.enc / _tar.key.enc (.gitignore не пускает *.tar).
+          mkdir -p errlog && for e in ../parts/err_*.tar.enc ../parts/err_*.tar.key.enc; do [ -f "$e" ] || continue; b=$(basename "$e"); cp "$e" errlog/${b/.tar./_tar.}; done; rmdir errlog 2>/dev/null || true
           for st in ../parts/stats_*_*.tsv; do [ -f "$st" ] || continue; sv=$(basename "$st" | cut -d_ -f2); [ -f "who_$sv.tsv" ] || echo -e "id\tline" > "who_$sv.tsv"; tail -n +2 "$st" >> "who_$sv.tsv"; done
           # Сторож (27.12): строк в итоге меньше, чем задач в списке, — прогон падает (итог всё равно выкладывается)
           SHORT=0; IDS_IN='${{ inputs.ids }}' python3 - <<'PY' || SHORT=1
@@ -463,6 +466,9 @@ jobs:
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
           done
           mkdir -p full && cp ../parts/*.csv.full.* full/ 2>/dev/null || rmdir full
+          # Замглавкома 28.12: запечатанные журналы частей — в ветку итога (артефакт живёт сутки и не всем доступен).
+          # Имена err_<s>_<p>.tar.enc / .tar.key.enc → errlog/err_<s>_<p>_tar.enc / _tar.key.enc (.gitignore не пускает *.tar).
+          mkdir -p errlog && for e in ../parts/err_*.tar.enc ../parts/err_*.tar.key.enc; do [ -f "$e" ] || continue; b=$(basename "$e"); cp "$e" errlog/${b/.tar./_tar.}; done; rmdir errlog 2>/dev/null || true
           for st in ../parts/stats_*_*.tsv; do [ -f "$st" ] || continue; sv=$(basename "$st" | cut -d_ -f2); [ -f "who_$sv.tsv" ] || echo -e "id\tline" > "who_$sv.tsv"; tail -n +2 "$st" >> "who_$sv.tsv"; done
           # Сторож (27.12): строк в итоге меньше, чем задач в списке, — прогон падает (итог всё равно выкладывается)
           SHORT=0; IDS_IN='${{ inputs.ids }}' python3 - <<'PY' || SHORT=1
