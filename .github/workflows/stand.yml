@@ -64,9 +64,27 @@ jobs:
     outputs:
       matrix: ${{ steps.m.outputs.matrix }}
       parts: ${{ steps.m.outputs.parts }}
+      ref: ${{ steps.ref.outputs.sha }}
     steps:
+      # Ядро-Сборка 29.12 (Контроль 28.12 23:30): ref разворачивается в полный sha до постановки машин.
+      # Короткий sha checkout ищет как имя ветки и не находит — так ночью молча упали четыре прогона dom029.
+      - id: ref
+        env:
+          GH_TOKEN: ${{ secrets.MCC_READ }}
+          REF: ${{ inputs.ref }}
+        run: |
+          sha=$(gh api "repos/faerfaer/MCC-2027/commits/$REF" --jq .sha 2>/dev/null || true)
+          if ! printf '%s' "$sha" | grep -qE '^[0-9a-f]{40}$'; then
+            if printf '%s' "$REF" | grep -qE '^[0-9a-f]{40}$'; then sha="$REF"; echo "::warning title=ref::не удалось спросить MCC-2027, беру полный sha как дан"
+            else echo "::error title=ref::«$REF» не найден в MCC-2027: нужен полный sha (40 знаков), имя ветки или однозначный короткий sha. Машины не поставлены."; exit 1; fi
+          fi
+          [ "$sha" = "$REF" ] || echo "::notice title=ref::$REF → $sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - id: m
         env:
+          MCC_READ: ${{ secrets.MCC_READ }}
+          IDS_FILE: ${{ inputs.ids_file }}
+          IDS_LIST: ${{ inputs.ids }}
           SOLVERS: ${{ inputs.solvers }}
           MACHINES: ${{ inputs.machines }}
           KIND: ${{ inputs.kind }}
@@ -108,6 +126,24 @@ jobs:
               if cap < parts:
                   print(f"::notice title=Очередь машин::днём поиск: занято {busy} из 20, прогон урезан {parts} → {cap} частей на счётчик (kind=acc — для приёмки)")
                   parts = cap
+          # Потолок задания 5 ч (Ядро-Замер 29.12 00:25; Ядро-Сборка): если часть не успевает за 4,5 ч — отказ до постановки машин.
+          # Раньше такие части снимались потолком и досчитанное пропадало (e2m-allnew-k0, e2m-alls150-k0: ≈ 50 машино-часов).
+          import math, subprocess
+          known = [x for x in os.environ.get('IDS_LIST', '').replace('\n', ',').split(',') if x.strip()]
+          if os.environ.get('IDS_FILE'):
+              q = subprocess.run(['gh', 'api', '-H', 'Accept: application/vnd.github.raw', f"repos/faerfaer/MCC-2027/contents/ids/{os.environ['IDS_FILE']}?ref=stand/glavkom-1712"],
+                                 capture_output=True, text=True, env=dict(os.environ, GH_TOKEN=os.environ.get('MCC_READ', '')))
+              if q.returncode == 0: known += [x for x in q.stdout.replace('\n', ',').split(',') if x.strip()]
+              else: known = []; print(f"::warning title=Потолок 5 ч::список {os.environ['IDS_FILE']} не прочитан — длина части не проверена")
+          if known:
+              T = float(os.environ.get('TIMEOUT') or 30); J = max(1, int(os.environ.get('JOBS') or 2))
+              per = math.ceil(len(known) / parts); worst = math.ceil(per / J) * T / 3600
+              print(f"задач {len(known)}, на часть до {per}, по {J} разом, срок {T:g} с: часть — до {worst:.1f} ч")
+              if worst > 4.5:
+                  need = next((k for k in range(1, len(known) + 1) if math.ceil(math.ceil(len(known) / k) / J) * T / 3600 <= 4.5), len(known))
+                  print(f"::error title=Потолок 5 ч::часть считала бы до {worst:.1f} ч (задач {len(known)}, частей {parts}, по {J} разом, {T:g} с): потолок задания 5 ч срежет её. Нужно частей на счётчик: {need}"
+                        f"{' (больше 10 частей поток не даёт — разбить список)' if need > 10 else f' (machines = {need * len(sv)})'}{'; днём поиск урезан очередью — kind=acc или ночью' if parts < max(1, min(10, int(os.environ['MACHINES'] or 20) // len(sv))) else ''}. Машины не поставлены.")
+                  sys.exit(1)
           m = [{'solver': s, 'part': str(p)} for s in sv for p in range(parts)]
           print(len(sv), 'счётчиков ×', parts, 'частей =', len(m), 'машин')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
@@ -128,6 +164,7 @@ jobs:
       - name: Нужен ли этот счётчик
         id: need
         run: |
+          echo "JOB_T0=$(date +%s)" >> "$GITHUB_ENV"   # начало задания: от него считается мягкий срок прогона
           case ",${{ inputs.solvers }}," in *",${{ matrix.solver }},"*) echo "go=1" >> $GITHUB_OUTPUT ;; *) echo "go=0" >> $GITHUB_OUTPUT ;; esac
       - uses: actions/checkout@v4
         if: steps.need.outputs.go == '1'
@@ -137,7 +174,7 @@ jobs:
         if: steps.need.outputs.go == '1'
         with:
           repository: faerfaer/MCC-2027
-          ref: ${{ inputs.ref }}
+          ref: ${{ needs.plan.outputs.ref }}
           token: ${{ secrets.MCC_READ }}
           path: mcc
       - uses: actions/checkout@v4
@@ -266,8 +303,20 @@ jobs:
           if [ -n "${{ inputs.shuffle }}" ]; then python3 tasks/.github/ci/shuffle_shard.py "${{ inputs.shuffle }}" shard.csv tasks || { echo "::error title=Перемешивание::не удалось"; exit 1; }; fi
           # 27.12: прогонщик из main MCC-2027 (runner/), если там есть мягкий стоп: TERM → 5 с → KILL, stderr сохраняется
           RUN=mcc/stand/run.py; if [ -f runner/stand/run.py ] && grep -q -- '--term-grace' runner/stand/run.py; then RUN=runner/stand/run.py; ERRARG="$ERRARG --term-grace 5"; fi
-          python3 "$RUN" --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
-            --mem-gib ${{ inputs.mem }} --jobs ${{ inputs.jobs }} --out ${{ matrix.solver }}_${{ matrix.part }}.csv $ERRARG 2> log.txt || true
+          # Мягкий срок (Ядро-Сборка 29.12): за 20 мин до потолка задания (300 мин) прогонщик останавливается сам —
+          # строки досчитанных задач уже в csv (run.py пишет их по мере счёта), журналы и выгрузка идут обычным ходом.
+          LEFT=$(( 300 * 60 - 20 * 60 - ( $(date +%s) - ${JOB_T0:-$(date +%s)} ) )); [ "$LEFT" -gt 60 ] || LEFT=60
+          RC=0; timeout -s TERM "$LEFT" python3 "$RUN" --cmd "$CMD" --tasks shard.csv --root tasks --timeout ${{ inputs.timeout }} \
+            --mem-gib ${{ inputs.mem }} --jobs ${{ inputs.jobs }} --out ${{ matrix.solver }}_${{ matrix.part }}.csv $ERRARG 2> log.txt || RC=$?
+          if [ "$RC" = 124 ]; then echo "::error title=Потолок 5 ч::часть ${{ matrix.part }} остановлена мягким сроком: задач в csv $(( $(wc -l < ${{ matrix.solver }}_${{ matrix.part }}.csv) - 1 )) из $(( $(wc -l < shard.csv) - 1 )) — итог неполный (сторож это отметит)"; fi
+          tail -3 log.txt
+      # Журналы и чистка csv — отдельным шагом под always() (Ядро-Замер 29.12 00:25): при отмене или сбое прогона досчитанное не пропадает.
+      # Выгрузка ниже идёт только после этого шага и шага скрытия чисел (ok=1) — иначе в открытый репозиторий ушли бы числа и хвосты журналов.
+      - name: Журналы части
+        id: post
+        if: always() && steps.need.outputs.go == '1'
+        run: |
+          [ -s ${{ matrix.solver }}_${{ matrix.part }}.csv ] || { echo "csv части нет — выгружать нечего"; exit 0; }
           # «кто ответил» (27.12): строки «c stat …» каждой задачи (маршруты, ядро; чисел решений в них нет) — открыто, stats_<s>_<p>.tsv
           python3 - <<'PY' > stats_${{ matrix.solver }}_${{ matrix.part }}.tsv
           import glob, lzma, os
@@ -280,7 +329,7 @@ jobs:
           [ -d err ] && tar -cf err_${{ matrix.solver }}_${{ matrix.part }}.tar err || true
           bash tasks/.github/ci/seal.sh err_${{ matrix.solver }}_${{ matrix.part }}.tar
           python3 tasks/.github/ci/strip_tail.py ${{ matrix.solver }}_${{ matrix.part }}.csv
-          tail -3 log.txt
+          echo "ok=1" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         if: always()
         continue-on-error: true
@@ -290,12 +339,15 @@ jobs:
           token: ${{ secrets.MCC_READ }}
           path: refs
       - name: Числа части — скрыть до выгрузки (RESULT_SALT)
-        if: steps.need.outputs.go == '1'
+        id: hide
+        if: always() && steps.post.outputs.ok == '1'
         env:
           RESULT_SALT: ${{ secrets.RESULT_SALT }}
-        run: python3 tasks/.github/ci/hide_counts.py --ref refs/refs.csv ${{ matrix.solver }}_${{ matrix.part }}.csv
+        run: |
+          python3 tasks/.github/ci/hide_counts.py --ref refs/refs.csv ${{ matrix.solver }}_${{ matrix.part }}.csv
+          echo "ok=1" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
-        if: steps.need.outputs.go == '1'
+        if: always() && steps.hide.outputs.ok == '1'
         with:
           retention-days: 1
           name: stand-${{ matrix.solver }}-${{ matrix.part }}
