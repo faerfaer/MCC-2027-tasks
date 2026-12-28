@@ -130,5 +130,5 @@ jobs:
           git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
           B="results/mix-${{ inputs.label }}"; git ls-remote --exit-code --heads origin "$B" >/dev/null 2>&1 && B="$B-${{ github.run_id }}"
           git checkout -q --orphan r && git rm -rfq . && cp out/report.md . && git add report.md && git commit -qm "Смеси ${{ inputs.set }}: ${{ inputs.label }}"
-          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B"; echo "итог: ветка $B"
+          for i in 1 2 3 4 5; do git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B" && break; [ $i = 5 ] && exit 1; sleep $((i*15)); done; echo "итог: ветка $B"
           [ ! -f out/BAD ] || { echo "::error title=Смеси::неверные числа или неполный прогон"; exit 1; }

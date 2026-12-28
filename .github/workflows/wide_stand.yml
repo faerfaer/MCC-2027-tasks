@@ -488,6 +488,6 @@ jobs:
           if git ls-remote --exit-code --heads origin "$B" >/dev/null 2>&1; then
             B="$B-${{ github.run_id }}"; echo "::warning title=Ветка занята::results/wide-$RL уже есть — пишу в $B"
           fi
-          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B"
+          for i in 1 2 3 4 5; do git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B" && break; [ $i = 5 ] && exit 1; sleep $((i*15)); done   # 28.12: GitHub иногда отвергает запись ветки — повтор
           if [ -s SHORT.txt ] || [ -s out/SHORT.txt ]; then echo "::error title=Сторож::итог выложен, но он неполный"; exit 1; fi
           echo "итог: ветка $B" | tee -a "$GITHUB_STEP_SUMMARY"
