@@ -1,0 +1,50 @@
+name: refcheck
+# Сверка готового прогона с эталоном (ref_eq) по его артефактам — без чисел решений.
+# Вход: run_id прогона стенда/экзамена/wide. Печатает: строк, «да», «НЕТ» (с id), «нет эталона», «E2 само» если есть e2-части.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: {description: 'id прогона', required: true}
+      label: {description: 'метка для ветки results/refcheck-<label>', required: true}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: art
+      - name: Сверка
+        run: |
+          python3 - > REFCHECK.txt <<'PY'
+          import csv, glob, collections, os
+          per = collections.defaultdict(lambda: collections.Counter()); bad = collections.defaultdict(list); solved = collections.Counter()
+          for f in sorted(glob.glob('art/**/*.csv', recursive=True)):
+              solver = os.path.basename(f).split('_')[0]
+              for r in csv.DictReader(open(f)):
+                  if not r.get('id') or r['id'] == 'id': continue
+                  v = (r.get('ref_eq') or '—').strip()
+                  if r.get('result') == 'SOLVED':
+                      solved[solver] += 1; per[solver][v] += 1
+                      if v.upper() == 'НЕТ': bad[solver].append(r['id'])
+          print('прогон ${{ inputs.run_id }}')
+          for s in sorted(per):
+              c = per[s]
+              print(f'{s}: взято {solved[s]} · ref_eq да {c["да"]} · НЕТ {c["НЕТ"]} · нет эталона {c["нет эталона"]} · без столбца {c["—"]}')
+              if bad[s]: print(f'  НЕТ: {" ".join(sorted(bad[s]))}')
+          if 'e2' in solved: print(f'E2 само: {solved["e2"]}')
+          print('ИТОГ: ' + ('НЕТ ЕСТЬ' if any(bad.values()) else 'НЕТ 0'))
+          PY
+          cat REFCHECK.txt
+          grep -q 'НЕТ ЕСТЬ' REFCHECK.txt && echo "::error title=ref_eq::есть «НЕТ»" || true
+      - uses: actions/checkout@v4
+        with: {path: tasks}
+      - name: В ветку results/refcheck-<label>
+        run: |
+          cd tasks && git config user.name "stand" && git config user.email "stand@users.noreply.github.com"
+          git checkout --orphan res && git rm -rfq . && cp ../REFCHECK.txt . && git add REFCHECK.txt && git commit -qm "refcheck ${{ inputs.run_id }}" && git push -qf origin HEAD:refs/heads/results/refcheck-${{ inputs.label }}
+          grep -q 'НЕТ ЕСТЬ' REFCHECK.txt && exit 1 || true
