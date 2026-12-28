@@ -1,0 +1,134 @@
+name: MixStand
+run-name: "MixStand · ${{ inputs.label }} · ${{ inputs.set }} · ${{ inputs.ref }} · ${{ inputs.solvers }} · T=${{ inputs.timeout }} ${{ inputs.extra }}"
+# Наборы смесей (Контроль 28.12, «Поправки к Горизонту», Г). Формулы не хранятся: машина строит их сама по рецепту (tools/compute kontrol_mix/mix.py).
+# Число сверяется с эталоном на самой машине; наружу — только итоги по группам. Части — шифром (RESULT_SALT), номера и рецепты в журнал не идут.
+on:
+  workflow_dispatch:
+    inputs:
+      ref: { description: "Полный хеш MCC-2027", required: true }
+      label: { description: "Имя итога: ветка results/mix-<label>", required: true }
+      set: { description: "open — малый открытый; closed — запечатанный (гоняет Контроль)", default: "open" }
+      solvers: { description: "e2 (голое ядро без ключей), e2k (ядро + extra), integ (полная сборка, @SUBMIT), ganak, d4", default: "e2,integ,ganak,d4" }
+      extra: { description: "Ключи для e2k", default: "" }
+      timeout: { description: "Срок на задачу, с", default: "300" }
+      parts: { description: "Машин на счётчик", default: "2" }
+concurrency: { group: "mixstand-${{ inputs.label }}", cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs: { matrix: "${{ steps.m.outputs.matrix }}" }
+    steps:
+      - id: m
+        env: { S: "${{ inputs.solvers }}", P: "${{ inputs.parts }}", SET: "${{ inputs.set }}" }
+        run: |
+          python3 - <<'PY'
+          import json,os,sys
+          sv=[x.strip() for x in os.environ['S'].split(',') if x.strip()]; bad=[x for x in sv if x not in ('e2','e2k','integ','ganak','d4')]
+          if bad or not sv or os.environ['SET'] not in ('open','closed'): print('::error title=Вход::',bad,os.environ['SET']); sys.exit(1)
+          m=[{'solver':s,'part':p} for s in sv for p in range(int(os.environ['P']))]
+          open(os.environ['GITHUB_OUTPUT'],'a').write('matrix='+json.dumps({'include':m})+'\n')
+          PY
+  run:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy: { fail-fast: false, matrix: "${{ fromJSON(needs.plan.outputs.matrix) }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: faerfaer/MCC-2027, ref: "${{ inputs.ref }}", token: "${{ secrets.MCC_READ }}", path: mcc }
+      - uses: actions/checkout@v4
+        with: { repository: faerfaer/MCC-2027, ref: main, token: "${{ secrets.MCC_READ }}", path: runner, sparse-checkout: stand }
+      - uses: actions/checkout@v4
+        with: { repository: faerfaer/MCC-2027, ref: tools/compute, token: "${{ secrets.MCC_READ }}", path: tool, sparse-checkout: kontrol_mix }
+      - uses: actions/checkout@v4
+        if: inputs.set == 'closed'
+        with: { repository: faerfaer/MCC-2027, ref: stand/glavkom-1712, token: "${{ secrets.MCC_READ }}", path: lists, sparse-checkout: ids }
+      - uses: actions/checkout@v4
+        if: matrix.solver == 'ganak' || matrix.solver == 'd4'
+        with: { repository: faerfaer/MCC-2027, ref: "bin/${{ matrix.solver }}", token: "${{ secrets.MCC_READ }}", path: bin }
+      - name: Сборка
+        if: matrix.solver != 'ganak' && matrix.solver != 'd4'
+        working-directory: mcc
+        run: |
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev >/dev/null
+          bash kernel/build_counters.sh >/tmp/build.log 2>&1 || { echo "::error title=Сборка::не собрано"; exit 1; }
+          bash kernel/engine2/build_engine2_add.sh >/tmp/build_e2.log 2>&1 || { echo "::error title=Сборка::engine2_add"; exit 1; }
+      - name: Прогон
+        env: { RESULT_SALT: "${{ secrets.RESULT_SALT }}", SOLVER: "${{ matrix.solver }}", PART: "${{ matrix.part }}", PARTS: "${{ inputs.parts }}", SET: "${{ inputs.set }}", EXTRA: "${{ inputs.extra }}", T: "${{ inputs.timeout }}" }
+        run: |
+          [ -n "$RESULT_SALT" ] || { echo "::error title=Соль::нет секрета — не гоняю"; exit 1; }
+          export LIST=tool/kontrol_mix/open.csv; [ "$SET" = closed ] && export LIST=lists/ids/closed_mix.csv
+          python3 - <<'PY'
+          import csv,os,sys; sys.path.insert(0,'tool/kontrol_mix'); import mix
+          R=[r for i,r in enumerate(csv.DictReader(open(os.environ['LIST']))) if i%int(os.environ['PARTS'])==int(os.environ['PART'])]
+          os.makedirs('f/2027/mix',exist_ok=True); w=csv.writer(open('shard.csv','w',newline='')); w.writerow(['id','family','nvars','nclauses'])
+          for r in R:
+              nv,F=mix.build(r['rec']); mix.wr(open(f"f/2027/mix/{r['id']}.cnf",'w'),nv,F); w.writerow([f"2027/mix/{r['id']}",r['pair'],nv,len(F)])
+          import subprocess; subprocess.run('xz -0 f/2027/mix/*.cnf',shell=True,check=True); print('задач в доле:',len(R))
+          PY
+          EK="--mem-mb 7000 --stats --sup-growth 3 --sup-both 400 --sup-both-share 0.5"; [ -s mcc/kernel/engine2/E2BARE_KEYS ] && EK="$(cat mcc/kernel/engine2/E2BARE_KEYS)"
+          SK="$(cat mcc/kernel/SUBMIT_KEYS 2>/dev/null)"
+          case "$SOLVER" in
+            e2)    CMD="mcc/build/engine2_add {file} --time-limit $T $EK" ;;
+            e2k)   CMD="mcc/build/engine2_add {file} --time-limit $T $EK $EXTRA" ;;
+            integ) CMD="mcc/build/integration27 {file} --time-limit $T $SK" ;;
+            ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
+            d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
+          esac
+          python3 runner/stand/run.py --cmd "$CMD" --tasks shard.csv --root f --timeout "$T" --mem-gib 7 --jobs 2 --out part.csv 2> run.log || true
+          python3 - <<'PY'
+          import csv,os,sys; csv.field_size_limit(10**9)
+          ref={'2027/mix/'+r['id']:r for r in csv.DictReader(open(os.environ['LIST']))}; want=sum(1 for _ in open('shard.csv'))-1
+          P=list(csv.DictReader(open('part.csv',newline=''))) if os.path.exists('part.csv') else []
+          if len(P)<want: print(f'::error title=Сторож::строк {len(P)} из {want}'); sys.exit(1)
+          w=csv.writer(open('eq.csv','w',newline='')); w.writerow(['id','solver','result','time_s','eq']); bad=0
+          for r in P:
+              n=(r.get('count') or '').strip(); e=ref[r['id']]['count']; q='' if r['result']!='SOLVED' else ('да' if n==e else ('нет эталона' if not e else 'НЕТ')); bad+=q=='НЕТ'
+              w.writerow([r['id'],os.environ['SOLVER'],r['result'],r['time_s'],q])
+          print('строк',len(P),'неверных',bad)
+          PY
+          export SEAL="mix:$RESULT_SALT"; openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:SEAL -in eq.csv -out "eq_${SOLVER}_${PART}.enc"
+      - uses: actions/upload-artifact@v4
+        with: { name: "mix-${{ matrix.solver }}-${{ matrix.part }}", path: "eq_*.enc", retention-days: 1 }
+  collect:
+    needs: [plan, run]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: faerfaer/MCC-2027, ref: tools/compute, token: "${{ secrets.MCC_READ }}", path: tool, sparse-checkout: kontrol_mix }
+      - uses: actions/checkout@v4
+        if: inputs.set == 'closed'
+        with: { repository: faerfaer/MCC-2027, ref: stand/glavkom-1712, token: "${{ secrets.MCC_READ }}", path: lists, sparse-checkout: ids }
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: "mix-*-*", merge-multiple: true }
+      - name: Итог по группам
+        env: { RESULT_SALT: "${{ secrets.RESULT_SALT }}", SET: "${{ inputs.set }}", SV: "${{ inputs.solvers }}", REFX: "${{ inputs.ref }}", EXTRA: "${{ inputs.extra }}", T: "${{ inputs.timeout }}" }
+        run: |
+          export LIST=tool/kontrol_mix/open.csv; [ "$SET" = closed ] && export LIST=lists/ids/closed_mix.csv
+          export SEAL="mix:$RESULT_SALT"; for f in parts/*.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:SEAL -in $f -out ${f%.enc}.csv; done
+          mkdir -p out; python3 - <<'PY'
+          import csv,glob,os,sys
+          L=list(csv.DictReader(open(os.environ['LIST']))); D={}
+          for f in glob.glob('parts/*.csv'):
+              for r in csv.DictReader(open(f)): D.setdefault(r['solver'],{})[r['id'].split('/')[-1]]=r
+          SV=[s.strip() for s in os.environ['SV'].split(',') if s.strip()]; o=[]; bad=sum(r['eq']=='НЕТ' for d in D.values() for r in d.values())
+          short=[s for s in SV if len(D.get(s,{}))<len(L)]
+          o.append(f"# Смеси: набор {os.environ['SET']}, задач {len(L)}, срок {os.environ['T']} с"); o.append(f"код {os.environ['REFX']}; ключи e2k: {os.environ['EXTRA'] or '—'}"); o.append(f"**НЕВЕРНЫХ {bad}**"+(f"; НЕПОЛНО: {', '.join(short)}" if short else '')); o.append('')
+          o.append('| группа | задач | '+' | '.join(SV)+' |'); o.append('|---|---|'+'---|'*len(SV))
+          ok=lambda s,i: D.get(s,{}).get(i,{}).get('eq') in ('да','нет эталона')
+          G=[('все',L)]+[(f'граница {k}',[r for r in L if r['S']==k]) for k in sorted({r['S'] for r in L},key=int)]+[(f'размер {k}',[r for r in L if r['lvl']==k]) for k in sorted({r['lvl'] for r in L})]+[(k,[r for r in L if k in r['pair'].split('+')]) for k in sorted({x for r in L for x in r['pair'].split('+')})]
+          for n,g in G: o.append(f"| {n} | {len(g)} | "+' | '.join(str(sum(ok(s,r['id']) for r in g)) for s in SV)+' |')
+          open('out/report.md','w').write('\n'.join(o)+'\n'); print('\n'.join(o))
+          if bad or short: open('out/BAD','w').write('x')
+          PY
+      - name: Ветка с итогом
+        run: |
+          git config user.name "stand-bot"; git config user.email "stand-bot@users.noreply.github.com"
+          B="results/mix-${{ inputs.label }}"; git ls-remote --exit-code --heads origin "$B" >/dev/null 2>&1 && B="$B-${{ github.run_id }}"
+          git checkout -q --orphan r && git rm -rfq . && cp out/report.md . && git add report.md && git commit -qm "Смеси ${{ inputs.set }}: ${{ inputs.label }}"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:$B"; echo "итог: ветка $B"
+          [ ! -f out/BAD ] || { echo "::error title=Смеси::неверные числа или неполный прогон"; exit 1; }

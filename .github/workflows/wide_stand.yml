@@ -47,7 +47,7 @@ on:
         default: "0"
 
 concurrency:
-  group: widestand
+  group: widestand-${{ inputs.run_label || github.run_id }}   # 28.12: у каждого прогона своя группа — новый прогон не может вытеснить чужой из очереди
   cancel-in-progress: false
 
 permissions:
