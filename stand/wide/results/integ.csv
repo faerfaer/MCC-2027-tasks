@@ -1,0 +1,4 @@
+id,family,result,status,time_s,rc,peak_mb,oom_kill
+2020/wide/w0149,PANA_Moehle-Biere-Ge,SOLVED,SAT,1.81,0,81,0
+2020/wide/w0146,PANA_Moehle-Biere-Ge,SOLVED,SAT,1.83,0,81,0
+2020/wide/w0151,PANA_Moehle-Biere-Ge,SOLVED,SAT,1.76,0,81,0
