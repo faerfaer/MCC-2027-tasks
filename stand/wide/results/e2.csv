@@ -1,0 +1,2 @@
+id,family,result,status,time_s,rc,peak_mb,oom_kill
+2023/wide/w1281,BitVectorCMT_Shaw,SOLVED,SAT,835.21,0,1520,0
