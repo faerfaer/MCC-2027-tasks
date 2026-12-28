@@ -1,0 +1,109 @@
+name: e2_measure
+# Поток «E2-замер» одной кнопкой (Главком 28.12 08:29, п. 2; Сборщик).
+# mode=start: ставит на stand.yml счётчик e2 — «без ключа» и по одному прогону на каждый набор ключей
+#   (наборы через «;»), при seed — то же перемешанным; имена results/stand-e2m-<label>-k<i>[-s].
+# mode=report: собирает эти ветки в results/e2m-<label>/REPORT.md: «E2 само: N», ref_eq (да/НЕТ/нет эталона),
+#   разница каждой пары с «без ключа» — взято / потеряно (номера задач), сумма времени на общих. Чисел решений нет.
+# Закрытый набор сюда не идёт — только через Контроля.
+on:
+  workflow_dispatch:
+    inputs:
+      mode: {description: 'start — поставить прогоны; report — собрать итог', default: 'start'}
+      label: {description: 'имя замера (латиница, цифры, -)', required: true}
+      ref: {description: 'ветка или коммит MCC-2027 (для start)', default: 'core/e2-week'}
+      keys: {description: 'наборы ключей E2 через «;», напр. --e2-root-search; --e2-keep-clean --e2-flat', default: ''}
+      base: {description: 'ключи, общие для всех прогонов (к E2BARE_KEYS стенда; --stats там уже есть)', default: ''}
+      ids_file: {description: 'список задач файлом (ids/… в stand/glavkom-1712)', default: ''}
+      ids: {description: 'или id через запятую', default: ''}
+      seed: {description: 'зерно перемешивания: тогда каждый прогон ещё и перемешанным; пусто — без', default: ''}
+      timeout: {description: 'секунд на задачу', default: '3600'}
+      mem: {description: 'ГиБ на задачу', default: '14'}
+      jobs: {description: 'задач на машине', default: '1'}
+      machines: {description: 'машин на каждый прогон', default: '10'}
+permissions:
+  contents: write
+  actions: write
+jobs:
+  start:
+    if: inputs.mode == 'start'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Поставить прогоны
+        env: {GH_TOKEN: "${{ github.token }}", KEYS: "${{ inputs.keys }}", BASE: "${{ inputs.base }}"}
+        run: |
+          set -e
+          echo "${{ inputs.label }}" | grep -qE '^[A-Za-z0-9-]+$' || { echo "::error::label — латиница, цифры, -"; exit 1; }
+          [ -n "${{ inputs.ids_file }}${{ inputs.ids }}" ] || { echo "::error::нужен ids_file или ids"; exit 1; }
+          i=0; : > PLAN.txt
+          echo "" > sets.txt; echo "$KEYS" | tr ';' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^$' >> sets.txt || true
+          put() {  # $1 метка, $2 ключи, $3 зерно
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/stand.yml/dispatches" -f ref=main \
+              -f "inputs[ref]=${{ inputs.ref }}" -f "inputs[label]=$1" -f "inputs[solvers]=e2" \
+              -f "inputs[timeout]=${{ inputs.timeout }}" -f "inputs[extra]=$BASE $2" -f "inputs[ids]=${{ inputs.ids }}" \
+              -f "inputs[ids_file]=${{ inputs.ids_file }}" -f "inputs[shuffle]=$3" -f "inputs[mem]=${{ inputs.mem }}" \
+              -f "inputs[jobs]=${{ inputs.jobs }}" -f "inputs[machines]=${{ inputs.machines }}" -f "inputs[kind]=search"
+          }
+          while IFS= read -r k; do
+            lab="e2m-${{ inputs.label }}-k$i"; put "$lab" "$k" ""
+            printf 'k%s\tresults/stand-%s\t%s\t—\n' "$i" "$lab" "$BASE $k" | tee -a PLAN.txt
+            if [ -n "${{ inputs.seed }}" ]; then put "$lab-s" "$k" "${{ inputs.seed }}"
+              printf 'k%s-s\tresults/stand-%s-s\t%s\t%s\n' "$i" "$lab" "$BASE $k" "${{ inputs.seed }}" | tee -a PLAN.txt; fi
+            i=$((i+1))
+          done < sets.txt
+          { echo "замер ${{ inputs.label }} · MCC-2027 ${{ inputs.ref }} · задачи ${{ inputs.ids_file }}${{ inputs.ids }} · ${{ inputs.timeout }} с · поставлено ${{ github.run_id }}"; cat PLAN.txt; } > PLAN2.txt
+          git init -q -b r && git config user.name stand && git config user.email stand@users.noreply.github.com
+          cp PLAN2.txt PLAN.txt && git add PLAN.txt && git commit -qm "e2m ${{ inputs.label }}: план"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" r:refs/heads/results/e2m-${{ inputs.label }}
+  report:
+    if: inputs.mode == 'report'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Итог
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          set -e
+          git clone -q --depth 1 -b results/e2m-${{ inputs.label }} "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" r
+          cd r
+          for b in $(cut -f2 PLAN.txt | grep '^results/'); do
+            d=../got/$(basename $b); mkdir -p $d
+            git clone -q --depth 1 -b ${b#refs/heads/} "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}" $d 2>/dev/null || echo "нет ветки $b"
+          done
+          python3 - <<'PY' > REPORT.md
+          import csv, glob, os, re
+          plan = [l.rstrip('\n').split('\t') for l in open('PLAN.txt') if '\t' in l]
+          def load(b):
+              d = '../got/' + os.path.basename(b); f = d + '/e2.csv'
+              if not os.path.exists(f): return None, ''
+              run = open(d + '/RUN.txt').read() if os.path.exists(d + '/RUN.txt') else ''
+              rows = {r['id']: r for r in csv.DictReader(open(f))}
+              return rows, run
+          short = lambda i: (lambda m: f'{m[1]} №{m[2]}' if m else i)(re.match(r'(\d{4})/\w+/(?:mc\d{4}_track1_)?(\w+)$', i))
+          print(f"# Замер E2 {os.environ.get('LBL', '')}\n\n{open('PLAN.txt').readline().strip()}\n")
+          print('| прогон | ключи | перемеш. | E2 само | ref_eq да | НЕТ | нет эталона | неполный | время на общих, с | взято к «без ключа» | потеряно |')
+          print('|---|---|---|---|---|---|---|---|---|---|---|')
+          data = {p[0]: load(p[1]) for p in plan}
+          detail = []
+          for p in plan:
+              tag, b, keys, sh = p[0], p[1], p[2], p[3]
+              rows, run = data[tag]
+              if rows is None: print(f'| {tag} | `{keys}` | {sh} | — нет итога — |||||||'); continue
+              sol = {i for i, r in rows.items() if r['result'] == 'SOLVED'}
+              re_ = lambda v: sum(1 for i in sol if (rows[i].get('ref_eq') or '').strip() == v)
+              base_tag = re.sub(r'^k\d+', 'k0', tag)
+              br = data.get(base_tag, (None,))[0]
+              if br is not None and base_tag != tag:
+                  bs = {i for i, r in br.items() if r['result'] == 'SOLVED'}
+                  common = sol & bs
+                  t = sum(float(rows[i]['time_s']) for i in common); tb = sum(float(br[i]['time_s']) for i in common)
+                  gain, lost = sorted(sol - bs), sorted(bs - sol)
+                  cmp_ = (f'{t:.0f} против {tb:.0f}', f'+{len(gain)}', f'−{len(lost)}')
+                  detail.append((tag, gain, lost))
+              else: cmp_ = ('—', '—', '—')
+              inc = 'ДА' if 'НЕПОЛНЫЙ' in run else ''
+              print(f'| {tag} | `{keys}` | {sh} | **{len(sol)}** из {len(rows)} | {re_("да")} | **{re_("НЕТ")}** | {re_("нет эталона")} | {inc} | {cmp_[0]} | {cmp_[1]} | {cmp_[2]} |')
+          for tag, gain, lost in detail:
+              print(f'\n**{tag}** — взято: {", ".join(map(short, gain)) or "—"}; потеряно: {", ".join(map(short, lost)) or "—"}')
+          PY
+          cat REPORT.md
+          git config user.name stand && git config user.email stand@users.noreply.github.com
+          git add REPORT.md && git commit -qm "e2m ${{ inputs.label }}: итог" && git push -q origin HEAD:refs/heads/results/e2m-${{ inputs.label }}
