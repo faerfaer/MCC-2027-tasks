@@ -274,17 +274,21 @@ jobs:
           # @SUBMIT в строке ключей = содержимое kernel/SUBMIT_KEYS этой версии (одна строка для пакета, стенда и экзамена)
           XK='${{ inputs.extra }}'; if printf '%s' "$XK" | grep -q '@SUBMIT'; then [ -s mcc/kernel/SUBMIT_KEYS ] || { echo "::error title=Ключи::в этой версии нет kernel/SUBMIT_KEYS"; exit 1; }; XK="${XK//@SUBMIT/$(cat mcc/kernel/SUBMIT_KEYS)}"; fi
           EX="$XK"; set -- $EX; if [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; then echo "::error title=Ключи::строка ключей должна начинаться с --, а начинается с «$1»"; exit 1; fi   # Сборщик 26.12
-          RV="python3 $PWD/tasks/.github/ci/rival.py"   # соперники: строки о механизмах — в stats_*.tsv (белый список, чисел решений нет)
+          RV="python3 $PWD/tasks/.github/ci/rival.py"   # соперники: строки о механизмах — в stats_*.tsv (белый список, чисел решений нет); весь вывод без ответа — в шифрованный err_*.tar
+          # Память на задачу больше 7,5 ГиБ (шаг 1: 14): ядру — предел mem × 1000 − 1000 МБ (14 → 13000), Ganak — кэш mem / 2 − 500 МБ, не больше 6600.
+          # При 7 ГиБ всё как раньше (ядро 7000, Ganak — его умолчание 2500). Свой --mem-mb в extra перекрывает. (Ядро-Контроль 29.12 12:43, Ядро-Сборка)
+          GC=""; EM=""; if python3 -c "import sys; sys.exit(0 if float('${{ inputs.mem }}' or 7) > 7.5 else 1)"; then
+            EM="--mem-mb $(python3 -c "print(int(float('${{ inputs.mem }}')*1000)-1000)")"; GC="--maxcache $(python3 -c "print(min(6600, int(float('${{ inputs.mem }}')*512)-500))")"; echo "память ${{ inputs.mem }} ГиБ на задачу: ядро $EM, Ganak $GC"; fi
           case "${{ matrix.solver }}" in
             lisa)  CMD="mcc/build/lisa27 {file} $XK" ;;
             integ) CMD="mcc/build/integration27 {file} $XK" ;;
             e2)    EK="--mem-mb 7000 --stats --sup-growth 3 --sup-both 400 --sup-both-share 0.5"; [ -s mcc/kernel/engine2/E2BARE_KEYS ] && EK="$(cat mcc/kernel/engine2/E2BARE_KEYS)"
-                   CMD="mcc/build/engine2_add {file} $EK --time-limit $(( ${{ inputs.timeout }} - 10 )) $XK" ;;   # Ядро-Главный 29.12 (нашёл Ядро-Поиск 09:14): без срока доли времени (SUP, sat-first) не ограничены; свой --time-limit в extra перекрывает
+                   CMD="mcc/build/engine2_add {file} $EK $EM --time-limit $(( ${{ inputs.timeout }} - 10 )) $XK" ;;   # Ядро-Главный 29.12 (нашёл Ядро-Поиск 09:14): без срока доли времени (SUP, sat-first) не ограничены; свой --time-limit в extra перекрывает
             # пакет: строка ключей не принимается (она в SUBMIT_KEYS); срок = timeout − 10 с, как у прогонов стенда
             pkg)   [ -z "$XK" ] || { echo "::error title=Ключи::pkg ключей не принимает"; exit 1; }; CMD="env MCC_TIME_LIMIT=$(( ${{ inputs.timeout }} - 10 )) mcc/run.sh {file}" ;;
-            ganak) chmod +x bin/ganak; CMD="$RV ganak bin/ganak --prob 0 {file}" ;;
+            ganak) chmod +x bin/ganak; CMD="$RV ganak bin/ganak --prob 0 --verb 1 $GC {file}" ;;
             # Ganak в конкурсном режиме по умолчанию (вероятностное хеширование) — только планка времени, не эталон
-            ganakp1) chmod +x bin/ganak; CMD="$RV ganakp1 bin/ganak --prob 1 {file}" ;;
+            ganakp1) chmod +x bin/ganak; CMD="$RV ganakp1 bin/ganak --prob 1 --verb 1 $GC {file}" ;;
             d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="$RV d4 bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
             # SharpSAT-TD (0c234c11, ветка bin/sstd): ключи соревнования -decot 120 -decow 100, -cs = память / 2 − 500 МБ
             sstd)  chmod +x bin/sstd bin/sharpSAT bin/flow_cutter_pace17; CMD="env SSTD_MEM_MB=$(python3 -c "print(int(float('${{ inputs.mem }}' or 7)*1024))") $RV sstd bin/sstd {file}" ;;
@@ -324,8 +328,10 @@ jobs:
           python3 - <<'PY' > stats_${{ matrix.solver }}_${{ matrix.part }}.tsv
           import glob, lzma, os
           print('id\tline')
+          cpu = next((l.split(':', 1)[1].strip() for l in open('/proc/cpuinfo') if l.startswith('model name')), '?')
           for f in sorted(glob.glob('err/*/*.err.xz')):
               i = os.path.basename(f)[:-7].replace('__', '/')
+              print(f'{i}\tc stat machine part ${{ matrix.part }} cores {os.cpu_count()} cpu {cpu}')
               for l in lzma.open(f, 'rt', errors='replace'):
                   if l.startswith('c stat '): print(i + '\t' + l.rstrip('\n').replace('\t', ' '))
           PY

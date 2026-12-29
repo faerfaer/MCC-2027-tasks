@@ -3,8 +3,12 @@
 stdout команды идёт дальше без изменений (по нему прогонщик берёт ответ). Строки БЕЛОГО СПИСКА повторяются в stderr как
 «c stat rival СЧЁТЧИК …» и попадают в открытый stats_*.tsv. Числа решений туда не идут: списка запретов мало (Ganak печатает
 «intermediate count»), поэтому берётся только названное ниже, и любая цепочка из 16 и больше цифр режется.
-По каждому показателю остаётся последняя строка; при сроке (TERM) печатается то, что успело накопиться."""
-import re, signal, subprocess, sys, threading
+Остальной вывод без строк с ответом (первые и последние 3 000 строк) идёт в stderr как есть: он попадает только в шифрованный
+err_*.tar (Ядро-Контроль 29.12 12:43 п. 2). По каждому показателю остаётся последняя строка; при сроке (TERM) печатается то, что успело накопиться."""
+import collections, re, signal, subprocess, sys, threading
+
+HEAD = TAIL = 3000
+ANSWER = re.compile(r'^\s*(c\s+)?s\s|intermediate count|exact arb|log10-est', re.I)
 
 KEEP = {
     'ganak': [r'\[td\] (final TD|soft width|indep vars|decompose time)', r'CNF projection set size', r'\[arjun\] simplification finished',
@@ -22,12 +26,17 @@ def main():
     name, cmd = sys.argv[1], sys.argv[2:]
     pats = [re.compile(p) for p in KEEP.get(name, [])]
     last, lock, done = {}, threading.RLock(), [False]
+    seen, tail = [0], collections.deque(maxlen=TAIL)
 
     def flush():
         with lock:
             if done[0]:
                 return
             done[0] = True
+            if seen[0] > HEAD + TAIL:
+                sys.stderr.write(f'c (пропущено строк: {seen[0] - HEAD - TAIL})\n')
+            for v in tail:
+                sys.stderr.write(v + '\n')
             for v in last.values():
                 sys.stderr.write(f'c stat rival {name} {v}\n')
             sys.stderr.flush()
@@ -54,9 +63,17 @@ def main():
     signal.signal(signal.SIGINT, term)
     for line in p.stdout:
         sys.stdout.write(line)
-        if line.startswith(('s ', 'c s ')):
-            continue
         t = re.sub(r'\x1b\[[0-9;]*m', '', line).strip().replace('\t', ' ')
+        if ANSWER.search(t):
+            continue
+        with lock:
+            seen[0] += 1
+            if t.startswith('c stat '):          # чужая строка не должна попасть в открытый stats_*.tsv
+                t = 'c  ' + t[2:]
+            if seen[0] <= HEAD:
+                sys.stderr.write(t + '\n')
+            else:
+                tail.append(t)
         for q in pats:
             m = q.search(t)
             if m:
