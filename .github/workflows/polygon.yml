@@ -80,7 +80,7 @@ jobs:
       - name: Сборка
         working-directory: mcc
         run: |
-          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libboost-dev libgmp-dev liblzma-dev zlib1g-dev >/dev/null
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libboost-dev libgmp-dev liblzma-dev zlib1g-dev libboost-dev >/dev/null
           [ -f tools/reshape.py ] || { echo "::error title=reshape::в этой версии нет tools/reshape.py"; exit 1; }
           if [ -f build.sh ]; then bash build.sh >/tmp/b.log 2>&1 && echo "BIN=$PWD/build/compete/integration27" >> $GITHUB_ENV || { grep ОШИБКА /tmp/b.log | head -3; echo "::error title=Сборка::не собрано"; exit 1; }
           else bash kernel/build_counters.sh >/tmp/b.log 2>&1 && bash kernel/engine2/build_engine2_add.sh >/tmp/e.log 2>&1 && echo "BIN=$PWD/build/integration27" >> $GITHUB_ENV || { echo "::error title=Сборка::не собрано"; exit 1; }; fi

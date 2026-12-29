@@ -94,7 +94,7 @@ jobs:
       - name: Сборка
         working-directory: mcc
         run: |
-          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev libboost-dev
           bash kernel/build_counters.sh >/tmp/build.log 2>&1 || { tail -30 /tmp/build.log; exit 1; }
       - name: Доля
         run: |

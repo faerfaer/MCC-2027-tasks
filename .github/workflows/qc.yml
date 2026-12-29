@@ -51,7 +51,7 @@ jobs:
         if: matrix.solver != 'ganak'
         working-directory: mcc
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev
+          sudo apt-get update -q && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev libboost-dev
           bash kernel/build_counters.sh
       - name: Прогон
         run: |

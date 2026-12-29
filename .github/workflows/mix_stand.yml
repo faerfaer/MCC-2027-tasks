@@ -51,7 +51,7 @@ jobs:
         if: matrix.solver != 'ganak' && matrix.solver != 'd4'
         working-directory: mcc
         run: |
-          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev >/dev/null
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev libboost-dev >/dev/null
           bash kernel/build_counters.sh >/tmp/build.log 2>&1 || { echo "::error title=Сборка::не собрано"; exit 1; }
           bash kernel/engine2/build_engine2_add.sh >/tmp/build_e2.log 2>&1 || { echo "::error title=Сборка::engine2_add"; exit 1; }
       - name: Прогон
