@@ -1,0 +1,8 @@
+id,family,result,status,count_h,time_s,rc,ref_eq
+2022/track1/mc2022_track1_175,F13,TIMEOUT,,,3600.42,,
+2025/track1/mc2025_track1_196,F29,TIMEOUT,,,3600.52,,
+2023/track1/mc2023_track1_149,F13,TIMEOUT,,,3600.73,,
+2026/track1/186,F30,NO_ANSWER,UNKNOWN,,55.76,2,
+2023/track1/mc2023_track1_152,F20,TIMEOUT,,,3600.11,,
+2026/track1/190,F30,NO_ANSWER,UNKNOWN,,48.11,2,
+2025/track1/mc2025_track1_105,F13,TIMEOUT,,,3600.82,,
