@@ -1,0 +1,9 @@
+прогон 52542961638
+MCC-2027 d23e7c2ec3da1dc65545b2f2dfa43aacb03a3558
+счётчики e2,ganak
+флаги --stats --time-limit 3590 --mem-mb 13000
+лимит 3600 с, 14 ГиБ, по 1 задачи на машине, 6 машин, задачи: 2023/track1/mc2023_track1_113,2023/track1/mc2023_track1_182,2023/track1/mc2023_track1_153,2023/track1/mc2023_track1_159,2023/track1/mc2023_track1_139,2023/track1/mc2023_track1_155,2023/track1/mc2023_track1_164,2025/track1/mc2025_track1_114,2025/track1/mc2025_track1_179,2025/track1/mc2025_track1_180,2025/track1/mc2025_track1_181,2021/track1/mc2021_track1_079 
+перемешивание: нет
+  13 e2.csv
+  13 ganak.csv
+  26 total
