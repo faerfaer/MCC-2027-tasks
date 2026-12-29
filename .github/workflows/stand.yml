@@ -207,13 +207,13 @@ jobs:
           (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libgmp-dev liblzma-dev zlib1g-dev libboost-dev
           if bash kernel/build_counters.sh >/tmp/build.log 2>&1; then echo "собрано"; else echo "::error title=Сборка::не собрано (исходники в журнал не выводятся)"; exit 1; fi
           # маршрут --e2 ищет engine2_add рядом со счётчиком; без него маршрут молча пропускается (урок 21.12)
-          if [ -f kernel/engine2/build_engine2_add.sh ]; then if bash kernel/engine2/build_engine2_add.sh >/tmp/build_e2.log 2>&1; then echo "engine2_add собран"; sha256sum build/engine2_add; else if [ "${{ matrix.solver }}" = e2 ]; then echo "::error title=engine2_add::не собран — счётчик e2 запускать нечем (Ядро-Главный 29.12: w031 упал так молча, код 127)"; tail -20 /tmp/build_e2.log | grep -iE "error|fatal" | head -5; exit 1; else echo "::warning title=engine2_add::не собран — маршрут --e2 на этом прогоне не работает"; fi; fi; fi
+          if [ -f kernel/engine2/build_engine2_add.sh ]; then if bash kernel/engine2/build_engine2_add.sh >/tmp/build_e2.log 2>&1; then echo "engine2_add собран"; sha256sum build/engine2_add; else if [ "${{ matrix.solver }}" = e2 ]; then echo "::error title=engine2_add::не собран — счётчик e2 запускать нечем (Ядро-Главный 29.12: w031 упал так молча, код 127)"; grep -iE "error|fatal" /tmp/build_e2.log | head -5 || true; exit 1; else echo "::warning title=engine2_add::не собран — маршрут --e2 на этом прогоне не работает"; fi; fi; fi
       # pkg — конкурсный пакет как есть: build.sh без параметров, run.sh <файл> (Сборщик 26.12, раздел 3 п. 1)
       - name: Сборка пакета (build.sh)
         if: steps.need.outputs.go == '1' && matrix.solver == 'pkg'
         working-directory: mcc
         run: |
-          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libboost-dev libgmp-dev liblzma-dev zlib1g-dev libboost-dev >/dev/null
+          (sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list; for i in 1 2 3; do sudo apt-get update -q >/dev/null 2>&1 && break; sleep 10; done; true) && sudo apt-get install -y -q libboost-dev libgmp-dev liblzma-dev zlib1g-dev >/dev/null
           if [ ! -x build.sh ] && [ ! -f build.sh ]; then echo "::error title=Пакет::в этой версии нет build.sh"; exit 1; fi
           if bash build.sh >/tmp/build.log 2>&1; then tail -11 /tmp/build.log; else grep ОШИБКА /tmp/build.log | head -3; echo "::error title=Сборка пакета::не собрано"; exit 1; fi
       # sup (SUP_PROGRAM.md, этап 1): своя сборка, без внешних библиотек; Ganak / d4 считают его выход
@@ -506,8 +506,10 @@ jobs:
   collect:
     permissions:
       contents: write
-    needs: run
-    if: ${{ !cancelled() }}   # 28.12: не always() — иначе после отмены задание встаёт в очередь и снимается только принудительно
+    needs: [plan, run]
+    # 28.12: не always() — иначе после отмены задание встаёт в очередь и снимается только принудительно.
+    # 29.12 (Ядро-Сборка): после отказа планировщика собирать нечего — collect не ставится (w031b-*: вставал и падал на пустой ветке итогов).
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
