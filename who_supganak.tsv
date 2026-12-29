@@ -1,0 +1,173 @@
+id	line
+2021/track1/mc2021_track1_002	c stat machine part 0 cores 4 cpu Intel(R) Xeon(R) 6973P-C
+2021/track1/mc2021_track1_002	c stat rival ganak c o CNF projection set size: 587
+2021/track1/mc2021_track1_002	c stat rival ganak c o [arjun] simplification finished removed: 12 perc: 2.04 T: 3.34
+2021/track1/mc2021_track1_002	c stat rival ganak c o Arjun T: 8.25
+2021/track1/mc2021_track1_002	c stat rival ganak c o [formula] vars 193 used 193 indep 125 optindep 193 | bin 72 long 1616 tri 132 | avglong 7.33 maxlong 58 | cls/var 8.75 long/var 8.37 binfrac 0.04 | occ avg 62.15 max 194 cv 0.92 | weighted 0 nonunitw 0
+2021/track1/mc2021_track1_002	c stat rival ganak c o [td] final TD: tw 84 split 67/193 bags 15 src flowcutter band off narrowest tw seen 84 cands 38 accepted 5 T: 9.903
+2021/track1/mc2021_track1_002	c stat rival ganak c o [td] soft width (log2 sum 2^bag): 86.64 max bag: 84 bags: 15 bags within 2 of max: 7
+2021/track1/mc2021_track1_002	c stat rival ganak c o [td] indep vars: 125 on TD levels: 5 top level holds: 53 pct: 42.4 TD weight: 9.1
+2021/track1/mc2021_track1_002	c stat rival ganak c o [td] decompose time: 9.9
+2021/track1/mc2021_track1_002	c stat rival ganak c o [progress] 59m04s dec 180M (50.9K/s) confl 8.71K (2.46/s) cache 54.9% hit, 18.8M ent, 5.03KMB lev 47 rst 0
+2021/track1/mc2021_track1_002	c stat rival ganak c o total time so far: 3473.982
+2021/track1/mc2021_track1_002	c stat rival ganak c o count time: 3465.720
+2021/track1/mc2021_track1_002	c stat rival ganak c o decisions K 177065 -- Kdec/s: 51.09
+2021/track1/mc2021_track1_002	c stat rival ganak c o conflicts 8712 -- confl/s: 2.51
+2021/track1/mc2021_track1_002	c stat rival ganak c o sat call/sat/unsat/confl/rst 0 0 0 0 0
+2021/track1/mc2021_track1_002	c stat rival ganak c o zero branch SAT checks/unsat 0 / 0
+2021/track1/mc2021_track1_002	c stat rival ganak c o tot restarts 0
+2021/track1/mc2021_track1_002	c stat rival ganak c o comps recordK/non-reset ratio 409535 / 0.93
+2021/track1/mc2021_track1_002	c stat rival ganak c o br splitsK/multi%/none%/comps 354123 11.08 0.19 1.11
+2021/track1/mc2021_track1_002	c stat rival ganak c o br avg sup vars/largest%/kept% 37.90 79.44 84.10
+2021/track1/mc2021_track1_002	c stat rival ganak c o br cache-hit vars % of childr 40.55
+2021/track1/mc2021_track1_002	c stat rival ganak c o br td obeyed%/td flat% 100.00 0.00
+2021/track1/mc2021_track1_002	c stat rival ganak c o Mem used 7.35 GB
+2021/track1/mc2021_track1_002	c stat rival ganak c o cache entries K 15599
+2021/track1/mc2021_track1_002	c stat rival ganak c o MB cache 4491.274
+2021/track1/mc2021_track1_002	c stat rival ganak c o cache K (lookup/ stores/ hits/ dels) 392961 177065 215896 161465 -- Klookup/s: 113.39
+2021/track1/mc2021_track1_002	c stat rival ganak c o cache miss rate 0.451
+2021/track1/mc2021_track1_002	c stat rival ganak c o avg hit/store num vars 21.203 / 37.904
+2021/track1/mc2021_track1_049	c stat machine part 0 cores 4 cpu Intel(R) Xeon(R) 6973P-C
+2021/track1/mc2021_track1_049	c stat rival ganak c o CNF projection set size: 104
+2021/track1/mc2021_track1_049	c stat rival ganak c o [arjun] simplification finished removed: 0 perc: 0.00 T: 0.01
+2021/track1/mc2021_track1_049	c stat rival ganak c o Arjun T: 0.47
+2021/track1/mc2021_track1_049	c stat rival ganak c o [formula] vars 104 used 104 indep 104 optindep 104 | bin 25 long 579 tri 142 | avglong 3.75 maxlong 4 | cls/var 5.81 long/var 5.57 binfrac 0.04 | occ avg 21.38 max 28 cv 0.30 | weighted 0 nonunitw 0
+2021/track1/mc2021_track1_049	c stat rival ganak c o [td] final TD: tw 45 split 26/104 bags 37 src min-degree-rnd band off narrowest tw seen 45 cands 34 accepted 2 T: 1.441
+2021/track1/mc2021_track1_049	c stat rival ganak c o [td] soft width (log2 sum 2^bag): 48.02 max bag: 45 bags: 37 bags within 2 of max: 4
+2021/track1/mc2021_track1_049	c stat rival ganak c o [td] indep vars: 104 on TD levels: 8 top level holds: 46 pct: 44.2 TD weight: 10.5
+2021/track1/mc2021_track1_049	c stat rival ganak c o [td] decompose time: 1.4
+2021/track1/mc2021_track1_049	c stat rival ganak c o [progress] 8.00s dec 114K (14.3K/s) confl 47.0K (5.88K/s) cache 13.8% hit, 144K ent, 28.1MB lev 18 rst 0
+2021/track1/mc2021_track1_049	c stat rival ganak c o total time so far: 15.523
+2021/track1/mc2021_track1_049	c stat rival ganak c o count time: 15.048
+2021/track1/mc2021_track1_049	c stat rival ganak c o decisions K 229 -- Kdec/s: 15.26
+2021/track1/mc2021_track1_049	c stat rival ganak c o conflicts 94001 -- confl/s: 6246.76
+2021/track1/mc2021_track1_049	c stat rival ganak c o sat call/sat/unsat/confl/rst 0 0 0 0 0
+2021/track1/mc2021_track1_049	c stat rival ganak c o zero branch SAT checks/unsat 0 / 0
+2021/track1/mc2021_track1_049	c stat rival ganak c o tot restarts 0
+2021/track1/mc2021_track1_049	c stat rival ganak c o comps recordK/non-reset ratio 443 / 0.67
+2021/track1/mc2021_track1_049	c stat rival ganak c o br splitsK/multi%/none%/comps 373 6.66 4.28 1.04
+2021/track1/mc2021_track1_049	c stat rival ganak c o br avg sup vars/largest%/kept% 55.96 75.14 75.51
+2021/track1/mc2021_track1_049	c stat rival ganak c o br cache-hit vars % of childr 2.55
+2021/track1/mc2021_track1_049	c stat rival ganak c o br td obeyed%/td flat% 91.06 0.50
+2021/track1/mc2021_track1_049	c stat rival ganak c o Mem used 0.08 GB
+2021/track1/mc2021_track1_049	c stat rival ganak c o cache entries K 293
+2021/track1/mc2021_track1_049	c stat rival ganak c o MB cache 56.899
+2021/track1/mc2021_track1_049	c stat rival ganak c o cache K (lookup/ stores/ hits/ dels) 386 333 53 0 -- Klookup/s: 25.71
+2021/track1/mc2021_track1_049	c stat rival ganak c o cache miss rate 0.861
+2021/track1/mc2021_track1_049	c stat rival ganak c o avg hit/store num vars 7.502 / 46.197
+2021/track1/mc2021_track1_102	c stat machine part 0 cores 4 cpu Intel(R) Xeon(R) 6973P-C
+2021/track1/mc2021_track1_102	c stat rival ganak c o CNF projection set size: 730
+2021/track1/mc2021_track1_102	c stat rival ganak c o [arjun] simplification finished removed: 35 perc: 4.79 T: 1.58
+2021/track1/mc2021_track1_102	c stat rival ganak c o Arjun T: 23.75
+2021/track1/mc2021_track1_102	c stat rival ganak c o [formula] vars 16 used 16 indep 16 optindep 16 | bin 0 long 1 tri 0 | avglong 16.00 maxlong 16 | cls/var 0.06 long/var 0.06 binfrac 0.00 | occ avg 1.00 max 1 cv 0.00 | weighted 0 nonunitw 0
+2021/track1/mc2021_track1_102	c stat rival ganak c o [td] final TD: tw 42 split 162/342 bags 177 src min-shortcut band off narrowest tw seen 42 cands 34 accepted 4 T: 5.591
+2021/track1/mc2021_track1_102	c stat rival ganak c o [td] soft width (log2 sum 2^bag): 43.85 max bag: 42 bags: 177 bags within 2 of max: 3
+2021/track1/mc2021_track1_102	c stat rival ganak c o [td] indep vars: 37 on TD levels: 13 top level holds: 12 pct: 32.4 TD weight: 8.2
+2021/track1/mc2021_track1_102	c stat rival ganak c o [td] decompose time: 5.6
+2021/track1/mc2021_track1_102	c stat rival ganak c o [progress] 13m04s dec 9.50M (12.1K/s) confl 166K (212/s) cache 59.4% hit, 9.48M ent, 6.10KMB lev 22 rst 0
+2021/track1/mc2021_track1_102	c stat rival ganak c o total time so far: 824.558
+2021/track1/mc2021_track1_102	c stat rival ganak c o count time: 0.000
+2021/track1/mc2021_track1_102	c stat rival ganak c o decisions K 0 -- Kdec/s: 0.00
+2021/track1/mc2021_track1_102	c stat rival ganak c o conflicts 0 -- confl/s: 0.00
+2021/track1/mc2021_track1_102	c stat rival ganak c o sat call/sat/unsat/confl/rst 0 0 0 0 0
+2021/track1/mc2021_track1_102	c stat rival ganak c o zero branch SAT checks/unsat 0 / 0
+2021/track1/mc2021_track1_102	c stat rival ganak c o tot restarts 0
+2021/track1/mc2021_track1_102	c stat rival ganak c o comps recordK/non-reset ratio 0 / 0.00
+2021/track1/mc2021_track1_102	c stat rival ganak c o br splitsK/multi%/none%/comps 0 0.00 0.00 1.00
+2021/track1/mc2021_track1_102	c stat rival ganak c o br avg sup vars/largest%/kept% 16.00 100.00 100.00
+2021/track1/mc2021_track1_102	c stat rival ganak c o br cache-hit vars % of childr 0.00
+2021/track1/mc2021_track1_102	c stat rival ganak c o br td obeyed%/td flat% 0.00 0.00
+2021/track1/mc2021_track1_102	c stat rival ganak c o Mem used 6.00 GB
+2021/track1/mc2021_track1_102	c stat rival ganak c o cache entries K 0
+2021/track1/mc2021_track1_102	c stat rival ganak c o MB cache 0.667
+2021/track1/mc2021_track1_102	c stat rival ganak c o cache K (lookup/ stores/ hits/ dels) 0 0 0 0 -- Klookup/s: 12.35
+2021/track1/mc2021_track1_102	c stat rival ganak c o cache miss rate 1.000
+2021/track1/mc2021_track1_102	c stat rival ganak c o avg hit/store num vars 0.000 / 16.000
+2021/track1/mc2021_track1_007	c stat machine part 1 cores 4 cpu INTEL(R) XEON(R) PLATINUM 8573C
+2021/track1/mc2021_track1_007	c stat rival ganak c o CNF projection set size: 329
+2021/track1/mc2021_track1_007	c stat rival ganak c o [arjun] simplification finished removed: 0 perc: 0.00 T: 11.80
+2021/track1/mc2021_track1_007	c stat rival ganak c o Arjun T: 67.95
+2021/track1/mc2021_track1_007	c stat rival ganak c o [formula] vars 201 used 201 indep 159 optindep 201 | bin 5 long 7983 tri 177 | avglong 13.20 maxlong 94 | cls/var 39.74 long/var 39.72 binfrac 0.00 | occ avg 524.45 max 1632 cv 0.97 | weighted 0 nonunitw 0
+2021/track1/mc2021_track1_007	c stat rival ganak c o [progress] 58m04s dec 71.2M (20.4K/s) confl 2 (0.00/s) cache 67.0% hit, 19.8M ent, 5.61KMB lev 57 rst 0
+2021/track1/mc2021_track1_007	c stat rival ganak c o total time so far: 3537.694
+2021/track1/mc2021_track1_007	c stat rival ganak c o count time: 3469.687
+2021/track1/mc2021_track1_007	c stat rival ganak c o decisions K 71116 -- Kdec/s: 20.50
+2021/track1/mc2021_track1_007	c stat rival ganak c o conflicts 2 -- confl/s: 0.00
+2021/track1/mc2021_track1_007	c stat rival ganak c o sat call/sat/unsat/confl/rst 0 0 0 0 0
+2021/track1/mc2021_track1_007	c stat rival ganak c o zero branch SAT checks/unsat 0 / 0
+2021/track1/mc2021_track1_007	c stat rival ganak c o tot restarts 0
+2021/track1/mc2021_track1_007	c stat rival ganak c o comps recordK/non-reset ratio 570546 / 0.79
+2021/track1/mc2021_track1_007	c stat rival ganak c o br splitsK/multi%/none%/comps 142233 50.05 0.17 1.56
+2021/track1/mc2021_track1_007	c stat rival ganak c o br avg sup vars/largest%/kept% 39.72 80.01 88.89
+2021/track1/mc2021_track1_007	c stat rival ganak c o br cache-hit vars % of childr 41.27
+2021/track1/mc2021_track1_007	c stat rival ganak c o br td obeyed%/td flat% 100.00 100.00
+2021/track1/mc2021_track1_007	c stat rival ganak c o Mem used 7.51 GB
+2021/track1/mc2021_track1_007	c stat rival ganak c o cache entries K 19738
+2021/track1/mc2021_track1_007	c stat rival ganak c o MB cache 5591.759
+2021/track1/mc2021_track1_007	c stat rival ganak c o cache K (lookup/ stores/ hits/ dels) 222544 73475 149068 53737 -- Klookup/s: 64.14
+2021/track1/mc2021_track1_007	c stat rival ganak c o cache miss rate 0.330
+2021/track1/mc2021_track1_007	c stat rival ganak c o avg hit/store num vars 13.904 / 40.148
+2021/track1/mc2021_track1_072	c stat machine part 1 cores 4 cpu INTEL(R) XEON(R) PLATINUM 8573C
+2021/track1/mc2021_track1_072	c stat rival ganak c o CNF projection set size: 1004933
+2021/track1/mc2021_track1_072	c stat rival ganak c o [arjun] simplification finished removed: 952243 perc: 94.76 T: 185.73
+2021/track1/mc2021_track1_072	c stat rival ganak c o Arjun T: 1698.86
+2021/track1/mc2021_track1_072	c stat rival ganak c o [formula] vars 402 used 402 indep 226 optindep 402 | bin 500 long 897 tri 484 | avglong 3.73 maxlong 7 | cls/var 3.48 long/var 2.23 binfrac 0.36 | occ avg 10.81 max 132 cv 1.07 | weighted 0 nonunitw 0
+2021/track1/mc2021_track1_072	c stat rival ganak c o [td] final TD: tw 30 split 153/402 bags 95 src flowcutter band off narrowest tw seen 30 cands 37 accepted 6 T: 5.422
+2021/track1/mc2021_track1_072	c stat rival ganak c o [td] soft width (log2 sum 2^bag): 33.33 max bag: 30 bags: 95 bags within 2 of max: 10
+2021/track1/mc2021_track1_072	c stat rival ganak c o [td] indep vars: 226 on TD levels: 12 top level holds: 22 pct: 9.7 TD weight: 74.3
+2021/track1/mc2021_track1_072	c stat rival ganak c o [td] decompose time: 5.4
+2021/track1/mc2021_track1_072	c stat rival ganak c o [progress] 5.42s dec 9 (1.66/s) confl 0 (0/s) cache 0.0% hit, 27 ent, 0.67MB lev 2 rst 0
+2021/track1/mc2021_track1_072	c stat rival ganak c o total time so far: 1705.040
+2021/track1/mc2021_track1_072	c stat rival ganak c o count time: 5.530
+2021/track1/mc2021_track1_072	c stat rival ganak c o decisions K 9 -- Kdec/s: 1.73
+2021/track1/mc2021_track1_072	c stat rival ganak c o conflicts 164 -- confl/s: 29.66
+2021/track1/mc2021_track1_072	c stat rival ganak c o sat call/sat/unsat/confl/rst 0 0 0 0 0
+2021/track1/mc2021_track1_072	c stat rival ganak c o zero branch SAT checks/unsat 0 / 0
+2021/track1/mc2021_track1_072	c stat rival ganak c o tot restarts 0
+2021/track1/mc2021_track1_072	c stat rival ganak c o comps recordK/non-reset ratio 41 / 0.70
+2021/track1/mc2021_track1_072	c stat rival ganak c o br splitsK/multi%/none%/comps 19 39.67 13.27 1.82
+2021/track1/mc2021_track1_072	c stat rival ganak c o br avg sup vars/largest%/kept% 44.65 68.34 80.26
+2021/track1/mc2021_track1_072	c stat rival ganak c o br cache-hit vars % of childr 37.40
+2021/track1/mc2021_track1_072	c stat rival ganak c o br td obeyed%/td flat% 100.00 9.38
+2021/track1/mc2021_track1_072	c stat rival ganak c o Mem used 1.17 GB
+2021/track1/mc2021_track1_072	c stat rival ganak c o cache entries K 9
+2021/track1/mc2021_track1_072	c stat rival ganak c o MB cache 2.351
+2021/track1/mc2021_track1_072	c stat rival ganak c o cache K (lookup/ stores/ hits/ dels) 34 9 24 0 -- Klookup/s: 6.28
+2021/track1/mc2021_track1_072	c stat rival ganak c o cache miss rate 0.281
+2021/track1/mc2021_track1_072	c stat rival ganak c o avg hit/store num vars 10.210 / 43.847
+2021/track1/mc2021_track1_143	c stat machine part 1 cores 4 cpu INTEL(R) XEON(R) PLATINUM 8573C
+2021/track1/mc2021_track1_143	c stat rival ganak c o CNF projection set size: 832
+2021/track1/mc2021_track1_143	c stat rival ganak c o [arjun] simplification finished removed: 1 perc: 0.12 T: 4.52
+2021/track1/mc2021_track1_143	c stat rival ganak c o Arjun T: 3178.89
+2021/track1/mc2021_track1_036	c stat machine part 2 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2021/track1/mc2021_track1_036	c stat rival ganak c o CNF projection set size: 675
+2021/track1/mc2021_track1_036	c stat rival ganak c o [arjun] simplification finished removed: 46 perc: 6.81 T: 2.91
+2021/track1/mc2021_track1_036	c stat rival ganak c o Arjun T: 9.14
+2021/track1/mc2021_track1_036	c stat rival ganak c o [formula] vars 134 used 134 indep 90 optindep 134 | bin 13 long 1738 tri 34 | avglong 12.72 maxlong 87 | cls/var 13.07 long/var 12.97 binfrac 0.01 | occ avg 165.22 max 348 cv 0.46 | weighted 0 nonunitw 0
+2021/track1/mc2021_track1_036	c stat rival ganak c o [progress] 59m04s dec 109M (30.7K/s) confl 869 (0.25/s) cache 87.5% hit, 12.3M ent, 4.39KMB lev 38 rst 0
+2021/track1/mc2021_track1_036	c stat rival ganak c o total time so far: 3455.701
+2021/track1/mc2021_track1_036	c stat rival ganak c o count time: 3446.547
+2021/track1/mc2021_track1_036	c stat rival ganak c o decisions K 106715 -- Kdec/s: 30.96
+2021/track1/mc2021_track1_036	c stat rival ganak c o conflicts 868 -- confl/s: 0.25
+2021/track1/mc2021_track1_036	c stat rival ganak c o sat call/sat/unsat/confl/rst 0 0 0 0 0
+2021/track1/mc2021_track1_036	c stat rival ganak c o zero branch SAT checks/unsat 0 / 0
+2021/track1/mc2021_track1_036	c stat rival ganak c o tot restarts 0
+2021/track1/mc2021_track1_036	c stat rival ganak c o comps recordK/non-reset ratio 945885 / 0.51
+2021/track1/mc2021_track1_036	c stat rival ganak c o br splitsK/multi%/none%/comps 213430 50.84 0.02 3.99
+2021/track1/mc2021_track1_036	c stat rival ganak c o br avg sup vars/largest%/kept% 85.83 74.15 97.01
+2021/track1/mc2021_track1_036	c stat rival ganak c o br cache-hit vars % of childr 48.46
+2021/track1/mc2021_track1_036	c stat rival ganak c o br td obeyed%/td flat% 100.00 100.00
+2021/track1/mc2021_track1_036	c stat rival ganak c o Mem used 7.58 GB
+2021/track1/mc2021_track1_036	c stat rival ganak c o cache entries K 22655
+2021/track1/mc2021_track1_036	c stat rival ganak c o MB cache 6657.394
+2021/track1/mc2021_track1_036	c stat rival ganak c o cache K (lookup/ stores/ hits/ dels) 850986 106715 744270 84060 -- Klookup/s: 246.91
+2021/track1/mc2021_track1_036	c stat rival ganak c o cache miss rate 0.125
+2021/track1/mc2021_track1_036	c stat rival ganak c o avg hit/store num vars 11.570 / 85.830
+2021/track1/mc2021_track1_099	c stat machine part 2 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2021/track1/mc2021_track1_099	c stat rival ganak c o CNF projection set size: 2571
+2021/track1/mc2021_track1_099	c stat rival ganak c o [arjun] simplification finished removed: 199 perc: 7.74 T: 2.06
+2021/track1/mc2021_track1_099	c stat rival ganak c o Arjun T: 269.94
+2021/track1/mc2021_track1_173	c stat machine part 2 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2021/track1/mc2021_track1_173	c stat rival ganak c o CNF projection set size: 890
+2021/track1/mc2021_track1_173	c stat rival ganak c o [arjun] simplification finished removed: 1 perc: 0.11 T: 3.34
+2021/track1/mc2021_track1_173	c stat rival ganak c o Arjun T: 3126.63
