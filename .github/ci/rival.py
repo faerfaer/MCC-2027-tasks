@@ -11,7 +11,7 @@ HEAD = TAIL = 3000
 ANSWER = re.compile(r'^\s*(c\s+)?s\s|intermediate count|exact arb|log10-est', re.I)
 
 KEEP = {
-    'ganak': [r'\[td\] (final TD|soft width|indep vars|decompose time)', r'CNF projection set size', r'\[arjun\] simplification finished',
+    'ganak': [r'\[progress\]', r'\[formula\] vars', r'Arjun T:', r'^c o \[\w+\] input is', r'\[td\] (final TD|soft width|indep vars|decompose time)', r'CNF projection set size', r'\[arjun\] simplification finished',
               r'(total time so far|count time|decisions K|conflicts  |sat call/|zero branch SAT|tot restarts|comps recordK|br splitsK|br avg sup'
               r'|br cache-hit|br td obeyed|Mem used|cache entries K|MB cache|cache K |cache miss rate|avg hit/store)'],
     'd4': [r'\[PREPROCESSED INPUT\] Number of (variables|clauses|literals):', r'Tree width', r'\[PARTIAL ORDER TREE DECOMP\]', r'\[FLOW-CUTTER\] Elapsed',
