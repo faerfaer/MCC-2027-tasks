@@ -1,0 +1,201 @@
+id	line
+2020/track1/mc2020_track1_034	c stat machine part 0 cores 4 cpu INTEL(R) XEON(R) PLATINUM 8573C
+2020/track1/mc2020_track1_034	c stat sup role=e2 status unchanged blown 0 n 104->104 S 104 m 604->604 lits 2224->2224 sec 0.178
+2020/track1/mc2020_track1_034	c stat core role=e2 decisions 46911266 conflicts 3792 learned 3792 deleted 0 splits 46907475 comps 46940422 elim 23365373/46821006 skip 0 quick 0 ve 0/0 core_br 0 rup 3792 hints 3792/0 zero_splits 42859349 hits 89017/46910023 td_w 45 td_used 1 flatw 0 td_s 0.006068 | prof_Mcy key 416712 look 33443 leaf 5329721 prop 49561 split 781428 learn 23 | cache entries 3959981 MB 2656 keyMB 1754 stores 46821006 dropped 0 | first_model_at 101/0.010893
+2020/track1/mc2020_track1_034	c stat mech role=e2 end answer wall 3064.21 cpu 3064.10 | prep 0.10 sup 0.18 td 0.01 loop 43.81 choose 3.88 prop 21.36 rup 0.01 split 355.04 key 188.77 cache 22.55 leaf 2428.51 | sum 3064.21
+2020/track1/mc2020_track1_143	c stat machine part 0 cores 4 cpu INTEL(R) XEON(R) PLATINUM 8573C
+2020/track1/mc2020_track1_143	c stat sup role=e2 status reduced blown 1 n 9675->1283 S 357 m 111262->99846 lits 495041->1872674 sec 30.170
+2020/track1/mc2020_track1_143	c stat core role=e2 decisions 197022 conflicts 2099 learned 2040 deleted 0 splits 194924 comps 210228 elim 29200/38996 skip 0 quick 1 ve 0/0 core_br 0 rup 2040 hints 2040/0 zero_splits 1305 hits 81757/209468 td_w 93 td_used 1 flatw 0 td_s 0.942596 | prof_Mcy key 3628 look 141 leaf 15782 prop 1721 split 36222 learn 16 | cache entries 126406 MB 368 keyMB 205 stores 127711 dropped 0 | first_model_at 108703/14.012193
+2020/track1/mc2020_track1_143	c stat mech role=e2 end answer wall 58.67 cpu 58.66 | read 0.06 prep 0.10 sup 30.20 core_init 0.03 td 0.96 loop 0.73 choose 0.08 prop 0.78 split 16.51 key 1.65 cache 0.39 leaf 7.19 | sum 58.67
+2022/track1/mc2022_track1_005	c stat machine part 0 cores 4 cpu INTEL(R) XEON(R) PLATINUM 8573C
+2022/track1/mc2022_track1_005	c stat sup role=e2 status reduced blown 1 n 4271->256 S 207 m 12868->16260 lits 27581->168015 sec 29.755
+2022/track1/mc2022_track1_005	c stat core role=e2 decisions 137106 conflicts 68553 learned 68553 deleted 58934 splits 68554 comps 68554 elim 1/1 skip 0 quick 0 ve 0/0 core_br 0 rup 68553 hints 68553/0 zero_splits 68529 hits 0/68554 td_w 235 td_used 1 flatw 0 td_s 1.580211 | prof_Mcy key 2311 look 25 leaf 7 prop 13130 split 36804 learn 1296 | cache entries 25 MB 0 keyMB 0 stores 68554 dropped 0 | first_model_at 120029/23.962218
+2022/track1/mc2022_track1_005	c stat mech role=e2 end answer wall 57.19 cpu 57.18 | read 0.01 prep 0.01 sup 29.76 td 1.58 loop 0.93 choose 0.47 prop 5.98 learn 0.31 rup 0.28 split 16.78 key 1.05 cache 0.02 | sum 57.19
+2023/track1/mc2023_track1_137	c stat machine part 0 cores 4 cpu INTEL(R) XEON(R) PLATINUM 8573C
+2023/track1/mc2023_track1_137	c stat sup role=e2 status reduced blown 1 n 500->223 S 148 m 3100->20608 lits 6500->185923 sec 8.071
+2023/track1/mc2023_track1_137	c stat core role=e2 decisions 42730365 conflicts 1225652 learned 1225652 deleted 1144139 splits 41504715 comps 51094568 elim 6809609/26055987 skip 0 quick 1356573 ve 0/0 core_br 0 rup 1225652 hints 1225652/0 zero_splits 9508652 hits 22542428/50717248 td_w 84 td_used 1 flatw 0 td_s 0.296841 | prof_Mcy key 365893 look 40618 leaf 2413605 prop 862254 split 3932278 learn 10996 | cache entries 2519774 MB 3339 keyMB 2086 stores 28174739 dropped 13776195 | first_model_at 1709/0.242125
+2023/track1/mc2023_track1_137	c stat mech role=e2 end refuse wall 3590.34 cpu 3590.16 | prep 0.16 sup 8.12 core_init 0.01 td 0.30 loop 94.82 choose 5.06 prop 391.95 learn 1.99 rup 2.93 split 1791.26 key 165.27 cache 28.93 leaf 1099.54 | sum 3590.34
+2020/track1/mc2020_track1_036	c stat machine part 1 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2020/track1/mc2020_track1_036	c stat core role=e2 decisions 0 conflicts 0 learned 0 deleted 0 splits 0 comps 0 elim 0/0 skip 0 quick 0 ve 0/0 core_br 0 rup 0 hints 0/0 zero_splits 0 hits 0/0 td_w -1 td_used 0 flatw 0 td_s 0.000000 | prof_Mcy key 0 look 0 leaf 0 prop 0 split 0 learn 0 | cache entries 0 MB 0 keyMB 0 stores 0 dropped 0 | first_model_at -
+2020/track1/mc2020_track1_036	c stat mech role=e2 end refuse wall 4.47 cpu 4.47 | read 2.42 prep 2.04 | sum 4.47
+2020/track1/mc2020_track1_158	c stat machine part 1 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2020/track1/mc2020_track1_158	c stat sup role=e2 status reduced blown 0 n 405->18 S 18 m 4910->0 lits 21123->0 sec 0.111
+2020/track1/mc2020_track1_158	c stat sup role=e2 status reduced blown 1 n 7643->477 S 292 m 87326->75295 lits 384412->1398825 sec 30.474
+2020/track1/mc2020_track1_158	c stat core role=e2 decisions 435510 conflicts 3925 learned 3826 deleted 0 splits 431587 comps 537820 elim 55282/72672 skip 0 quick 0 ve 0/0 core_br 0 rup 3826 hints 3826/0 zero_splits 1403 hits 264368/537405 td_w 88 td_used 1 flatw 1 td_s 0.687227 | prof_Mcy key 34118 look 356 leaf 26296 prop 4590 split 361380 learn 32 | cache entries 271624 MB 2294 keyMB 1701 stores 273037 dropped 0 | first_model_at 340164/137.632210
+2020/track1/mc2020_track1_158	c stat mech role=e2 end answer wall 220.89 cpu 220.87 | read 0.06 prep 0.09 sup 30.74 core_init 0.02 td 0.70 loop 3.43 choose 0.52 prop 1.96 learn 0.01 rup 0.01 split 154.94 key 14.62 cache 2.53 leaf 11.26 | sum 220.89
+2022/track1/mc2022_track1_006	c stat machine part 1 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2022/track1/mc2022_track1_006	c stat sup role=e2 status reduced blown 0 n 108865->884 S 1 m 341569->58422 lits 782153->815142 sec 30.190
+2022/track1/mc2022_track1_006	c stat core role=e2 decisions 114 conflicts 55 learned 43 deleted 0 splits 60 comps 61 elim 2/39 skip 0 quick 17 ve 0/0 core_br 0 rup 43 hints 43/0 zero_splits 11 hits 2/61 td_w 841 td_used 0 flatw 1 td_s 6.525300 | prof_Mcy key 1 look 0 leaf 0 prop 8 split 38 learn 0 | cache entries 28 MB 0 keyMB 0 stores 59 dropped 0 | first_model_at 84/6.559757
+2022/track1/mc2022_track1_006	c stat mech role=e2 end answer wall 37.30 cpu 37.29 | read 0.22 prep 0.29 sup 30.21 core_init 0.02 td 6.53 loop 0.01 split 0.02 | sum 37.30
+2023/track1/mc2023_track1_169	c stat machine part 1 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2023/track1/mc2023_track1_169	c stat sup role=e2 status unchanged blown 0 n 1190->1190 S 1190 m 30893->30893 lits 62713->62713 sec 24.265
+2023/track1/mc2023_track1_169	c stat core role=e2 decisions 40262297 conflicts 14957933 learned 14957933 deleted 14796483 splits 25304365 comps 92019111 elim 618/71878 skip 0 quick 0 ve 0/0 core_br 0 rup 14957933 hints 14957933/0 zero_splits 2711919 hits 71869732/92001548 td_w 699 td_used 0 flatw 1 td_s 5.211496 | prof_Mcy key 272606 look 18838 leaf 14213 prop 2476904 split 5013219 learn 152431 | cache entries 5264845 MB 3440 keyMB 1801 stores 20131706 dropped 12154942 | first_model_at 195/5.274129
+2023/track1/mc2023_track1_169	c stat mech role=e2 end refuse wall 3590.69 cpu 3590.31 | read 0.01 prep 0.32 sup 24.27 td 5.21 loop 134.91 choose 17.01 prop 1061.00 learn 27.83 rup 36.68 split 2148.76 key 114.64 cache 15.14 leaf 4.90 | sum 3590.69
+2020/track1/mc2020_track1_045	c stat machine part 2 cores 4 cpu Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+2020/track1/mc2020_track1_045	c stat sup role=e2 status reduced blown 1 n 1872->385 S 137 m 8821->44812 lits 31715->385781 sec 30.017
+2020/track1/mc2020_track1_045	c stat core role=e2 decisions 66610075 conflicts 24588 learned 24588 deleted 12980 splits 66585489 comps 258004762 elim 31550556/54044899 skip 0 quick 3786905 ve 0/0 core_br 0 rup 24588 hints 24588/0 zero_splits 61678431 hits 9329819/74185448 td_w 309 td_used 1 flatw 0 td_s 3.149145 | prof_Mcy key 418658 look 16955 leaf 4037645 prop 222811 split 3434492 learn 145 | cache entries 1771010 MB 3298 keyMB 2799 stores 64855546 dropped 0 | first_model_at 53/0.359766
+2020/track1/mc2020_track1_045	c stat mech role=e2 end answer wall 3170.14 cpu 3169.86 | prep 0.13 sup 30.02 core_init 0.02 td 3.16 loop 69.81 choose 10.41 prop 82.15 learn 0.02 rup 0.03 split 1287.77 key 155.52 cache 16.86 leaf 1514.24 | sum 3170.14
+2021/track1/mc2021_track1_026	c stat machine part 2 cores 4 cpu Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+2021/track1/mc2021_track1_026	c stat sup role=e2 status reduced blown 0 n 62->32 S 32 m 91->1 lits 212->32 sec 2.504
+2021/track1/mc2021_track1_026	c stat sup role=e2 status reduced blown 0 n 126->64 S 64 m 187->1 lits 436->64 sec 0.004
+2021/track1/mc2021_track1_026	c stat sup role=e2 status reduced blown 0 n 231->59 S 59 m 576->2 lits 1498->118 sec 0.137
+2021/track1/mc2021_track1_026	c stat sup role=e2 status reduced blown 1 n 2402->222 S 122 m 7243->18124 lits 17931->269203 sec 14.262
+2021/track1/mc2021_track1_026	c stat core role=e2 decisions 88686220 conflicts 903 learned 903 deleted 0 splits 88685322 comps 104973754 elim 16246929/57271638 skip 0 quick 16478882 ve 0/0 core_br 0 rup 903 hints 903/0 zero_splits 2207682 hits 44383668/104973745 td_w 73 td_used 1 flatw 1 td_s 0.134279 | prof_Mcy key 663878 look 82733 leaf 5693651 prop 112731 split 2729009 learn 4 | cache entries 6379820 MB 3432 keyMB 2592 stores 60589969 dropped 49568617 | first_model_at 1/0.000489
+2021/track1/mc2021_track1_026	c stat mech role=e2 end refuse wall 3590.51 cpu 3590.18 | prep 0.18 sup 17.03 core_init 0.01 td 0.14 loop 72.33 choose 11.22 prop 40.48 split 1022.45 key 247.13 cache 43.49 leaf 2136.05 | sum 3590.51
+2022/track1/mc2022_track1_123	c stat machine part 2 cores 4 cpu Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+2022/track1/mc2022_track1_123	c stat sup role=e2 status reduced blown 0 n 6->4 S 4 m 9->1 lits 18->4 sec 0.000
+2022/track1/mc2022_track1_123	c stat sup role=e2 status reduced blown 0 n 32->19 S 19 m 50->9 lits 107->68 sec 1.183
+2022/track1/mc2022_track1_123	c stat sup role=e2 status unchanged blown 0 n 256->256 S 256 m 2704->2704 lits 5599->5599 sec 0.022
+2022/track1/mc2022_track1_123	c stat core role=e2 decisions 2184834 conflicts 110733 learned 110733 deleted 88988 splits 2074104 comps 3454711 elim 126621/1195788 skip 0 quick 0 ve 0/0 core_br 0 rup 110733 hints 110733/0 zero_splits 2363 hits 2235184/3454222 td_w 136 td_used 0 flatw 1 td_s 0.322815 | prof_Mcy key 10125 look 1924 leaf 119529 prop 31468 split 58192 learn 757 | cache entries 1216673 MB 360 keyMB 226 stores 1219038 dropped 0 | first_model_at 0/0.000030
+2022/track1/mc2022_track1_123	c stat mech role=e2 end answer wall 88.07 cpu 88.07 | prep 0.03 sup 1.21 td 0.32 loop 2.68 choose 0.31 prop 11.77 learn 0.12 rup 0.16 split 21.80 key 3.73 cache 1.10 leaf 44.84 | sum 88.07
+2023/track1/mc2023_track1_178	c stat machine part 2 cores 4 cpu Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+2023/track1/mc2023_track1_178	c stat sup role=e2 status reduced blown 0 n 2->1 S 1 m 4->0 lits 8->0 sec 0.005
+2023/track1/mc2023_track1_178	c stat sup role=e2 status reduced blown 0 n 3->1 S 1 m 6->0 lits 12->0 sec 0.004
+2023/track1/mc2023_track1_178	c stat sup role=e2 status reduced blown 0 n 7->2 S 2 m 15->0 lits 31->0 sec 0.005
+2023/track1/mc2023_track1_178	c stat sup role=e2 status reduced blown 0 n 36->4 S 4 m 98->0 lits 220->0 sec 0.035
+2023/track1/mc2023_track1_178	c stat sup role=e2 status reduced blown 0 n 131843->16535 S 4893 m 521459->394096 lits 1303914->2371234 sec 30.682
+2023/track1/mc2023_track1_178	c stat core role=e2 decisions 18472374 conflicts 1585501 learned 1585490 deleted 1504421 splits 16886878 comps 28842733 elim 6061875/9953408 skip 0 quick 239034 ve 0/0 core_br 0 rup 1585490 hints 1585490/0 zero_splits 10868785 hits 6199885/21498080 td_w 555 td_used 1 flatw 1 td_s 11.586235 | prof_Mcy key 508886 look 17571 leaf 1746708 prop 529065 split 6330179 learn 23871 | cache entries 155018 MB 2900 keyMB 1425 stores 15297851 dropped 0 | first_model_at -
+2023/track1/mc2023_track1_178	c stat mech role=e2 end refuse wall 3590.46 cpu 3590.15 | read 0.19 prep 0.54 sup 30.79 core_init 0.15 td 11.64 loop 91.33 choose 13.23 prop 198.09 learn 3.55 rup 5.26 split 2375.75 key 190.49 cache 14.11 leaf 655.33 | sum 3590.46
+2020/track1/mc2020_track1_073	c stat machine part 3 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2020/track1/mc2020_track1_073	c stat sup role=e2 status reduced blown 1 n 7314->3060 S 451 m 38191->164174 lits 117694->1109594 sec 30.133
+2020/track1/mc2020_track1_073	c stat core role=e2 decisions 5464708 conflicts 2275222 learned 2275222 deleted 2186225 splits 3189488 comps 3267183 elim 87929/471848 skip 0 quick 74159 ve 0/0 core_br 0 rup 2275222 hints 2275222/0 zero_splits 1828314 hits 411586/3231874 td_w 46 td_used 1 flatw 0 td_s 0.917196 | prof_Mcy key 277925 look 1482 leaf 83740 prop 226516 split 3832507 learn 23488 | cache entries 134133 MB 2150 keyMB 1297 stores 2820267 dropped 0 | first_model_at 1286/0.529576
+2020/track1/mc2020_track1_073	c stat mech role=e2 end answer wall 1980.32 cpu 1980.14 | read 0.04 prep 0.17 sup 30.18 core_init 0.05 td 0.94 loop 32.31 choose 5.96 prop 96.99 learn 3.81 rup 6.14 split 1643.23 key 119.08 cache 5.70 leaf 35.73 | sum 1980.32
+2021/track1/mc2021_track1_051	c stat machine part 3 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2021/track1/mc2021_track1_051	c stat sup role=e2 status reduced blown 0 n 62->32 S 32 m 91->1 lits 212->32 sec 3.019
+2021/track1/mc2021_track1_051	c stat sup role=e2 status reduced blown 0 n 116->59 S 59 m 172->2 lits 401->115 sec 0.007
+2021/track1/mc2021_track1_051	c stat sup role=e2 status reduced blown 0 n 126->64 S 64 m 187->1 lits 436->64 sec 0.005
+2021/track1/mc2021_track1_051	c stat sup role=e2 status reduced blown 0 n 263->32 S 32 m 698->27 lits 1633->54 sec 10.104
+2021/track1/mc2021_track1_051	c stat sup role=e2 status reduced blown 1 n 4538->382 S 32 m 13551->65741 lits 31698->611221 sec 24.916
+2021/track1/mc2021_track1_051	c stat core role=e2 decisions 5946071 conflicts 261240 learned 247341 deleted 204516 splits 5684837 comps 4876544 elim 36480/484228 skip 0 quick 444410 ve 0/0 core_br 0 rup 247341 hints 247341/0 zero_splits 113400 hits 1866809/4876343 td_w 68 td_used 1 flatw 1 td_s 0.403255 | prof_Mcy key 446671 look 6096 leaf 20780 prop 305860 split 7311147 learn 3205 | cache entries 378652 MB 3286 keyMB 2451 stores 3009475 dropped 2346559 | first_model_at 1/0.000574
+2021/track1/mc2021_track1_051	c stat mech role=e2 end refuse wall 3590.56 cpu 3590.26 | read 0.01 prep 0.27 sup 38.33 core_init 0.02 td 0.41 loop 62.05 choose 6.27 prop 131.00 learn 0.56 rup 0.80 split 3134.77 key 191.40 cache 15.92 leaf 8.75 | sum 3590.56
+2022/track1/mc2022_track1_125	c stat machine part 3 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2022/track1/mc2022_track1_125	c stat sup role=e2 status reduced blown 1 n 328->204 S 109 m 2826->16723 lits 6452->128434 sec 4.900
+2022/track1/mc2022_track1_125	c stat core role=e2 decisions 2792778 conflicts 532038 learned 469334 deleted 433266 splits 2260741 comps 2318152 elim 331553/949436 skip 0 quick 0 ve 0/0 core_br 0 rup 469334 hints 469334/0 zero_splits 48581 hits 590038/2317980 td_w 183 td_used 0 flatw 1 td_s 1.015621 | prof_Mcy key 13030 look 963 leaf 143616 prop 205411 split 97923 learn 4670 | cache entries 1679361 MB 976 keyMB 521 stores 1727942 dropped 0 | first_model_at 167/1.023651
+2022/track1/mc2022_track1_125	c stat mech role=e2 end answer wall 211.26 cpu 211.24 | sup 4.97 td 1.02 loop 4.09 choose 0.54 prop 88.00 learn 0.81 rup 1.17 split 41.93 key 5.53 cache 1.71 leaf 61.49 | sum 211.26
+2025/track1/mc2025_track1_061	c stat machine part 3 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2025/track1/mc2025_track1_061	c stat sup role=e2 status reduced blown 0 n 141628->76663 S 73078 m 630984->711614 lits 1467391->2321447 sec 30.835
+2025/track1/mc2025_track1_061	c stat core role=e2 decisions 3397563 conflicts 1697947 learned 1632232 deleted 1234349 splits 1699617 comps 1733076 elim 0/0 skip 0 quick 0 ve 0/0 core_br 0 rup 1632232 hints 1632232/0 zero_splits 1697922 hits 0/1699617 td_w -1 td_used 0 flatw 1 td_s 0.000000 | prof_Mcy key 637871 look 199 leaf 558 prop 192668 split 7065932 learn 32478 | cache entries 0 MB 0 keyMB 0 stores 1697922 dropped 0 | first_model_at -
+2025/track1/mc2025_track1_061	c stat mech role=e2 end refuse wall 3590.63 cpu 3590.23 | read 0.31 prep 0.69 sup 30.94 core_init 0.23 td 3.28 loop 57.09 choose 94.71 prop 82.45 learn 7.67 rup 6.15 split 3029.62 key 273.43 cache 3.90 leaf 0.18 | sum 3590.63
+2020/track1/mc2020_track1_080	c stat machine part 4 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2020/track1/mc2020_track1_080	c stat sup role=e2 status reduced blown 1 n 1058->875 S 758 m 1830->20328 lits 6686->172836 sec 1.017
+2020/track1/mc2020_track1_080	c stat core role=e2 decisions 25065038 conflicts 2 learned 2 deleted 0 splits 25065038 comps 38996840 elim 105269/1694985 skip 0 quick 0 ve 0/0 core_br 0 rup 2 hints 2/0 zero_splits 0 hits 26359020/38996829 td_w 33 td_used 1 flatw 0 td_s 0.030354 | prof_Mcy key 528938 look 27261 leaf 215661 prop 7808 split 7899173 learn 0 | cache entries 1976684 MB 3331 keyMB 2532 stores 12637737 dropped 10308412 | first_model_at 176714/3.529945
+2020/track1/mc2020_track1_080	c stat mech role=e2 end refuse wall 3590.63 cpu 3590.21 | prep 0.21 sup 1.24 core_init 0.01 td 0.03 loop 61.59 choose 9.89 prop 2.67 split 3189.99 key 212.86 cache 25.28 leaf 86.86 | sum 3590.63
+2021/track1/mc2021_track1_064	c stat machine part 4 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2021/track1/mc2021_track1_064	c stat sup role=e2 status reduced blown 0 n 760->720 S 720 m 43780->42767 lits 88240->148298 sec 30.016
+2021/track1/mc2021_track1_064	c stat core role=e2 decisions 21403762 conflicts 10701881 learned 10701881 deleted 10530856 splits 10701882 comps 10701882 elim 1/387427 skip 0 quick 215890 ve 0/0 core_br 0 rup 10701881 hints 10701881/0 zero_splits 10701788 hits 0/10701882 td_w 506 td_used 0 flatw 1 td_s 3.274917 | prof_Mcy key 154074 look 980 leaf 39588 prop 3193505 split 4641918 learn 218332 | cache entries 94 MB 0 keyMB 0 stores 10701882 dropped 0 | first_model_at 16731743/2574.718961
+2021/track1/mc2021_track1_064	c stat mech role=e2 end answer wall 3456.44 cpu 3456.05 | read 0.01 prep 0.09 sup 30.02 core_init 0.01 td 3.28 loop 86.09 choose 5.61 prop 1289.39 learn 25.79 rup 61.70 split 1874.60 key 62.01 cache 2.07 leaf 15.78 | sum 3456.44
+2022/track1/mc2022_track1_135	c stat machine part 4 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2022/track1/mc2022_track1_135	c stat sup role=e2 status reduced blown 1 n 9831->699 S 470 m 28248->97931 lits 61196->761192 sec 30.030
+2022/track1/mc2022_track1_135	c stat core role=e2 decisions 6147005 conflicts 3073480 learned 3073480 deleted 2965566 splits 3073527 comps 3073526 elim 2/2 skip 0 quick 0 ve 0/0 core_br 0 rup 3073480 hints 3073480/0 zero_splits 3073395 hits 0/3073526 td_w 732 td_used 1 flatw 1 td_s 9.194890 | prof_Mcy key 365092 look 791 leaf 725 prop 1270769 split 6888959 learn 65361 | cache entries 30 MB 1 keyMB 1 stores 3073452 dropped 0 | first_model_at 115807/45.346997
+2022/track1/mc2022_track1_135	c stat mech role=e2 end refuse wall 3590.41 cpu 3590.04 | read 0.01 prep 0.03 sup 30.06 core_init 0.02 td 9.21 loop 68.05 choose 9.84 prop 513.12 learn 9.24 rup 17.01 split 2782.40 key 147.40 cache 3.80 leaf 0.23 | sum 3590.41
+2025/track1/mc2025_track1_153	c stat machine part 4 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2025/track1/mc2025_track1_153	c stat sup role=e2 status unchanged blown 0 n 64->64 S 64 m 9632->9632 lits 38528->38528 sec 0.044
+2025/track1/mc2025_track1_153	c stat core role=e2 decisions 771790 conflicts 504 learned 504 deleted 0 splits 771287 comps 709195 elim 234990/620885 skip 0 quick 0 ve 0/0 core_br 0 rup 504 hints 504/0 zero_splits 0 hits 88310/709195 td_w 63 td_used 0 flatw 1 td_s 0.005074 | prof_Mcy key 4320 look 254 leaf 19488 prop 4558 split 21121 learn 3 | cache entries 620885 MB 440 keyMB 272 stores 620885 dropped 0 | first_model_at 53/0.013914
+2025/track1/mc2025_track1_153	c stat mech role=e2 end answer wall 21.35 cpu 21.35 | prep 0.03 sup 0.04 td 0.01 loop 0.75 choose 0.02 prop 1.83 split 8.51 key 1.73 cache 0.56 leaf 7.86 | sum 21.35
+2020/track1/mc2020_track1_085	c stat machine part 5 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2020/track1/mc2020_track1_085	c stat sup role=e2 status reduced blown 0 n 316->314 S 314 m 1318->1338 lits 3526->3626 sec 25.975
+2020/track1/mc2020_track1_085	c stat core role=e2 decisions 2292926 conflicts 1144457 learned 1144457 deleted 1078961 splits 1148470 comps 1150575 elim 1514/11704 skip 0 quick 0 ve 0/0 core_br 0 rup 1144457 hints 1144457/0 zero_splits 1131661 hits 2406/1150383 td_w 117 td_used 1 flatw 0 td_s 0.116635 | prof_Mcy key 5287 look 326 leaf 1878 prop 260185 split 73957 learn 12643 | cache entries 16316 MB 9 keyMB 8 stores 1147977 dropped 0 | first_model_at 4785/0.215430
+2020/track1/mc2020_track1_085	c stat mech role=e2 end answer wall 171.70 cpu 171.69 | prep 0.02 sup 25.98 td 0.12 loop 1.92 choose 0.54 prop 105.04 learn 1.99 rup 3.07 split 29.85 key 2.11 cache 0.32 leaf 0.74 | sum 171.70
+2021/track1/mc2021_track1_074	c stat machine part 5 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2021/track1/mc2021_track1_074	c stat sup role=e2 status unchanged blown 0 n 80->80 S 80 m 480->480 lits 1920->1920 sec 0.022
+2021/track1/mc2021_track1_074	c stat core role=e2 decisions 4289564 conflicts 242 learned 242 deleted 0 splits 4289323 comps 4289400 elim 2144559/4289341 skip 0 quick 0 ve 0/0 core_br 0 rup 242 hints 242/0 zero_splits 908862 hits 12/4289353 td_w 35 td_used 1 flatw 0 td_s 0.001904 | prof_Mcy key 9502 look 1707 leaf 824811 prop 1051 split 80734 learn 1 | cache entries 3380468 MB 1248 keyMB 971 stores 4289341 dropped 0 | first_model_at 54/0.003523
+2021/track1/mc2021_track1_074	c stat mech role=e2 end answer wall 375.38 cpu 375.33 | prep 0.11 sup 0.02 loop 2.64 choose 0.29 prop 0.34 split 32.52 key 3.75 cache 2.66 leaf 333.05 | sum 375.38
+2022/track1/mc2022_track1_154	c stat machine part 5 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2022/track1/mc2022_track1_154	c stat sup role=e2 status unchanged blown 0 n 90->90 S 90 m 2872->2872 lits 17232->17232 sec 2.930
+2022/track1/mc2022_track1_154	c stat core role=e2 decisions 55066986 conflicts 6293288 learned 6293288 deleted 6174975 splits 48773699 comps 53050679 elim 20779952/48313451 skip 0 quick 0 ve 0/0 core_br 0 rup 6293288 hints 6293288/0 zero_splits 14405319 hits 3653632/51967083 td_w 68 td_used 0 flatw 1 td_s 0.013686 | prof_Mcy key 325183 look 26170 leaf 4315178 prop 2036665 split 1955969 learn 43186 | cache entries 4594753 MB 3324 keyMB 2255 stores 48313420 dropped 28607081 | first_model_at 6558/0.174096
+2022/track1/mc2022_track1_154	c stat mech role=e2 end refuse wall 3590.57 cpu 3590.26 | prep 0.26 sup 2.93 td 0.01 loop 59.18 choose 3.11 prop 821.50 learn 6.33 rup 10.90 split 788.95 key 130.31 cache 25.20 leaf 1741.88 | sum 3590.57
+2025/track1/mc2025_track1_167	c stat machine part 5 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2025/track1/mc2025_track1_167	c stat sup role=e2 status unchanged blown 0 n 217->217 S 217 m 11806->11806 lits 23612->23612 sec 0.031
+2025/track1/mc2025_track1_167	c stat core role=e2 decisions 351534 conflicts 0 learned 0 deleted 0 splits 351535 comps 351652 elim 175784/351461 skip 0 quick 0 ve 0/0 core_br 0 rup 0 hints 0/0 zero_splits 0 hits 101/351652 td_w 195 td_used 0 flatw 1 td_s 0.581064 | prof_Mcy key 1144 look 94 leaf 16586 prop 196 split 6037 learn 0 | cache entries 351551 MB 132 keyMB 80 stores 351551 dropped 0 | first_model_at 4/0.582730
+2025/track1/mc2025_track1_167	c stat mech role=e2 end answer wall 10.83 cpu 10.83 | read 0.01 prep 0.02 sup 0.03 td 0.58 loop 0.33 choose 0.02 prop 0.07 split 2.43 key 0.46 cache 0.20 leaf 6.69 | sum 10.83
+2020/track1/mc2020_track1_089	c stat machine part 6 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2020/track1/mc2020_track1_089	c stat sup role=e2 status reduced blown 0 n 33->32 S 32 m 19->1 lits 68->32 sec 2.429
+2020/track1/mc2020_track1_089	c stat sup role=e2 status reduced blown 0 n 67->64 S 64 m 55->1 lits 172->64 sec 0.002
+2020/track1/mc2020_track1_089	c stat sup role=e2 status reduced blown 1 n 435->176 S 122 m 1665->11937 lits 5039->199935 sec 1.335
+2020/track1/mc2020_track1_089	c stat core role=e2 decisions 230870576 conflicts 2071 learned 2071 deleted 0 splits 230868509 comps 658546791 elim 7627135/115887640 skip 0 quick 108063086 ve 0/0 core_br 0 rup 2071 hints 2071/0 zero_splits 3511839 hits 532142427/655204874 td_w 77 td_used 1 flatw 1 td_s 0.102547 | prof_Mcy key 2370394 look 130446 leaf 223657 prop 228159 split 4981824 learn 10 | cache entries 4711849 MB 3415 keyMB 2913 stores 123062367 dropped 107333078 | first_model_at 1/0.000614
+2020/track1/mc2020_track1_089	c stat mech role=e2 end refuse wall 3590.67 cpu 3590.29 | prep 0.29 sup 4.05 core_init 0.01 td 0.10 loop 171.44 choose 23.86 prop 92.49 split 2130.42 key 1000.67 cache 77.46 leaf 89.89 | sum 3590.67
+2021/track1/mc2021_track1_174	c stat machine part 6 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2021/track1/mc2021_track1_174	c stat sup role=e2 status reduced blown 1 n 8030->3455 S 2012 m 39371->154130 lits 118018->1061578 sec 30.123
+2021/track1/mc2021_track1_174	c stat core role=e2 decisions 6593599 conflicts 2732431 learned 2732431 deleted 2603240 splits 3861170 comps 3952928 elim 65214/386914 skip 0 quick 29296 ve 0/0 core_br 0 rup 2732431 hints 2732431/0 zero_splits 2223688 hits 533788/3895808 td_w 56 td_used 1 flatw 0 td_s 0.993096 | prof_Mcy key 405638 look 1750 leaf 60222 prop 277040 split 5368588 learn 26973 | cache entries 161170 MB 2334 keyMB 1694 stores 3361999 dropped 0 | first_model_at 964/0.514865
+2021/track1/mc2021_track1_174	c stat mech role=e2 end answer wall 2717.88 cpu 2717.64 | read 0.04 prep 0.20 sup 30.17 core_init 0.05 td 1.02 loop 40.22 choose 7.96 prop 118.62 learn 4.57 rup 6.84 split 2301.88 key 173.83 cache 6.86 leaf 25.63 | sum 2717.88
+2022/track1/mc2022_track1_183	c stat machine part 6 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 2->2 S 2 m 1->1 lits 2->2 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 2->2 S 2 m 1->1 lits 2->2 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 2->2 S 2 m 2->1 lits 4->2 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 2->2 S 2 m 2->1 lits 4->2 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 2->1 S 1 m 2->0 lits 4->0 sec 0.005
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 4->4 S 4 m 3->3 lits 6->6 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 3->2 S 2 m 3->1 lits 6->2 sec 0.005
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 3->3 S 3 m 3->2 lits 6->4 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 4->3 S 3 m 3->1 lits 6->3 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 2->1 S 1 m 3->0 lits 6->0 sec 0.005
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 3->3 S 3 m 3->2 lits 6->4 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 3->2 S 2 m 3->0 lits 7->0 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 2->1 S 1 m 3->0 lits 6->0 sec 0.005
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 3->2 S 2 m 3->1 lits 6->2 sec 0.005
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 3->2 S 2 m 3->0 lits 6->0 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 3->1 S 1 m 4->0 lits 8->0 sec 0.006
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 5->5 S 5 m 4->4 lits 8->8 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 3->3 S 3 m 4->2 lits 8->4 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 3->2 S 2 m 5->1 lits 10->2 sec 0.005
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 3->2 S 2 m 5->1 lits 10->2 sec 0.005
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 3->2 S 2 m 5->1 lits 10->2 sec 0.005
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 4->4 S 4 m 5->3 lits 10->6 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 4->3 S 3 m 5->2 lits 10->4 sec 0.005
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 6->5 S 5 m 6->4 lits 12->8 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 5->4 S 4 m 6->2 lits 12->6 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 4->4 S 4 m 6->3 lits 12->6 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 4->4 S 4 m 6->3 lits 12->6 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 4->2 S 2 m 7->0 lits 16->0 sec 0.005
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 5->2 S 2 m 9->0 lits 20->0 sec 0.006
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 7->5 S 5 m 9->3 lits 19->8 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 9->9 S 9 m 12->8 lits 24->16 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 16->16 S 16 m 18->15 lits 36->30 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 9->4 S 4 m 25->3 lits 58->6 sec 0.000
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 8->3 S 3 m 27->1 lits 77->2 sec 0.006
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 9->3 S 3 m 31->0 lits 68->0 sec 0.006
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 20->13 S 13 m 44->9 lits 90->37 sec 0.008
+2022/track1/mc2022_track1_183	c stat sup role=e2 status reduced blown 0 n 5748->4928 S 4923 m 94014->67102 lits 825632->598370 sec 15.900
+2022/track1/mc2022_track1_183	c stat core role=e2 decisions 8545712 conflicts 625 learned 625 deleted 0 splits 8545124 comps 24743856 elim 8112/22575 skip 0 quick 2416 ve 0/0 core_br 0 rup 625 hints 625/0 zero_splits 0 hits 20462787/24743765 td_w 48 td_used 1 flatw 1 td_s 0.244933 | prof_Mcy key 432540 look 12222 leaf 3346 prop 5351 split 7691939 learn 1 | cache entries 585588 MB 3271 keyMB 3060 stores 4280943 dropped 3695328 | first_model_at 0/0.000026
+2022/track1/mc2022_track1_183	c stat mech role=e2 end refuse wall 3590.56 cpu 3590.27 | read 0.10 prep 0.37 sup 15.99 core_init 0.02 td 0.25 loop 60.38 choose 14.55 prop 2.07 split 3297.90 key 184.87 cache 12.80 leaf 1.26 | sum 3590.56
+2025/track1/mc2025_track1_168	c stat machine part 6 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2025/track1/mc2025_track1_168	c stat sup role=e2 status unchanged blown 0 n 241->241 S 241 m 182122->182122 lits 533219->533219 sec 0.543
+2025/track1/mc2025_track1_168	c stat core role=e2 decisions 140744 conflicts 0 learned 0 deleted 0 splits 140745 comps 125089 elim 25434/95467 skip 0 quick 0 ve 0/0 core_br 0 rup 0 hints 0/0 zero_splits 0 hits 29283/125089 td_w 240 td_used 0 flatw 1 td_s 1.730894 | prof_Mcy key 1381 look 31 leaf 5348 prop 1047 split 9126 learn 0 | cache entries 95806 MB 131 keyMB 80 stores 95806 dropped 0 | first_model_at 3/1.760209
+2025/track1/mc2025_track1_168	c stat mech role=e2 end answer wall 10.17 cpu 10.17 | read 0.06 prep 0.13 sup 0.56 core_init 0.03 td 1.75 loop 0.25 choose 0.01 prop 0.45 split 3.91 key 0.59 cache 0.15 leaf 2.29 | sum 10.17
+2020/track1/mc2020_track1_092	c stat machine part 7 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2020/track1/mc2020_track1_092	c stat sup role=e2 status reduced blown 1 n 389->231 S 190 m 1476->14639 lits 5322->225600 sec 0.933
+2020/track1/mc2020_track1_092	c stat core role=e2 decisions 37149288 conflicts 412 learned 412 deleted 0 splits 37148878 comps 56209126 elim 7553957/25554299 skip 0 quick 25283 ve 0/0 core_br 0 rup 412 hints 412/0 zero_splits 2724763 hits 29439585/55568202 td_w 50 td_used 1 flatw 0 td_s 0.043823 | prof_Mcy key 218279 look 27606 leaf 6389134 prop 23248 split 2116947 learn 1 | cache entries 3926062 MB 3414 keyMB 2438 stores 26128547 dropped 17634116 | first_model_at 937966/30.482667
+2020/track1/mc2020_track1_092	c stat mech role=e2 end refuse wall 3590.67 cpu 3590.26 | prep 0.25 sup 1.00 td 0.05 loop 32.93 choose 4.92 prop 8.66 split 854.20 key 87.05 cache 21.56 leaf 2580.04 | sum 3590.67
+2021/track1/mc2021_track1_187	c stat machine part 7 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2021/track1/mc2021_track1_187	c stat sup role=e2 status reduced blown 0 n 2220->1215 S 1215 m 148488->151637 lits 442317->447677 sec 30.048
+2021/track1/mc2021_track1_187	c stat core role=e2 decisions 116375456 conflicts 980791 learned 980791 deleted 918994 splits 115394666 comps 128843814 elim 51606519/108813956 skip 0 quick 0 ve 0/0 core_br 0 rup 980791 hints 980791/0 zero_splits 988565 hits 19017635/128811977 td_w 803 td_used 0 flatw 1 td_s 4.209228 | prof_Mcy key 518384 look 61373 leaf 6516637 prop 233524 split 1250353 learn 13645 | cache entries 7824168 MB 3420 keyMB 1975 stores 109794113 dropped 100981380 | first_model_at -
+2021/track1/mc2021_track1_187	c stat mech role=e2 end refuse wall 3590.72 cpu 3590.30 | read 0.05 prep 0.37 sup 30.07 core_init 0.02 td 4.22 loop 69.58 choose 6.53 prop 92.06 learn 2.01 rup 3.44 split 502.55 key 206.82 cache 43.10 leaf 2629.90 | sum 3590.72
+2023/track1/mc2023_track1_072	c stat machine part 7 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2023/track1/mc2023_track1_072	c stat sup role=e2 status reduced blown 1 n 14639->2459 S 41 m 49029->172066 lits 126227->1177115 sec 30.131
+2023/track1/mc2023_track1_072	c stat core role=e2 decisions 150462 conflicts 74746 learned 73444 deleted 55068 splits 75717 comps 75817 elim 212/212 skip 0 quick 0 ve 0/0 core_br 0 rup 73444 hints 73444/0 zero_splits 74356 hits 148/75591 td_w 95 td_used 1 flatw 0 td_s 2.486635 | prof_Mcy key 12189 look 17 leaf 45 prop 13334 split 98567 learn 1694 | cache entries 704 MB 13 keyMB 6 stores 75443 dropped 0 | first_model_at 79554/30.035591
+2023/track1/mc2023_track1_072	c stat mech role=e2 end answer wall 85.75 cpu 85.74 | read 0.02 prep 0.03 sup 30.16 core_init 0.01 td 2.49 loop 1.11 choose 1.03 prop 5.38 learn 0.27 rup 0.41 split 39.81 key 4.92 cache 0.10 leaf 0.02 | sum 85.75
+2025/track1/mc2025_track1_193	c stat machine part 7 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2025/track1/mc2025_track1_193	c stat sup role=e2 status reduced blown 0 n 2->2 S 2 m 1->1 lits 2->2 sec 0.000
+2025/track1/mc2025_track1_193	c stat sup role=e2 status reduced blown 0 n 2->2 S 2 m 1->1 lits 2->2 sec 0.000
+2025/track1/mc2025_track1_193	c stat sup role=e2 status refused blown 0 n 2220310->2220310 S 2220310 m 1758510->1758510 lits 6518920->6518920 sec 0.058
+2025/track1/mc2025_track1_193	c stat core role=e2 decisions 28633799 conflicts 0 learned 0 deleted 0 splits 28633802 comps 71450442 elim 1219170/1219170 skip 0 quick 0 ve 0/0 core_br 0 rup 0 hints 0/0 zero_splits 0 hits 55894158/71423324 td_w 1 td_used 0 flatw 1 td_s 0.000010 | prof_Mcy key 1139742 look 28708 leaf 129405 prop 5732 split 6781383 learn 0 | cache entries 609693 MB 3274 keyMB 3017 stores 15528252 dropped 14918557 | first_model_at 0/0.000033
+2025/track1/mc2025_track1_193	c stat mech role=e2 end refuse wall 3590.92 cpu 3590.55 | read 0.65 prep 1.83 sup 0.15 core_init 0.71 td 5.41 loop 109.46 choose 195.41 prop 1.76 split 2738.12 key 458.90 cache 26.57 leaf 51.96 | sum 3590.92
+2020/track1/mc2020_track1_104	c stat machine part 8 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2020/track1/mc2020_track1_104	c stat sup role=e2 status reduced blown 1 n 354->252 S 212 m 1051->9484 lits 4796->167960 sec 1.014
+2020/track1/mc2020_track1_104	c stat core role=e2 decisions 110689514 conflicts 327 learned 327 deleted 0 splits 110689189 comps 174457271 elim 6082881/52008324 skip 0 quick 11567953 ve 0/0 core_br 0 rup 327 hints 327/0 zero_splits 8842 hits 113017393/174445053 td_w 65 td_used 1 flatw 0 td_s 0.108297 | prof_Mcy key 861582 look 80342 leaf 3525735 prop 54585 split 4128947 learn 1 | cache entries 4093578 MB 3429 keyMB 2378 stores 61427587 dropped 53541802 | first_model_at 2270/0.137109
+2020/track1/mc2020_track1_104	c stat mech role=e2 end refuse wall 3590.60 cpu 3590.24 | prep 0.24 sup 1.26 td 0.11 loop 75.67 choose 10.99 prop 19.90 split 1665.23 key 344.52 cache 49.86 leaf 1422.79 | sum 3590.60
+2021/track1/mc2021_track1_194	c stat machine part 8 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2021/track1/mc2021_track1_194	c stat sup role=e2 status unchanged blown 0 n 600->600 S 600 m 2550->2550 lits 7650->7650 sec 27.794
+2021/track1/mc2021_track1_194	c stat core role=e2 decisions 28446730 conflicts 14223352 learned 14223352 deleted 14074916 splits 14223379 comps 14223380 elim 0/0 skip 0 quick 0 ve 0/0 core_br 0 rup 14223352 hints 14223352/0 zero_splits 14223336 hits 0/14223379 td_w 417 td_used 0 flatw 1 td_s 2.766624 | prof_Mcy key 213025 look 1228 leaf 3227 prop 6098042 split 2168421 learn 203854 | cache entries 0 MB 0 keyMB 0 stores 14223336 dropped 0 | first_model_at -
+2021/track1/mc2021_track1_194	c stat mech role=e2 end refuse wall 3590.31 cpu 3590.02 | prep 0.02 sup 27.80 td 2.77 loop 36.07 choose 13.95 prop 2462.22 learn 28.90 rup 52.85 split 875.48 key 85.75 cache 3.47 leaf 1.03 | sum 3590.31
+2023/track1/mc2023_track1_087	c stat machine part 8 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2023/track1/mc2023_track1_087	c stat sup role=e2 status reduced blown 0 n 31->24 S 24 m 35->16 lits 94->144 sec 0.010
+2023/track1/mc2023_track1_087	c stat sup role=e2 status reduced blown 0 n 66->1 S 1 m 130->0 lits 260->0 sec 0.055
+2023/track1/mc2023_track1_087	c stat sup role=e2 status reduced blown 0 n 66->1 S 1 m 130->0 lits 260->0 sec 0.056
+2023/track1/mc2023_track1_087	c stat sup role=e2 status reduced blown 1 n 3181->188 S 154 m 9083->12503 lits 23774->138560 sec 6.246
+2023/track1/mc2023_track1_087	c stat core role=e2 decisions 64183145 conflicts 2643 learned 2620 deleted 0 splits 64180507 comps 86039225 elim 12809066/42213101 skip 0 quick 2106879 ve 0/0 core_br 0 rup 2620 hints 2620/0 zero_splits 12002831 hits 40397950/85298631 td_w 52 td_used 1 flatw 1 td_s 0.054215 | prof_Mcy key 415410 look 46558 leaf 3684864 prop 75611 split 4473590 learn 14 | cache entries 4286227 MB 3356 keyMB 2943 stores 44900564 dropped 25806357 | first_model_at 0/0.000148
+2023/track1/mc2023_track1_087	c stat mech role=e2 end refuse wall 3590.63 cpu 3590.26 | read 0.01 prep 0.26 sup 6.43 td 0.06 loop 59.62 choose 5.68 prop 29.29 split 1805.44 key 166.07 cache 30.40 leaf 1487.37 | sum 3590.63
+2026/track1/183	c stat machine part 8 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2026/track1/183	c stat sup role=e2 status reduced blown 0 n 2441->2216 S 2216 m 28235->27560 lits 81518->80535 sec 25.429
+2026/track1/183	c stat core role=e2 decisions 78782433 conflicts 1749 learned 1749 deleted 0 splits 78780685 comps 146799155 elim 39634891/39735132 skip 0 quick 0 ve 0/0 core_br 0 rup 1749 hints 1749/0 zero_splits 78778962 hits 90/79026294 td_w 392 td_used 1 flatw 0 td_s 2.676834 | prof_Mcy key 322583 look 5809 leaf 6676909 prop 91841 split 1557709 learn 3 | cache entries 1 MB 0 keyMB 0 stores 79025991 dropped 0 | first_model_at -
+2026/track1/183	c stat mech role=e2 end refuse wall 3590.27 cpu 3590.00 | read 0.01 prep 0.02 sup 25.43 td 2.68 loop 53.29 choose 15.01 prop 35.55 split 627.41 key 128.71 cache 7.00 leaf 2695.15 | sum 3590.27
