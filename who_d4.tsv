@@ -1,0 +1,352 @@
+id	line
+2020/track1/mc2020_track1_023	c stat machine part 0 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2020/track1/mc2020_track1_023	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 10030
+2020/track1/mc2020_track1_023	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 17863
+2020/track1/mc2020_track1_023	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 44659
+2020/track1/mc2020_track1_023	c stat rival d4 c [FLOW-CUTTER SOFT ITE] Tree width: 208
+2020/track1/mc2020_track1_023	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 2.43961s
+2020/track1/mc2020_track1_023	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(208) first size(27)
+2020/track1/mc2020_track1_023	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2020/track1/mc2020_track1_023	c stat rival d4 c | 9.89| 53226| 122897| 129076081| 41497| 1088.83| 122897|
+2020/track1/mc2020_track1_023	c stat rival d4 c | 99.99| 53680| 1556493| 1452496960| 41716| 1715.86| 1556493|
+2020/track1/mc2020_track1_023	c stat rival d4 c | 923.83| 54026| 14254093| 13173272628| 4
+2021/track1/mc2021_track1_072	c stat machine part 0 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2021/track1/mc2021_track1_072	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 1004933
+2021/track1/mc2021_track1_072	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 4426834
+2021/track1/mc2021_track1_072	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 11901940
+2021/track1/mc2021_track1_072	c stat rival d4 c [FLOW-CUTTER SOFT ITE] Tree width: 4815
+2021/track1/mc2021_track1_072	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 761.695s
+2021/track1/mc2021_track1_072	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(4815) first size(1281)
+2021/track1/mc2021_track1_072	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2021/track1/mc2021_track1_072	c stat rival d4 c | 959.77| 931557| 212911| 4841999821| 958628| 7794.09| 213001|
+2021/track1/mc2021_track1_072	c stat rival d4 c | 1003.38| 968609| 221095| 5133122448| 995767| 8050.09| 221192|
+2021/track1/mc2021_track1_072	c stat rival d4 c Number of recursive call: 453317
+2021/track1/mc2021_track1_072	c stat rival d4 c Number of split formula: 1021272
+2021/track1/mc2021_track1_072	c stat rival d4 c Number of decision: 226658
+2021/track1/mc2021_track1_072	c stat rival d4 c Number of positive hit: 993018
+2021/track1/mc2021_track1_072	c stat rival d4 c Number of negative hit: 226559
+2021/track1/mc2021_track1_072	c stat rival d4 c Final time: 1026.46
+2023/track1/mc2023_track1_117	c stat machine part 0 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2023/track1/mc2023_track1_117	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 20192
+2023/track1/mc2023_track1_117	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 78082
+2023/track1/mc2023_track1_117	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 207558
+2023/track1/mc2023_track1_117	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 236
+2023/track1/mc2023_track1_117	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 10.1628s
+2023/track1/mc2023_track1_117	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(236) first size(180)
+2023/track1/mc2023_track1_117	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2023/track1/mc2023_track1_117	c stat rival d4 c | 1.81| 10328| 16388| 11041609| 7906| 1125.37| 16388|
+2023/track1/mc2023_track1_117	c stat rival d4 c Number of recursive call: 37615
+2023/track1/mc2023_track1_117	c stat rival d4 c Number of split formula: 9320
+2023/track1/mc2023_track1_117	c stat rival d4 c Number of decision: 18807
+2023/track1/mc2023_track1_117	c stat rival d4 c Number of positive hit: 11862
+2023/track1/mc2023_track1_117	c stat rival d4 c Number of negative hit: 18807
+2023/track1/mc2023_track1_117	c stat rival d4 c Final time: 2.05
+2025/track1/mc2025_track1_192	c stat machine part 0 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2025/track1/mc2025_track1_192	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 2536691
+2025/track1/mc2025_track1_192	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 1928296
+2025/track1/mc2025_track1_192	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 6661768
+2025/track1/mc2025_track1_192	c stat rival d4 c [FLOW-CUTTER SOFT ITE] Tree width: 3411
+2025/track1/mc2025_track1_192	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 3345.86s
+2020/track1/mc2020_track1_051	c stat machine part 1 cores 4 cpu Intel(R) Xeon(R) 6973P-C
+2020/track1/mc2020_track1_051	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 380
+2020/track1/mc2020_track1_051	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 1450
+2020/track1/mc2020_track1_051	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 3785
+2020/track1/mc2020_track1_051	c stat rival d4 c [FLOW-CUTTER SOFT ITE] Tree width: 126
+2020/track1/mc2020_track1_051	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 0.358056s
+2020/track1/mc2020_track1_051	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(126) first size(126)
+2020/track1/mc2020_track1_051	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2020/track1/mc2020_track1_051	c stat rival d4 c Number of recursive call: 15397
+2020/track1/mc2020_track1_051	c stat rival d4 c Number of split formula: 2714
+2020/track1/mc2020_track1_051	c stat rival d4 c Number of decision: 7698
+2020/track1/mc2020_track1_051	c stat rival d4 c Number of positive hit: 3076
+2020/track1/mc2020_track1_051	c stat rival d4 c Number of negative hit: 7698
+2020/track1/mc2020_track1_051	c stat rival d4 c Final time: 47.591
+2021/track1/mc2021_track1_082	c stat machine part 1 cores 4 cpu Intel(R) Xeon(R) 6973P-C
+2021/track1/mc2021_track1_082	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 2424
+2021/track1/mc2021_track1_082	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 14812
+2021/track1/mc2021_track1_082	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 39764
+2021/track1/mc2021_track1_082	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 65
+2021/track1/mc2021_track1_082	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 0.590223s
+2021/track1/mc2021_track1_082	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(65) first size(51)
+2021/track1/mc2021_track1_082	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2021/track1/mc2021_track1_082	c stat rival d4 c Number of recursive call: 37
+2021/track1/mc2021_track1_082	c stat rival d4 c Number of split formula: 0
+2021/track1/mc2021_track1_082	c stat rival d4 c Number of decision: 18
+2021/track1/mc2021_track1_082	c stat rival d4 c Number of positive hit: 0
+2021/track1/mc2021_track1_082	c stat rival d4 c Number of negative hit: 18
+2021/track1/mc2021_track1_082	c stat rival d4 c Final time: 92.6772
+2023/track1/mc2023_track1_129	c stat machine part 1 cores 4 cpu Intel(R) Xeon(R) 6973P-C
+2023/track1/mc2023_track1_129	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 1764
+2023/track1/mc2023_track1_129	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 74089
+2023/track1/mc2023_track1_129	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 152276
+2023/track1/mc2023_track1_129	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 1215
+2023/track1/mc2023_track1_129	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 4.16548s
+2023/track1/mc2023_track1_129	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(1215) first size(783)
+2023/track1/mc2023_track1_129	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2023/track1/mc2023_track1_129	c stat rival d4 c | 9.80| 55867| 73781| 38464279| 25111| 1108.27| 73781|
+2023/track1/mc2023_track1_129	c stat rival d4 c | 97.05| 457830| 516118| 281011197| 257294| 1171.66| 516118|
+2023/track1/mc2023_track1_129	c stat rival d4 c | 279.87| 1090196| 1212429| 670124519| 643520| 1244.80| 1212429|
+2023/track1/mc2023_track1_129	c stat rival d4 c Number of recursive call: 2431753
+2023/track1/mc2023_track1_129	c stat rival d4 c Number of split formula: 645193
+2023/track1/mc2023_track1_129	c stat rival d4 c Number of decision: 1215876
+2023/track1/mc2023_track1_129	c stat rival d4 c Number of positive hit: 1093435
+2023/track1/mc2023_track1_129	c stat rival d4 c Number of negative hit: 1215876
+2023/track1/mc2023_track1_129	c stat rival d4 c Final time: 280.55
+2025/track1/mc2025_track1_195	c stat machine part 1 cores 4 cpu Intel(R) Xeon(R) 6973P-C
+2025/track1/mc2025_track1_195	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 1115700
+2025/track1/mc2025_track1_195	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 806440
+2025/track1/mc2025_track1_195	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 2693488
+2025/track1/mc2025_track1_195	c stat rival d4 c [FLOW-CUTTER SOFT ITE] Tree width: 857
+2025/track1/mc2025_track1_195	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 120.367s
+2020/track1/mc2020_track1_059	c stat machine part 2 cores 4 cpu Intel(R) Xeon(R) 6975P-C
+2020/track1/mc2020_track1_059	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 3794
+2020/track1/mc2020_track1_059	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 4491
+2020/track1/mc2020_track1_059	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 8125
+2020/track1/mc2020_track1_059	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 26
+2020/track1/mc2020_track1_059	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 0.0345364s
+2020/track1/mc2020_track1_059	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(26) first size(22)
+2020/track1/mc2020_track1_059	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2020/track1/mc2020_track1_059	c stat rival d4 c | 7.45| 282236| 172037| 67347835| 211269| 1082.07| 172037|
+2020/track1/mc2020_track1_059	c stat rival d4 c Number of recursive call: 351177
+2020/track1/mc2020_track1_059	c stat rival d4 c Number of split formula: 216107
+2020/track1/mc2020_track1_059	c stat rival d4 c Number of decision: 175588
+2020/track1/mc2020_track1_059	c stat rival d4 c Number of positive hit: 288521
+2020/track1/mc2020_track1_059	c stat rival d4 c Number of negative hit: 175588
+2020/track1/mc2020_track1_059	c stat rival d4 c Final time: 7.67
+2021/track1/mc2021_track1_143	c stat machine part 2 cores 4 cpu Intel(R) Xeon(R) 6975P-C
+2021/track1/mc2021_track1_143	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 841
+2021/track1/mc2021_track1_143	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 120147
+2021/track1/mc2021_track1_143	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 314766
+2021/track1/mc2021_track1_143	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 670
+2021/track1/mc2021_track1_143	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 1.3588s
+2021/track1/mc2021_track1_143	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(670) first size(604)
+2021/track1/mc2021_track1_143	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2021/track1/mc2021_track1_143	c stat rival d4 c Number of recursive call: 109
+2021/track1/mc2021_track1_143	c stat rival d4 c Number of split formula: 0
+2021/track1/mc2021_track1_143	c stat rival d4 c Number of decision: 54
+2021/track1/mc2021_track1_143	c stat rival d4 c Number of positive hit: 0
+2021/track1/mc2021_track1_143	c stat rival d4 c Number of negative hit: 54
+2021/track1/mc2021_track1_143	c stat rival d4 c Final time: 3016.6
+2023/track1/mc2023_track1_131	c stat machine part 2 cores 4 cpu Intel(R) Xeon(R) 6975P-C
+2023/track1/mc2023_track1_131	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 25779
+2023/track1/mc2023_track1_131	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 48081
+2023/track1/mc2023_track1_131	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 87859
+2023/track1/mc2023_track1_131	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 741
+2023/track1/mc2023_track1_131	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 7.44009s
+2023/track1/mc2023_track1_131	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(741) first size(741)
+2023/track1/mc2023_track1_131	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2023/track1/mc2023_track1_131	c stat rival d4 c Number of recursive call: 113
+2023/track1/mc2023_track1_131	c stat rival d4 c Number of split formula: 23
+2023/track1/mc2023_track1_131	c stat rival d4 c Number of decision: 56
+2023/track1/mc2023_track1_131	c stat rival d4 c Number of positive hit: 3
+2023/track1/mc2023_track1_131	c stat rival d4 c Number of negative hit: 56
+2023/track1/mc2023_track1_131	c stat rival d4 c Final time: 166.8
+2026/track1/162	c stat machine part 2 cores 4 cpu Intel(R) Xeon(R) 6975P-C
+2026/track1/162	c stat cgroup oom_kill=1 peak_mb=14336 limit_mb=14336
+2020/track1/mc2020_track1_118	c stat machine part 3 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2020/track1/mc2020_track1_118	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 3127
+2020/track1/mc2020_track1_118	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 6953
+2020/track1/mc2020_track1_118	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 19674
+2020/track1/mc2020_track1_118	c stat rival d4 c [FLOW-CUTTER SOFT ITE] Tree width: 235
+2020/track1/mc2020_track1_118	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 1.01724s
+2020/track1/mc2020_track1_118	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(235) first size(224)
+2020/track1/mc2020_track1_118	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2020/track1/mc2020_track1_118	c stat rival d4 c | 9.57| 219359| 49162| 83837194| 207050| 1070.05| 49162|
+2020/track1/mc2020_track1_118	c stat rival d4 c | 99.99| 1407516| 655373| 1252928083| 862005| 1373.11| 655373|
+2020/track1/mc2020_track1_118	c stat rival d4 c | 999.86| 7428638| 6676491| 12965551697| 862005| 13161.05| 6676491|
+2020/track1/mc2020_track1_118	c stat rival d4 c | 1075.67| 7952927| 7200778| 13985328160| 862005| 14231.89| 72
+2021/track1/mc2021_track1_188	c stat machine part 3 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2021/track1/mc2021_track1_188	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 3176
+2021/track1/mc2021_track1_188	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 10297
+2021/track1/mc2021_track1_188	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 27581
+2021/track1/mc2021_track1_188	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 73
+2021/track1/mc2021_track1_188	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 0.432482s
+2025/track1/mc2025_track1_148	c stat machine part 3 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2025/track1/mc2025_track1_148	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 511
+2025/track1/mc2025_track1_148	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 111645
+2025/track1/mc2025_track1_148	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 334935
+2025/track1/mc2025_track1_148	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 511
+2025/track1/mc2025_track1_148	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 0.336652s
+2025/track1/mc2025_track1_148	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(511) first size(511)
+2025/track1/mc2025_track1_148	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2025/track1/mc2025_track1_148	c stat rival d4 c | 9.87| 1100203| 417927| 34437244| 1223885| 1139.28| 417927|
+2025/track1/mc2025_track1_148	c stat rival d4 c | 99.85| 10487223| 3965058| 325263975| 11591710| 1439.16| 3965058|
+2025/track1/mc2025_track1_148	c stat rival d4 c | 999.93| 105329419| 39772289| 3088840429| 116125247| 6869.24| 39772289|
+2025/track1/mc2025_track1_148	c stat rival d4 c | 2152.34| 229021923|
+2026/track1/184	c stat machine part 3 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2026/track1/184	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 3152855
+2026/track1/184	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 10106330
+2026/track1/184	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 24009465
+2026/track1/184	c stat rival d4 c [FLOW-CUTTER SOFT ITE] Tree width: 912
+2026/track1/184	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 1315.04s
+2026/track1/184	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(912) first size(237)
+2026/track1/184	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2026/track1/184	c stat rival d4 c | 575.53| 941
+2020/track1/mc2020_track1_157	c stat machine part 4 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2020/track1/mc2020_track1_157	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 7804
+2020/track1/mc2020_track1_157	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 8366
+2020/track1/mc2020_track1_157	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 13138
+2020/track1/mc2020_track1_157	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 30
+2020/track1/mc2020_track1_157	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 0.0433869s
+2020/track1/mc2020_track1_157	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(30) first size(20)
+2020/track1/mc2020_track1_157	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2020/track1/mc2020_track1_157	c stat rival d4 c | 6.17| 269068| 155651| 71822700| 202582| 1084.92| 155651|
+2020/track1/mc2020_track1_157	c stat rival d4 c Number of recursive call: 327659
+2020/track1/mc2020_track1_157	c stat rival d4 c Number of split formula: 210702
+2020/track1/mc2020_track1_157	c stat rival d4 c Number of decision: 163829
+2020/track1/mc2020_track1_157	c stat rival d4 c Number of positive hit: 281473
+2020/track1/mc2020_track1_157	c stat rival d4 c Number of negative hit: 163829
+2020/track1/mc2020_track1_157	c stat rival d4 c Final time: 6.65
+2022/track1/mc2022_track1_090	c stat machine part 4 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2022/track1/mc2022_track1_090	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 7383
+2022/track1/mc2022_track1_090	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 24320
+2022/track1/mc2022_track1_090	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 62950
+2022/track1/mc2022_track1_090	c stat rival d4 c [FLOW-CUTTER SOFT ITE] Tree width: 126
+2022/track1/mc2022_track1_090	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 5.4956s
+2022/track1/mc2022_track1_090	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(126) first size(111)
+2022/track1/mc2022_track1_090	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2022/track1/mc2022_track1_090	c stat rival d4 c Number of recursive call: 57
+2022/track1/mc2022_track1_090	c stat rival d4 c Number of split formula: 0
+2022/track1/mc2022_track1_090	c stat rival d4 c Number of decision: 28
+2022/track1/mc2022_track1_090	c stat rival d4 c Number of positive hit: 0
+2022/track1/mc2022_track1_090	c stat rival d4 c Number of negative hit: 28
+2022/track1/mc2022_track1_090	c stat rival d4 c Final time: 48.3946
+2025/track1/mc2025_track1_162	c stat machine part 4 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2025/track1/mc2025_track1_162	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 1296
+2025/track1/mc2025_track1_162	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 12387
+2025/track1/mc2025_track1_162	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 37282
+2025/track1/mc2025_track1_162	c stat rival d4 c [FLOW-CUTTER SOFT ITE] Tree width: 583
+2025/track1/mc2025_track1_162	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 1.77683s
+2025/track1/mc2025_track1_162	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(583) first size(513)
+2025/track1/mc2025_track1_162	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2025/track1/mc2025_track1_162	c stat rival d4 c | 9.05| 2570| 24587| 138819085| 12| 1072.77| 24587|
+2025/track1/mc2025_track1_162	c stat rival d4 c | 99.05| 48959| 245770| 1346485438| 2676| 1615.87| 245770|
+2025/track1/mc2025_track1_162	c stat rival d4 c | 996.04| 490379| 2064391| 12986911097| 28763| 12790.36| 2064391|
+2025/track1/mc2025_track1_162	c stat rival d4 c | 1032.94| 509689| 2138123| 13430894615| 29907|
+2021/track1/mc2021_track1_017	c stat machine part 5 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2021/track1/mc2021_track1_017	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 116405
+2021/track1/mc2021_track1_017	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 346850
+2021/track1/mc2021_track1_017	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 809314
+2021/track1/mc2021_track1_017	c stat rival d4 c [FLOW-CUTTER SOFT ITE] Tree width: 200
+2021/track1/mc2021_track1_017	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 69.9093s
+2021/track1/mc2021_track1_017	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(200) first size(132)
+2021/track1/mc2021_track1_017	c stat rival d4 c Number of recursive call: 0
+2021/track1/mc2021_track1_017	c stat rival d4 c Number of split formula: 0
+2021/track1/mc2021_track1_017	c stat rival d4 c Number of decision: 0
+2021/track1/mc2021_track1_017	c stat rival d4 c Number of positive hit: 0
+2021/track1/mc2021_track1_017	c stat rival d4 c Number of negative hit: 0
+2021/track1/mc2021_track1_017	c stat rival d4 c Final time: 11.8844
+2022/track1/mc2022_track1_175	c stat machine part 5 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2022/track1/mc2022_track1_175	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 729
+2022/track1/mc2022_track1_175	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 3159
+2022/track1/mc2022_track1_175	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 8019
+2022/track1/mc2022_track1_175	c stat rival d4 c [FLOW-CUTTER SOFT ITE] Tree width: 444
+2022/track1/mc2022_track1_175	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 0.432373s
+2022/track1/mc2022_track1_175	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(444) first size(388)
+2022/track1/mc2022_track1_175	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2022/track1/mc2022_track1_175	c stat rival d4 c | 99.78| 4983| 24631| 9638738| 1454| 1222.78| 24631|
+2022/track1/mc2022_track1_175	c stat rival d4 c | 999.56| 2647601| 3489836| 1442896848| 845911| 1998.22| 3489836|
+2022/track1/mc2022_track1_175	c stat rival d4 c | 3572.87| 9451987| 12050477| 4996218919| 3397236| 6091.33| 12050477|
+2025/track1/mc2025_track1_166	c stat machine part 5 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2025/track1/mc2025_track1_166	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 576
+2025/track1/mc2025_track1_166	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 24060
+2025/track1/mc2025_track1_166	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 49176
+2025/track1/mc2025_track1_166	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 396
+2025/track1/mc2025_track1_166	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 0.275253s
+2025/track1/mc2025_track1_166	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(396) first size(391)
+2025/track1/mc2025_track1_166	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2025/track1/mc2025_track1_166	c stat rival d4 c | 9.99| 222978| 172104| 34181489| 128125| 1117.79| 172104|
+2025/track1/mc2025_track1_166	c stat rival d4 c | 99.80| 1701970| 1261661| 277850931| 1036728| 1212.32| 1261661|
+2025/track1/mc2025_track1_166	c stat rival d4 c | 999.62| 17417995| 10838055| 2149379300| 13636412| 3387.89| 10838055|
+2025/track1/mc2025_track1_166	c stat rival d4 c | 2648.19| 44846151| 26927120| 4893340212| 36256533| 7260.93| 26927120|
+2025/track1/mc2025_track1_166	c stat rival d4 c Number of recursive call: 53858555
+2025/track1/mc2025_track1_166	c stat rival d4 c Number of split formula: 36259506
+2025/track1/mc2025_track1_166	c stat rival d4 c Number of decision: 26929277
+2025/track1/mc2025_track1_166	c stat rival d4 c Number of positive hit: 44849810
+2025/track1/mc2025_track1_166	c stat rival d4 c Number of negative hit: 26929277
+2025/track1/mc2025_track1_166	c stat rival d4 c Final time: 2648.51
+2021/track1/mc2021_track1_030	c stat machine part 6 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2021/track1/mc2021_track1_030	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 170
+2021/track1/mc2021_track1_030	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 1366
+2021/track1/mc2021_track1_030	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 5446
+2021/track1/mc2021_track1_030	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 82
+2021/track1/mc2021_track1_030	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 0.062754s
+2021/track1/mc2021_track1_030	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(82) first size(78)
+2021/track1/mc2021_track1_030	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2021/track1/mc2021_track1_030	c stat rival d4 c | 9.38| 134053| 147463| 30257352| 85840| 1082.34| 147463|
+2021/track1/mc2021_track1_030	c stat rival d4 c | 86.60| 955395| 950280| 203006986| 622442| 1160.01| 950280|
+2021/track1/mc2021_track1_030	c stat rival d4 c Number of recursive call: 1909479
+2021/track1/mc2021_track1_030	c stat rival d4 c Number of split formula: 624807
+2021/track1/mc2021_track1_030	c stat rival d4 c Number of decision: 954739
+2021/track1/mc2021_track1_030	c stat rival d4 c Number of positive hit: 959226
+2021/track1/mc2021_track1_030	c stat rival d4 c Number of negative hit: 954739
+2021/track1/mc2021_track1_030	c stat rival d4 c Final time: 87.39
+2022/track1/mc2022_track1_199	c stat machine part 6 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2022/track1/mc2022_track1_199	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 50461
+2022/track1/mc2022_track1_199	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 126997
+2022/track1/mc2022_track1_199	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 276773
+2022/track1/mc2022_track1_199	c stat rival d4 c [FLOW-CUTTER SOFT ITE] Tree width: 803
+2022/track1/mc2022_track1_199	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 20.8238s
+2022/track1/mc2022_track1_199	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(803) first size(41)
+2022/track1/mc2022_track1_199	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2022/track1/mc2022_track1_199	c stat rival d4 c | 9.59| 98428| 90371| 200231963| 31518| 1183.27| 90371|
+2022/track1/mc2022_track1_199	c stat rival d4 c | 98.61| 703132| 622847| 2027291307| 195543| 2248.71| 622847|
+2022/track1/mc2022_track1_199	c stat rival d4 c | 739.17| 4260193| 3817720| 14420122972| 956092| 14298.34|
+2025/track1/mc2025_track1_169	c stat machine part 6 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2025/track1/mc2025_track1_169	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 280
+2025/track1/mc2025_track1_169	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 204043
+2025/track1/mc2025_track1_169	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 597945
+2025/track1/mc2025_track1_169	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 251
+2025/track1/mc2025_track1_169	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 1.71651s
+2025/track1/mc2025_track1_169	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(251) first size(251)
+2025/track1/mc2025_track1_169	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2025/track1/mc2025_track1_169	c stat rival d4 c | 8.62| 64013| 368654| 32057449| 5170| 1168.84| 368654|
+2025/track1/mc2025_track1_169	c stat rival d4 c Number of recursive call: 741049
+2025/track1/mc2025_track1_169	c stat rival d4 c Number of split formula: 5190
+2025/track1/mc2025_track1_169	c stat rival d4 c Number of decision: 370524
+2025/track1/mc2025_track1_169	c stat rival d4 c Number of positive hit: 64265
+2025/track1/mc2025_track1_169	c stat rival d4 c Number of negative hit: 370524
+2025/track1/mc2025_track1_169	c stat rival d4 c Final time: 8.67
+2021/track1/mc2021_track1_040	c stat machine part 7 cores 4 cpu INTEL(R) XEON(R) PLATINUM 8573C
+2021/track1/mc2021_track1_040	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 2464
+2021/track1/mc2021_track1_040	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 4903
+2021/track1/mc2021_track1_040	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 23148
+2021/track1/mc2021_track1_040	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 368
+2021/track1/mc2021_track1_040	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 0.930618s
+2021/track1/mc2021_track1_040	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(368) first size(14)
+2021/track1/mc2021_track1_040	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2021/track1/mc2021_track1_040	c stat rival d4 c | 9.78| 965877| 409627| 70552896| 973800| 1101.47| 409627|
+2021/track1/mc2021_track1_040	c stat rival d4 c | 99.75| 8093084| 2613268| 942634445| 8618642| 1285.07| 2613268|
+2021/track1/mc2021_track1_040	c stat rival d4 c | 999.49| 69083657| 17661971| 10880295960| 71448573| 12144.72| 17661971|
+2021/track1/mc2021_track1_040	c stat rival d4 c | 1185.1
+2023/track1/mc2023_track1_082	c stat machine part 7 cores 4 cpu INTEL(R) XEON(R) PLATINUM 8573C
+2023/track1/mc2023_track1_082	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 3807
+2023/track1/mc2023_track1_082	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 3086
+2023/track1/mc2023_track1_082	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 15048
+2023/track1/mc2023_track1_082	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 655
+2023/track1/mc2023_track1_082	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 0.813611s
+2023/track1/mc2023_track1_082	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(655) first size(85)
+2023/track1/mc2023_track1_082	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2023/track1/mc2023_track1_082	c stat rival d4 c | 9.96| 893933| 270346| 63910389| 999346| 1092.81| 270346|
+2023/track1/mc2023_track1_082	c stat rival d4 c | 99.94| 7821138| 2457608| 697366471| 8847084| 1273.97| 2457608|
+2023/track1/mc2023_track1_082	c stat rival d4 c | 568.90| 42611845| 13688834| 3974104204| 48908865| 5066.44| 13688834|
+2023/track1/mc2023_track1_082	c stat rival d4 c Number of recursive call: 27384649
+2023/track1/mc2023_track1_082	c stat rival d4 c Number of split formula: 48922453
+2023/track1/mc2023_track1_082	c stat rival d4 c Number of decision: 13692324
+2023/track1/mc2023_track1_082	c stat rival d4 c Number of positive hit: 42623011
+2023/track1/mc2023_track1_082	c stat rival d4 c Number of negative hit: 13692324
+2023/track1/mc2023_track1_082	c stat rival d4 c Final time: 569.09
+2025/track1/mc2025_track1_188	c stat machine part 7 cores 4 cpu INTEL(R) XEON(R) PLATINUM 8573C
+2025/track1/mc2025_track1_188	c stat rival d4 c [PREPROCESSED INPUT] Number of variables: 31359
+2025/track1/mc2025_track1_188	c stat rival d4 c [PREPROCESSED INPUT] Number of clauses: 408683
+2025/track1/mc2025_track1_188	c stat rival d4 c [PREPROCESSED INPUT] Number of literals: 1218697
+2025/track1/mc2025_track1_188	c stat rival d4 c [FLOW-CUTTER SOFT BEFORE ITE] Tree width: 2416
+2025/track1/mc2025_track1_188	c stat rival d4 c [FLOW-CUTTER] Elapsed time: 141.371s
+2025/track1/mc2025_track1_188	c stat rival d4 c [PARTIAL ORDER TREE DECOMP] Decomposition computed size(2416) first size(34)
+2025/track1/mc2025_track1_188	c stat rival d4 c | time| #posHit| #negHit| memory| #split| mem(MB)| #dec. Node|
+2025/track1/mc2025_track1_188	c stat rival d4 c Number of recursive call: 381
+2025/track1/mc2025_track1_188	c stat rival d4 c Number of split formula: 65
+2025/track1/mc2025_track1_188	c stat rival d4 c Number of decision: 190
+2025/track1/mc2025_track1_188	c stat rival d4 c Number of positive hit: 57
+2025/track1/mc2025_track1_188	c stat rival d4 c Number of negative hit: 190
+2025/track1/mc2025_track1_188	c stat rival d4 c Final time: 292.537
