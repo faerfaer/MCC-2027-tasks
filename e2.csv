@@ -1,0 +1,5 @@
+id,family,result,status,count_h,time_s,rc,ref_eq,peak_mb,oom_kill
+2020/track1/mc2020_track1_062,F01,SOLVED,SAT,be46509b87f73bfe,337.55,0,да,710,0
+2021/track1/mc2021_track1_017,F24,NO_ANSWER,UNKNOWN,,3590.59,2,,6152,0
+2021/track1/mc2021_track1_049,F05,NO_ANSWER,UNKNOWN,,3590.27,2,,100,0
+2021/track1/mc2021_track1_188,F16,NO_ANSWER,UNKNOWN,,3590.31,2,,198,0

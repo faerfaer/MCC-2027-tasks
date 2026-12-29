@@ -1,0 +1,11 @@
+прогон 52519972671
+MCC-2027 d23e7c2ec3da1dc65545b2f2dfa43aacb03a3558
+счётчики e2,ganak,d4,sstd
+флаги --stats --time-limit 3590 --mem-mb 13000
+лимит 3600 с, 14 ГиБ, по 1 задачи на машине, 4 машин, задачи: 2021/track1/mc2021_track1_049,2021/track1/mc2021_track1_188,2021/track1/mc2021_track1_017,2020/track1/mc2020_track1_062 
+перемешивание: нет
+   5 d4.csv
+   5 e2.csv
+   5 ganak.csv
+   5 sstd.csv
+  20 total
