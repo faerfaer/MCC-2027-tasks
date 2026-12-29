@@ -1,0 +1,7 @@
+прогон 52336146614
+MCC-2027 1a5aeb0d77600c66a794b392f7c474b1f8a3fe8e
+счётчики e2
+флаги --stats --e2-sat-first --e2-split-touched --e2-keep-units --e2-flat
+лимит 3600 с, 14 ГиБ, по 1 задачи на машине, 9 машин, задачи: 2021/track1/mc2021_track1_007,2021/track1/mc2021_track1_017,2021/track1/mc2021_track1_051,2021/track1/mc2021_track1_055,2021/track1/mc2021_track1_060,2021/track1/mc2021_track1_069,2021/track1/mc2021_track1_071,2021/track1/mc2021_track1_073,2021/track1/mc2021_track1_076,2021/track1/mc2021_track1_078,2021/track1/mc2021_track1_083,2021/track1/mc2021_track1_088,2021/track1/mc2021_track1_102,2021/track1/mc2021_track1_105,2021/track1/mc2021_track1_107,2021/track1/mc2021_track1_120,2021/track1/mc2021_track1_124,2021/track1/mc2021_track1_129,2021/track1/mc2021_track1_131,2021/track1/mc2021_track1_133,2021/track1/mc2021_track1_136,2021/track1/mc2021_track1_137,2021/track1/mc2021_track1_139,2021/track1/mc2021_track1_140,2021/track1/mc2021_track1_181,2021/track1/mc2021_track1_184,2021/track1/mc2021_track1_185,2022/track1/mc2022_track1_183,2025/track1/mc2025_track1_192,2025/track1/mc2025_track1_193,2025/track1/mc2025_track1_195,2025/track1/mc2025_track1_197,2025/track1/mc2025_track1_199,2026/track1/176,2026/track1/181,2026/track1/185 
+перемешивание: нет
+37 e2.csv
