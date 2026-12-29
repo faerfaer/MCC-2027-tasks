@@ -1,0 +1,18 @@
+id	line
+2021/track1/mc2021_track1_003	c stat sup role=e2 status reduced blown 0 n 126->64 S 64 m 187->1 lits 436->64 sec 0.005
+2021/track1/mc2021_track1_003	c stat sup role=e2 status reduced blown 1 n 1703->183 S 123 m 4813->16681 lits 11407->325918 sec 12.323
+2021/track1/mc2021_track1_003	c stat core role=e2 decisions 159583705 conflicts 11370 learned 11228 deleted 2996 splits 159572338 comps 230755131 elim 58350014/126442963 skip 0 quick 19336898 ve 0/0 core_br 0 rup 11228 hints 11228/0 zero_splits 54800491 hits 83650771/221792661 td_w 98 td_used 1 flatw 1 td_s 0.157361 | prof_Mcy key 1464544 look 33263 leaf 3239740 prop 280358 split 3569309 learn 33 | cache entries 2219963 MB 1910 keyMB 774 stores 138141818 dropped 10529825 | first_model_at 51/0.005440
+2021/track1/mc2021_track1_051	c stat sup role=e2 status reduced blown 0 n 62->32 S 32 m 91->1 lits 212->32 sec 2.075
+2021/track1/mc2021_track1_051	c stat sup role=e2 status reduced blown 0 n 116->59 S 59 m 172->2 lits 401->115 sec 0.004
+2021/track1/mc2021_track1_051	c stat sup role=e2 status reduced blown 0 n 126->64 S 64 m 187->1 lits 436->64 sec 0.003
+2021/track1/mc2021_track1_051	c stat sup role=e2 status reduced blown 0 n 263->32 S 32 m 698->27 lits 1633->54 sec 6.007
+2021/track1/mc2021_track1_051	c stat sup role=e2 status reduced blown 1 n 4538->382 S 32 m 13551->65741 lits 31698->611221 sec 15.752
+2021/track1/mc2021_track1_051	c stat core role=e2 decisions 10457695 conflicts 282329 learned 269519 deleted 235522 splits 10175372 comps 8901282 elim 52666/1046404 skip 0 quick 990978 ve 0/0 core_br 0 rup 269519 hints 269519/0 zero_splits 116931 hits 3619600/8901138 td_w 68 td_used 1 flatw 1 td_s 0.216358 | prof_Mcy key 448044 look 11094 leaf 23340 prop 386539 split 7759470 learn 2676 | cache entries 278915 MB 1769 keyMB 1131 stores 5281456 dropped 4826105 | first_model_at 1/0.000307
+2021/track1/mc2021_track1_061	c stat sup role=e2 status reduced blown 0 n 40->7 S 7 m 103->0 lits 238->0 sec 0.000
+2021/track1/mc2021_track1_061	c stat sup role=e2 status reduced blown 0 n 126->64 S 64 m 187->1 lits 436->64 sec 0.005
+2021/track1/mc2021_track1_061	c stat sup role=e2 status reduced blown 1 n 2104->169 S 95 m 6039->10917 lits 14095->345875 sec 13.714
+2021/track1/mc2021_track1_061	c stat core role=e2 decisions 79252778 conflicts 11263 learned 11263 deleted 2992 splits 79241519 comps 121462103 elim 3304019/35940793 skip 0 quick 30987409 ve 0/0 core_br 0 rup 11263 hints 11263/0 zero_splits 1924 hits 78531644/121462075 td_w 110 td_used 1 flatw 1 td_s 0.246008 | prof_Mcy key 1714346 look 60416 leaf 637124 prop 164516 split 5053958 learn 100 | cache entries 2110438 MB 1833 keyMB 1334 stores 42930358 dropped 39505698 | first_model_at 51/0.005672
+2022/track1/mc2022_track1_084	c stat sup role=e2 status reduced blown 0 n 1604->51 S 38 m 4066->3089 lits 8837->19548 sec 4.493
+2022/track1/mc2022_track1_084	c stat sup role=e2 status reduced blown 0 n 7770->79 S 53 m 19434->14704 lits 41468->102935 sec 15.093
+2022/track1/mc2022_track1_084	c stat sup role=e2 status unchanged blown 0 n 128873->128873 S 128873 m 412220->412220 lits 963018->963018 sec 30.568
+2022/track1/mc2022_track1_084	c stat core role=e2 decisions 91539498 conflicts 2561 learned 2004 deleted 0 splits 91536940 comps 97894847 elim 45765544/45770254 skip 0 quick 1716 ve 0/0 core_br 0 rup 2004 hints 2004/0 zero_splits 91528984 hits 366/91535649 td_w 577 td_used 1 flatw 1 td_s 0.654198 | prof_Mcy key 634801 look 4240 leaf 1625096 prop 1012947 split 5228740 learn 14 | cache entries 5996 MB 5 keyMB 3 stores 91534945 dropped 0 | first_model_at 4/0.002705
