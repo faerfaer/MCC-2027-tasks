@@ -278,7 +278,7 @@ jobs:
             lisa)  CMD="mcc/build/lisa27 {file} $XK" ;;
             integ) CMD="mcc/build/integration27 {file} $XK" ;;
             e2)    EK="--mem-mb 7000 --stats --sup-growth 3 --sup-both 400 --sup-both-share 0.5"; [ -s mcc/kernel/engine2/E2BARE_KEYS ] && EK="$(cat mcc/kernel/engine2/E2BARE_KEYS)"
-                   CMD="mcc/build/engine2_add {file} $EK $XK" ;;
+                   CMD="mcc/build/engine2_add {file} $EK --time-limit $(( ${{ inputs.timeout }} - 10 )) $XK" ;;   # Ядро-Главный 29.12 (нашёл Ядро-Поиск 09:14): без срока доли времени (SUP, sat-first) не ограничены; свой --time-limit в extra перекрывает
             # пакет: строка ключей не принимается (она в SUBMIT_KEYS); срок = timeout − 10 с, как у прогонов стенда
             pkg)   [ -z "$XK" ] || { echo "::error title=Ключи::pkg ключей не принимает"; exit 1; }; CMD="env MCC_TIME_LIMIT=$(( ${{ inputs.timeout }} - 10 )) mcc/run.sh {file}" ;;
             ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
