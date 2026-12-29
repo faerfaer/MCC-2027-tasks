@@ -1,0 +1,7 @@
+прогон 52544650204
+MCC-2027 d23e7c2ec3da1dc65545b2f2dfa43aacb03a3558
+счётчики d4
+флаги 
+лимит 3600 с, 14 ГиБ, по 1 задачи на машине, 8 машин, задачи: 2023/track1/mc2023_track1_113,2023/track1/mc2023_track1_182,2023/track1/mc2023_track1_153,2023/track1/mc2023_track1_159,2023/track1/mc2023_track1_139,2023/track1/mc2023_track1_155,2023/track1/mc2023_track1_164,2025/track1/mc2025_track1_114,2025/track1/mc2025_track1_179,2025/track1/mc2025_track1_180,2025/track1/mc2025_track1_181,2021/track1/mc2021_track1_079,2020/track1/mc2020_track1_073,2021/track1/mc2021_track1_174,2020/track1/mc2020_track1_080,2021/track1/mc2021_track1_074,2021/track1/mc2021_track1_194,2021/track1/mc2021_track1_026,2021/track1/mc2021_track1_051,2020/track1/mc2020_track1_104,2020/track1/mc2020_track1_034,2022/track1/mc2022_track1_154,2020/track1/mc2020_track1_092,2022/track1/mc2022_track1_123,2023/track1/mc2023_track1_137,2020/track1/mc2020_track1_085,2020/track1/mc2020_track1_089,2023/track1/mc2023_track1_087 
+перемешивание: нет
+29 d4.csv
