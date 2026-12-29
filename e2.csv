@@ -1,0 +1,8 @@
+id,family,result,status,count_h,time_s,rc,ref_eq,peak_mb,oom_kill
+2021/track1/mc2021_track1_045,F11,SOLVED,SAT,d428ab6ee9231298,224.54,0,да,2006,0
+2021/track1/mc2021_track1_126,F21,SOLVED,SAT,c455f6a76fc2bd7c,202.90,0,да,1444,0
+2022/track1/mc2022_track1_095,F20,SOLVED,SAT,fad48bd13cfdf0a7,271.06,0,да,175,0
+2022/track1/mc2022_track1_145,F20,SOLVED,SAT,6567d1b26c46c56a,1732.80,0,да,298,0
+2023/track1/mc2023_track1_104,F21,SOLVED,SAT,9e4d75dd7c5f54db,212.13,0,да,1063,0
+2023/track1/mc2023_track1_187,F13,NO_ANSWER,UNKNOWN,,3600.27,2,,2241,0
+2025/track1/mc2025_track1_089,F11,NO_ANSWER,UNKNOWN,,3600.11,2,,75,0
