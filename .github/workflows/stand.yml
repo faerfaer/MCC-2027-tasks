@@ -21,7 +21,7 @@ on:
         description: "Имя прогона (ветка results/stand-<label>)"
         default: "run02"
       solvers:
-        description: "Счётчики через запятую: lisa, integ, pkg (конкурсный пакет: build.sh + run.sh, без ключей; @SUBMIT в ключах integ/lisa = kernel/SUBMIT_KEYS), ganak, ganakp1 (Ganak --prob 1, только планка времени), d4, supganak, supganakshow, supd4 (sup перед Ganak / d4; supganakshow — Ganak считает проекцию на носитель sup), supcert (sup --cert + sup-check, итог — в stderr), supwcert (то же с --width, SUP-W), gptcp09 (вычислитель GPT CP09; ref — ветка import/gpt-cp09; бюджет = min(timeout,180))"
+        description: "Счётчики через запятую: lisa, integ, pkg (конкурсный пакет: build.sh + run.sh, без ключей; @SUBMIT в ключах integ/lisa = kernel/SUBMIT_KEYS), ganak, ganakp1 (Ganak --prob 1, только планка времени), d4, sstd (SharpSAT-TD), supganak, supganakshow, supd4 (sup перед Ganak / d4; supganakshow — Ganak считает проекцию на носитель sup), supcert (sup --cert + sup-check, итог — в stderr), supwcert (то же с --width, SUP-W), gptcp09 (вычислитель GPT CP09; ref — ветка import/gpt-cp09; бюджет = min(timeout,180))"
         default: "lisa,integ"
       timeout:
         description: "Секунд на задачу"
@@ -97,7 +97,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, sys
-          ok = ['lisa', 'integ', 'pkg', 'e2', 'ganak', 'ganakp1', 'd4', 'supganak', 'supganakshow', 'supd4', 'supcert', 'supwcert', 'gptcp09']
+          ok = ['lisa', 'integ', 'pkg', 'e2', 'ganak', 'ganakp1', 'd4', 'sstd', 'supganak', 'supganakshow', 'supd4', 'supcert', 'supwcert', 'gptcp09']
           sv = [s.strip() for s in os.environ['SOLVERS'].split(',') if s.strip()]
           bad = [s for s in sv if s not in ok]
           for b in bad: print(f"::error title=Нет счётчика::{b}")
@@ -181,7 +181,7 @@ jobs:
         if: steps.need.outputs.go == '1' && matrix.solver != 'lisa' && matrix.solver != 'integ' && matrix.solver != 'pkg' && matrix.solver != 'e2' && matrix.solver != 'supcert' && matrix.solver != 'supwcert' && matrix.solver != 'gptcp09'
         with:
           repository: faerfaer/MCC-2027
-          ref: bin/${{ (matrix.solver == 'ganak' || matrix.solver == 'ganakp1' || matrix.solver == 'supganak' || matrix.solver == 'supganakshow') && 'ganak' || 'd4' }}
+          ref: bin/${{ (matrix.solver == 'ganak' || matrix.solver == 'ganakp1' || matrix.solver == 'supganak' || matrix.solver == 'supganakshow') && 'ganak' || (matrix.solver == 'sstd' && 'sstd' || 'd4') }}
           token: ${{ secrets.MCC_READ }}
           path: bin
       - name: Сборка GPT CP09
@@ -274,6 +274,7 @@ jobs:
           # @SUBMIT в строке ключей = содержимое kernel/SUBMIT_KEYS этой версии (одна строка для пакета, стенда и экзамена)
           XK='${{ inputs.extra }}'; if printf '%s' "$XK" | grep -q '@SUBMIT'; then [ -s mcc/kernel/SUBMIT_KEYS ] || { echo "::error title=Ключи::в этой версии нет kernel/SUBMIT_KEYS"; exit 1; }; XK="${XK//@SUBMIT/$(cat mcc/kernel/SUBMIT_KEYS)}"; fi
           EX="$XK"; set -- $EX; if [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; then echo "::error title=Ключи::строка ключей должна начинаться с --, а начинается с «$1»"; exit 1; fi   # Сборщик 26.12
+          RV="python3 $PWD/tasks/.github/ci/rival.py"   # соперники: строки о механизмах — в stats_*.tsv (белый список, чисел решений нет)
           case "${{ matrix.solver }}" in
             lisa)  CMD="mcc/build/lisa27 {file} $XK" ;;
             integ) CMD="mcc/build/integration27 {file} $XK" ;;
@@ -281,10 +282,12 @@ jobs:
                    CMD="mcc/build/engine2_add {file} $EK --time-limit $(( ${{ inputs.timeout }} - 10 )) $XK" ;;   # Ядро-Главный 29.12 (нашёл Ядро-Поиск 09:14): без срока доли времени (SUP, sat-first) не ограничены; свой --time-limit в extra перекрывает
             # пакет: строка ключей не принимается (она в SUBMIT_KEYS); срок = timeout − 10 с, как у прогонов стенда
             pkg)   [ -z "$XK" ] || { echo "::error title=Ключи::pkg ключей не принимает"; exit 1; }; CMD="env MCC_TIME_LIMIT=$(( ${{ inputs.timeout }} - 10 )) mcc/run.sh {file}" ;;
-            ganak) chmod +x bin/ganak; CMD="bin/ganak --prob 0 {file}" ;;
+            ganak) chmod +x bin/ganak; CMD="$RV ganak bin/ganak --prob 0 {file}" ;;
             # Ganak в конкурсном режиме по умолчанию (вероятностное хеширование) — только планка времени, не эталон
-            ganakp1) chmod +x bin/ganak; CMD="bin/ganak --prob 1 {file}" ;;
-            d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
+            ganakp1) chmod +x bin/ganak; CMD="$RV ganakp1 bin/ganak --prob 1 {file}" ;;
+            d4)    chmod +x bin/d4 bin/lib/d4.bin; CMD="$RV d4 bin/d4 -i {file} --cache-size-first-page 1073741824 --cache-size-additional-page 268435456" ;;
+            # SharpSAT-TD (0c234c11, ветка bin/sstd): ключи соревнования -decot 120 -decow 100, -cs = память / 2 − 500 МБ
+            sstd)  chmod +x bin/sstd bin/sharpSAT bin/flow_cutter_pace17; CMD="env SSTD_MEM_MB=$(python3 -c "print(int(float('${{ inputs.mem }}' or 7)*1024))") $RV sstd bin/sstd {file}" ;;
             # sup пишет сокращённую формулу (или вход без изменений) во временный файл
             supganak) chmod +x bin/ganak; CMD='W=$(mktemp -d); mcc/build/sup {file} -o $W/o.cnf --budget 10 --stats && bin/ganak --prob 0 $W/o.cnf; r=$?; rm -rf $W; exit $r' ;;
             # --show: строка c p show с носителем sup — Ganak считает проекцию на носитель (проверка носителя; медленнее)
@@ -390,7 +393,7 @@ jobs:
           RESULT_SALT: ${{ secrets.RESULT_SALT }}
         run: |
           rm -rf out && mkdir out && cd out
-          for s in lisa integ pkg e2 ganak ganakp1 d4 supganak supganakshow supd4 supcert supwcert gptcp09; do
+          for s in lisa integ pkg e2 ganak ganakp1 d4 sstd supganak supganakshow supd4 supcert supwcert gptcp09; do
             ls ../parts/${s}_*.csv >/dev/null 2>&1 || continue
             f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
@@ -533,7 +536,7 @@ jobs:
         run: |
           if git clone -q --depth 1 -b results/stand-${{ inputs.label }} "https://github.com/${{ github.repository }}" chk 2>/dev/null && grep -q "^прогон ${{ github.run_id }}$" chk/RUN.txt; then echo "итог уже выложила последняя часть"; if grep -q "^НЕПОЛНЫЙ" chk/RUN.txt; then grep "^НЕПОЛНЫЙ" chk/RUN.txt; echo "::error title=Сторож::итог выложен, но он неполный (выложила часть, которая сама кончилась не успехом)"; exit 1; fi; exit 0; fi
           mkdir out && cd out
-          for s in lisa integ pkg e2 ganak ganakp1 d4 supganak supganakshow supd4 supcert supwcert gptcp09; do
+          for s in lisa integ pkg e2 ganak ganakp1 d4 sstd supganak supganakshow supd4 supcert supwcert gptcp09; do
             ls ../parts/${s}_*.csv >/dev/null 2>&1 || continue
             f=$(ls ../parts/${s}_*.csv | head -1); head -1 "$f" > ${s}.csv
             for p in ../parts/${s}_*.csv; do tail -n +2 "$p" >> ${s}.csv; done
