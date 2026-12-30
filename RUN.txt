@@ -1,0 +1,7 @@
+прогон 52711939315
+MCC-2027 febc9b6237eeebfd4997fc8030855629281bfb1d
+счётчики e2
+флаги --stats --time-limit 3590 --mem-mb 13000 --sup-grow 0 --sonya-final-padoa --sonya-probe --sonya-empty-mul
+лимит 3600 с, 14 ГиБ, по 1 задачи на машине, 10 машин, задачи: 2020/track1/mc2020_track1_073,2021/track1/mc2021_track1_174,2020/track1/mc2020_track1_080,2021/track1/mc2021_track1_074,2021/track1/mc2021_track1_194,2021/track1/mc2021_track1_026,2021/track1/mc2021_track1_051,2020/track1/mc2020_track1_104,2020/track1/mc2020_track1_034,2022/track1/mc2022_track1_154,2020/track1/mc2020_track1_092,2022/track1/mc2022_track1_123,2023/track1/mc2023_track1_137,2020/track1/mc2020_track1_085,2020/track1/mc2020_track1_089,2023/track1/mc2023_track1_087,2022/track1/mc2022_track1_006,2023/track1/mc2023_track1_178,2020/track1/mc2020_track1_143,2020/track1/mc2020_track1_158,2021/track1/mc2021_track1_064,2022/track1/mc2022_track1_125,2023/track1/mc2023_track1_169,2020/track1/mc2020_track1_045,2022/track1/mc2022_track1_005,2022/track1/mc2022_track1_135,2025/track1/mc2025_track1_061,2023/track1/mc2023_track1_072,2026/track1/183,2021/track1/mc2021_track1_187,2022/track1/mc2022_track1_183,2025/track1/mc2025_track1_193,2020/track1/mc2020_track1_036,2025/track1/mc2025_track1_167,2025/track1/mc2025_track1_168,2025/track1/mc2025_track1_153 
+перемешивание: нет
+37 e2.csv
