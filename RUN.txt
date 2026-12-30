@@ -1,0 +1,7 @@
+прогон 52711946822
+MCC-2027 febc9b6237eeebfd4997fc8030855629281bfb1d
+счётчики e2
+флаги --stats --time-limit 3590 --mem-mb 13000 --sup-grow 0 --sonya-final-padoa --sonya-probe --sonya-empty-mul
+лимит 3600 с, 14 ГиБ, по 1 задачи на машине, 4 машин, задачи: 2023/track1/mc2023_track1_113,2023/track1/mc2023_track1_182,2023/track1/mc2023_track1_153,2023/track1/mc2023_track1_159,2023/track1/mc2023_track1_139,2023/track1/mc2023_track1_155,2023/track1/mc2023_track1_164,2025/track1/mc2025_track1_114,2025/track1/mc2025_track1_179,2025/track1/mc2025_track1_180,2025/track1/mc2025_track1_181,2021/track1/mc2021_track1_079 
+перемешивание: нет
+13 e2.csv
