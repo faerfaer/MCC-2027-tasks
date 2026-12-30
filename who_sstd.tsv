@@ -1,0 +1,336 @@
+id	line
+2020/track1/mc2020_track1_028	c stat machine part 0 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2020/track1/mc2020_track1_028	c stat rival sstd c o PP: V 484 1329 193 0.464000502
+2020/track1/mc2020_track1_028	c stat rival sstd c o Preprocessed. 0.46502005s Vars: 484 Clauses: 1329 Free vars: 15
+2020/track1/mc2020_track1_028	c stat rival sstd c o Primal edges 5393
+2020/track1/mc2020_track1_028	c stat rival sstd c o tw finish ok
+2020/track1/mc2020_track1_028	c stat rival sstd c o width 67
+2020/track1/mc2020_track1_028	c stat rival sstd c o Now solving. 120.472367175
+2020/track1/mc2020_track1_028	c stat rival sstd c o variables (all/used/free): 484/484/0
+2020/track1/mc2020_track1_028	c stat rival sstd c o clauses (all/long/binary/unit): 1329/1062/267/0
+2020/track1/mc2020_track1_028	c stat rival sstd c o COEF: 283.430197603781 Width: 67
+2020/track1/mc2020_track1_028	c stat rival sstd c o Maximum cache size: 6668 MB
+2020/track1/mc2020_track1_028	c stat rival sstd c o decisions 6605193
+2020/track1/mc2020_track1_028	c stat rival sstd c o conflicts 32296
+2020/track1/mc2020_track1_028	c stat rival sstd c o bytes cache size 616561640
+2020/track1/mc2020_track1_028	c stat rival sstd c o cache miss rate 36.68395157264396%
+2020/track1/mc2020_track1_028	c stat rival sstd c o avg. variable count (stores / hits) 125.9624071214377/63.23500687404404
+2020/track1/mc2020_track1_028	c stat rival sstd c o Solved in 183.797485772 seconds.
+2020/track1/mc2020_track1_158	c stat machine part 0 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2020/track1/mc2020_track1_158	c stat rival sstd c o PP: V 1255 6923 1094 28.376631645
+2020/track1/mc2020_track1_158	c stat rival sstd c o Preprocessed. 28.429237996s Vars: 1255 Clauses: 6923 Free vars: 180792
+2020/track1/mc2020_track1_158	c stat rival sstd c o Primal edges 9740
+2020/track1/mc2020_track1_158	c stat rival sstd c o tw finish ok
+2020/track1/mc2020_track1_158	c stat rival sstd c o width 45
+2020/track1/mc2020_track1_158	c stat rival sstd c o Now solving. 148.444592275
+2020/track1/mc2020_track1_158	c stat rival sstd c o variables (all/used/free): 1255/1255/0
+2020/track1/mc2020_track1_158	c stat rival sstd c o clauses (all/long/binary/unit): 6923/5113/1810/0
+2020/track1/mc2020_track1_158	c stat rival sstd c o COEF: 10000000 Width: 45
+2020/track1/mc2020_track1_158	c stat rival sstd c o Maximum cache size: 6668 MB
+2020/track1/mc2020_track1_158	c stat rival sstd c o decisions 1440370
+2020/track1/mc2020_track1_158	c stat rival sstd c o conflicts 3404
+2020/track1/mc2020_track1_158	c stat rival sstd c o bytes cache size 139508456
+2020/track1/mc2020_track1_158	c stat rival sstd c o cache miss rate 93.12434457994281%
+2020/track1/mc2020_track1_158	c stat rival sstd c o avg. variable count (stores / hits) 13.28186793171624/102.1497080312562
+2020/track1/mc2020_track1_158	c stat rival sstd c o Solved in 150.974447686 seconds.
+2022/track1/mc2022_track1_125	c stat machine part 0 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2022/track1/mc2022_track1_125	c stat rival sstd c o PP: V 317 1262 1475 13.697313761
+2022/track1/mc2022_track1_125	c stat rival sstd c o Preprocessed. 13.700453334s Vars: 317 Clauses: 1262 Free vars: 0
+2022/track1/mc2022_track1_125	c stat rival sstd c o Primal edges 1926
+2022/track1/mc2022_track1_125	c stat rival sstd c o tw finish ok
+2022/track1/mc2022_track1_125	c stat rival sstd c o width 104
+2022/track1/mc2022_track1_125	c stat rival sstd c o Now solving. 133.706672789
+2022/track1/mc2022_track1_125	c stat rival sstd c o variables (all/used/free): 317/317/0
+2022/track1/mc2022_track1_125	c stat rival sstd c o clauses (all/long/binary/unit): 1262/79/1183/0
+2022/track1/mc2022_track1_125	c stat rival sstd c o COEF: 6.648194640564026 Width: 104
+2022/track1/mc2022_track1_125	c stat rival sstd c o Maximum cache size: 6668 MB
+2022/track1/mc2022_track1_125	c stat rival sstd c o decisions 3509105
+2022/track1/mc2022_track1_125	c stat rival sstd c o conflicts 1982193
+2022/track1/mc2022_track1_125	c stat rival sstd c o bytes cache size 252377392
+2022/track1/mc2022_track1_125	c stat rival sstd c o cache miss rate 75.02472053766233%
+2022/track1/mc2022_track1_125	c stat rival sstd c o avg. variable count (stores / hits) 121.4051088995445/27.24602517623795
+2022/track1/mc2022_track1_125	c stat rival sstd c o Solved in 205.135519982 seconds.
+2025/track1/mc2025_track1_167	c stat machine part 0 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2025/track1/mc2025_track1_167	c stat rival sstd c o PP: V 217 9312 0 0.49743681
+2025/track1/mc2025_track1_167	c stat rival sstd c o Preprocessed. 0.502655277s Vars: 217 Clauses: 9312 Free vars: 0
+2025/track1/mc2025_track1_167	c stat rival sstd c o Primal edges 9312
+2025/track1/mc2025_track1_167	c stat rival sstd c o tw finish ok
+2025/track1/mc2025_track1_167	c stat rival sstd c o width 195
+2025/track1/mc2025_track1_167	c stat rival sstd c o Now solving. 120.509461679
+2025/track1/mc2025_track1_167	c stat rival sstd c o variables (all/used/free): 217/217/0
+2025/track1/mc2025_track1_167	c stat rival sstd c o clauses (all/long/binary/unit): 9312/0/9312/0
+2025/track1/mc2025_track1_167	c stat rival sstd c o COEF: 1.40227139269544 Width: 195
+2025/track1/mc2025_track1_167	c stat rival sstd c o Maximum cache size: 6668 MB
+2025/track1/mc2025_track1_167	c stat rival sstd c o decisions 10906990
+2025/track1/mc2025_track1_167	c stat rival sstd c o conflicts 0
+2025/track1/mc2025_track1_167	c stat rival sstd c o bytes cache size 1067708240
+2025/track1/mc2025_track1_167	c stat rival sstd c o cache miss rate 55.61157054163639%
+2025/track1/mc2025_track1_167	c stat rival sstd c o avg. variable count (stores / hits) 9.86627072489562/2.680360039729758
+2025/track1/mc2025_track1_167	c stat rival sstd c o Solved in 141.640898093 seconds.
+2020/track1/mc2020_track1_036	c stat machine part 1 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2020/track1/mc2020_track1_036	c stat rival sstd c o PP: V 10 1 0 79.94707797300001
+2020/track1/mc2020_track1_036	c stat rival sstd c o Preprocessed. 83.291577602s Vars: 10 Clauses: 1 Free vars: 7296305
+2020/track1/mc2020_track1_036	c stat rival sstd c o Primal edges 45
+2020/track1/mc2020_track1_036	c stat rival sstd c o tw finish ok
+2020/track1/mc2020_track1_036	c stat rival sstd c o width 9
+2020/track1/mc2020_track1_036	c stat rival sstd c o Now solving. 203.514471038
+2020/track1/mc2020_track1_036	c stat rival sstd c o variables (all/used/free): 10/10/0
+2020/track1/mc2020_track1_036	c stat rival sstd c o clauses (all/long/binary/unit): 1/1/0/0
+2020/track1/mc2020_track1_036	c stat rival sstd c o COEF: 30.37731777517483 Width: 9
+2020/track1/mc2020_track1_036	c stat rival sstd c o Maximum cache size: 6668 MB
+2020/track1/mc2020_track1_036	c stat rival sstd c o decisions 9
+2020/track1/mc2020_track1_036	c stat rival sstd c o conflicts 0
+2020/track1/mc2020_track1_036	c stat rival sstd c o bytes cache size 20235200
+2020/track1/mc2020_track1_036	c stat rival sstd c o cache miss rate 100%
+2020/track1/mc2020_track1_036	c stat rival sstd c o avg. variable count (stores / hits) 6.4/0
+2020/track1/mc2020_track1_036	c stat rival sstd c o Solved in 203.514826624 seconds.
+2021/track1/mc2021_track1_009	c stat machine part 1 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2021/track1/mc2021_track1_009	c stat rival sstd c o PP: V 468 950 43 0.577607939
+2021/track1/mc2021_track1_009	c stat rival sstd c o Preprocessed. 0.#s Vars: 468 Clauses: 950 Free vars: 0
+2021/track1/mc2021_track1_009	c stat rival sstd c o Primal edges 926
+2021/track1/mc2021_track1_009	c stat rival sstd c o tw finish ok
+2021/track1/mc2021_track1_009	c stat rival sstd c o width 5
+2021/track1/mc2021_track1_009	c stat rival sstd c o Now solving. 120.594759861
+2021/track1/mc2021_track1_009	c stat rival sstd c o variables (all/used/free): 468/468/0
+2021/track1/mc2021_track1_009	c stat rival sstd c o clauses (all/long/binary/unit): 950/324/626/0
+2021/track1/mc2021_track1_009	c stat rival sstd c o COEF: 10000000 Width: 5
+2021/track1/mc2021_track1_009	c stat rival sstd c o Maximum cache size: 6668 MB
+2021/track1/mc2021_track1_009	c stat rival sstd c o decisions 434
+2021/track1/mc2021_track1_009	c stat rival sstd c o conflicts 35
+2021/track1/mc2021_track1_009	c stat rival sstd c o bytes cache size 20269488
+2021/track1/mc2021_track1_009	c stat rival sstd c o cache miss rate 56.58409387222947%
+2021/track1/mc2021_track1_009	c stat rival sstd c o avg. variable count (stores / hits) 110.9379310344828/101.8258258258258
+2021/track1/mc2021_track1_009	c stat rival sstd c o Solved in 120.599912617 seconds.
+2022/track1/mc2022_track1_135	c stat machine part 1 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2022/track1/mc2022_track1_135	c stat rival sstd c o PP: V 42 111 10 349.533546818
+2022/track1/mc2022_track1_135	c stat rival sstd c o Preprocessed. 349.556076133s Vars: 42 Clauses: 111 Free vars: 0
+2022/track1/mc2022_track1_135	c stat rival sstd c o Primal edges 127
+2022/track1/mc2022_track1_135	c stat rival sstd c o tw finish ok
+2022/track1/mc2022_track1_135	c stat rival sstd c o width 10
+2022/track1/mc2022_track1_135	c stat rival sstd c o Now solving. 469.56401355
+2022/track1/mc2022_track1_135	c stat rival sstd c o variables (all/used/free): 42/42/0
+2022/track1/mc2022_track1_135	c stat rival sstd c o clauses (all/long/binary/unit): 111/19/92/0
+2022/track1/mc2022_track1_135	c stat rival sstd c o COEF: 158.7769786688694 Width: 10
+2022/track1/mc2022_track1_135	c stat rival sstd c o Maximum cache size: 6668 MB
+2022/track1/mc2022_track1_135	c stat rival sstd c o decisions 4
+2022/track1/mc2022_track1_135	c stat rival sstd c o conflicts 0
+2022/track1/mc2022_track1_135	c stat rival sstd c o bytes cache size 20234800
+2022/track1/mc2022_track1_135	c stat rival sstd c o cache miss rate 100%
+2022/track1/mc2022_track1_135	c stat rival sstd c o avg. variable count (stores / hits) 24.4/0
+2022/track1/mc2022_track1_135	c stat rival sstd c o Solved in 469.564394022 seconds.
+2025/track1/mc2025_track1_168	c stat machine part 1 cores 4 cpu AMD EPYC 7763 64-Core Processor
+2025/track1/mc2025_track1_168	c stat rival sstd c o PP: V 241 182122 0 31.015006395
+2025/track1/mc2025_track1_168	c stat rival sstd c o Preprocessed. 31.1128102s Vars: 241 Clauses: 182122 Free vars: 0
+2025/track1/mc2025_track1_168	c stat rival sstd c o Primal edges 28920
+2025/track1/mc2025_track1_168	c stat rival sstd c o tw finish ok
+2025/track1/mc2025_track1_168	c stat rival sstd c o width 240
+2025/track1/mc2025_track1_168	c stat rival sstd c o Now solving. 151.129739265
+2025/track1/mc2025_track1_168	c stat rival sstd c o variables (all/used/free): 241/241/0
+2025/track1/mc2025_track1_168	c stat rival sstd c o clauses (all/long/binary/unit): 182122/168975/13147/0
+2025/track1/mc2025_track1_168	c stat rival sstd c o COEF: 1.132627233090199 Width: 240
+2025/track1/mc2025_track1_168	c stat rival sstd c o Maximum cache size: 6668 MB
+2025/track1/mc2025_track1_168	c stat rival sstd c o decisions 318289
+2025/track1/mc2025_track1_168	c stat rival sstd c o conflicts 0
+2025/track1/mc2025_track1_168	c stat rival sstd c o bytes cache size 45697600
+2025/track1/mc2025_track1_168	c stat rival sstd c o cache miss rate 86.55225674521812%
+2025/track1/mc2025_track1_168	c stat rival sstd c o avg. variable count (stores / hits) 11.3144930723554/2.088447616929206
+2025/track1/mc2025_track1_168	c stat rival sstd c o Solved in 161.469372659 seconds.
+2020/track1/mc2020_track1_045	c stat machine part 2 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2020/track1/mc2020_track1_045	c stat rival sstd c o PP: V 1401 6415 5957 8.372836045
+2020/track1/mc2020_track1_045	c stat rival sstd c o Preprocessed. 8.377318222s Vars: 1401 Clauses: 6415 Free vars: 0
+2020/track1/mc2020_track1_045	c stat rival sstd c o Primal edges 19544
+2020/track1/mc2020_track1_045	c stat rival sstd c o tw finish ok
+2020/track1/mc2020_track1_045	c stat rival sstd c o width 235
+2020/track1/mc2020_track1_045	c stat rival sstd c o Now solving. 128.387122434
+2020/track1/mc2020_track1_045	c stat rival sstd c o variables (all/used/free): 1401/1401/0
+2020/track1/mc2020_track1_045	c stat rival sstd c o clauses (all/long/binary/unit): 6415/4955/1460/0
+2020/track1/mc2020_track1_045	c stat rival sstd c o COEF: 27.71380784936455 Width: 235
+2020/track1/mc2020_track1_045	c stat rival sstd c o Maximum cache size: 6668 MB
+2020/track1/mc2020_track1_045	c stat rival sstd c o decisions 242609165
+2020/track1/mc2020_track1_045	c stat rival sstd c o conflicts 634429
+2021/track1/mc2021_track1_049	c stat machine part 2 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2021/track1/mc2021_track1_049	c stat rival sstd c o PP: V 104 604 671 0.123885937
+2021/track1/mc2021_track1_049	c stat rival sstd c o Preprocessed. 0.124327978s Vars: 104 Clauses: 604 Free vars: 0
+2021/track1/mc2021_track1_049	c stat rival sstd c o Primal edges 714
+2021/track1/mc2021_track1_049	c stat rival sstd c o tw finish ok
+2021/track1/mc2021_track1_049	c stat rival sstd c o width 43
+2021/track1/mc2021_track1_049	c stat rival sstd c o Now solving. 120.136676274
+2021/track1/mc2021_track1_049	c stat rival sstd c o variables (all/used/free): 104/104/0
+2021/track1/mc2021_track1_049	c stat rival sstd c o clauses (all/long/binary/unit): 604/579/25/0
+2021/track1/mc2021_track1_049	c stat rival sstd c o COEF: 10.79824842395008 Width: 43
+2021/track1/mc2021_track1_049	c stat rival sstd c o Maximum cache size: 6668 MB
+2021/track1/mc2021_track1_049	c stat rival sstd c o decisions 1194452
+2021/track1/mc2021_track1_049	c stat rival sstd c o conflicts 374494
+2021/track1/mc2021_track1_049	c stat rival sstd c o bytes cache size 109199824
+2021/track1/mc2021_track1_049	c stat rival sstd c o cache miss rate 54.2505968223665%
+2021/track1/mc2021_track1_049	c stat rival sstd c o avg. variable count (stores / hits) 29.68021562060287/4.074484980713453
+2021/track1/mc2021_track1_049	c stat rival sstd c o Solved in 131.931512334 seconds.
+2022/track1/mc2022_track1_183	c stat machine part 2 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2022/track1/mc2022_track1_183	c stat rival sstd c o PP: V 5165 7233 2710 19.267734614
+2022/track1/mc2022_track1_183	c stat rival sstd c o Preprocessed. 19.341197868s Vars: 5165 Clauses: 7233 Free vars: 308
+2022/track1/mc2022_track1_183	c stat rival sstd c o Primal edges 7786
+2022/track1/mc2022_track1_183	c stat rival sstd c o tw finish ok
+2022/track1/mc2022_track1_183	c stat rival sstd c o width 30
+2022/track1/mc2022_track1_183	c stat rival sstd c o Now solving. 139.386831455
+2022/track1/mc2022_track1_183	c stat rival sstd c o variables (all/used/free): 5165/5165/0
+2022/track1/mc2022_track1_183	c stat rival sstd c o clauses (all/long/binary/unit): 7233/157/7076/0
+2022/track1/mc2022_track1_183	c stat rival sstd c o COEF: 10000000 Width: 30
+2022/track1/mc2022_track1_183	c stat rival sstd c o Maximum cache size: 6668 MB
+2022/track1/mc2022_track1_183	c stat rival sstd c o decisions 91860979
+2022/track1/mc2022_track1_183	c stat rival sstd c o conflicts 2
+2025/track1/mc2025_track1_193	c stat machine part 2 cores 4 cpu AMD EPYC 9V45 96-Core Processor
+2025/track1/mc2025_track1_193	c stat cgroup oom_kill=1 peak_mb=14336 limit_mb=14336
+2020/track1/mc2020_track1_067	c stat machine part 3 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2020/track1/mc2020_track1_067	c stat rival sstd c o PP: V 1011 1780 6 0.531395185
+2020/track1/mc2020_track1_067	c stat rival sstd c o Preprocessed. 0.532411141s Vars: 1011 Clauses: 1780 Free vars: 808
+2020/track1/mc2020_track1_067	c stat rival sstd c o Primal edges 2876
+2020/track1/mc2020_track1_067	c stat rival sstd c o tw finish ok
+2020/track1/mc2020_track1_067	c stat rival sstd c o width 20
+2020/track1/mc2020_track1_067	c stat rival sstd c o Now solving. 120.540567657
+2020/track1/mc2020_track1_067	c stat rival sstd c o variables (all/used/free): 1011/1011/0
+2020/track1/mc2020_track1_067	c stat rival sstd c o clauses (all/long/binary/unit): 1780/1615/165/0
+2020/track1/mc2020_track1_067	c stat rival sstd c o COEF: 10000000 Width: 20
+2020/track1/mc2020_track1_067	c stat rival sstd c o Maximum cache size: 6668 MB
+2020/track1/mc2020_track1_067	c stat rival sstd c o decisions 1681309
+2020/track1/mc2020_track1_067	c stat rival sstd c o conflicts 27562
+2020/track1/mc2020_track1_067	c stat rival sstd c o bytes cache size 204939392
+2020/track1/mc2020_track1_067	c stat rival sstd c o cache miss rate 31.1562623751964%
+2020/track1/mc2020_track1_067	c stat rival sstd c o avg. variable count (stores / hits) 378.1038662255736/164.1766430179359
+2020/track1/mc2020_track1_067	c stat rival sstd c o Solved in 160.796985814 seconds.
+2021/track1/mc2021_track1_064	c stat machine part 3 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2021/track1/mc2021_track1_064	c stat rival sstd c o PP: V 8 7 0 367.561605867
+2021/track1/mc2021_track1_064	c stat rival sstd c o Preprocessed. 367.577367032s Vars: 8 Clauses: 7 Free vars: 1
+2021/track1/mc2021_track1_064	c stat rival sstd c o Primal edges 7
+2021/track1/mc2021_track1_064	c stat rival sstd c o tw finish ok
+2021/track1/mc2021_track1_064	c stat rival sstd c o width 1
+2021/track1/mc2021_track1_064	c stat rival sstd c o Now solving. 487.585562409
+2021/track1/mc2021_track1_064	c stat rival sstd c o variables (all/used/free): 8/8/0
+2021/track1/mc2021_track1_064	c stat rival sstd c o clauses (all/long/binary/unit): 7/0/7/0
+2021/track1/mc2021_track1_064	c stat rival sstd c o COEF: 37261.9748380216 Width: 1
+2021/track1/mc2021_track1_064	c stat rival sstd c o Maximum cache size: 6668 MB
+2021/track1/mc2021_track1_064	c stat rival sstd c o decisions 5
+2021/track1/mc2021_track1_064	c stat rival sstd c o conflicts 0
+2021/track1/mc2021_track1_064	c stat rival sstd c o bytes cache size 20234880
+2021/track1/mc2021_track1_064	c stat rival sstd c o cache miss rate 83.33333333333334%
+2021/track1/mc2021_track1_064	c stat rival sstd c o avg. variable count (stores / hits) 4.5/3
+2021/track1/mc2021_track1_064	c stat rival sstd c o Solved in 487.585762341 seconds.
+2023/track1/mc2023_track1_072	c stat machine part 3 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2023/track1/mc2023_track1_072	c stat rival sstd c o PP: V 1181 3652 981 44.414249469
+2023/track1/mc2023_track1_072	c stat rival sstd c o Preprocessed. 44.433702971s Vars: 1181 Clauses: 3652 Free vars: 0
+2023/track1/mc2023_track1_072	c stat rival sstd c o Primal edges 3591
+2023/track1/mc2023_track1_072	c stat rival sstd c o tw finish ok
+2023/track1/mc2023_track1_072	c stat rival sstd c o width 34
+2023/track1/mc2023_track1_072	c stat rival sstd c o Now solving. 164.443352385
+2023/track1/mc2023_track1_072	c stat rival sstd c o variables (all/used/free): 1181/1181/0
+2023/track1/mc2023_track1_072	c stat rival sstd c o clauses (all/long/binary/unit): 3652/1696/1956/0
+2023/track1/mc2023_track1_072	c stat rival sstd c o COEF: 10000000 Width: 34
+2023/track1/mc2023_track1_072	c stat rival sstd c o Maximum cache size: 6668 MB
+2023/track1/mc2023_track1_072	c stat rival sstd c o decisions 7399
+2023/track1/mc2023_track1_072	c stat rival sstd c o conflicts 5208
+2023/track1/mc2023_track1_072	c stat rival sstd c o bytes cache size 20293600
+2023/track1/mc2023_track1_072	c stat rival sstd c o cache miss rate 89.6105466860184%
+2023/track1/mc2023_track1_072	c stat rival sstd c o avg. variable count (stores / hits) 471.9783783783784/11.50989522700815
+2023/track1/mc2023_track1_072	c stat rival sstd c o Solved in 164.659830782 seconds.
+2026/track1/183	c stat machine part 3 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2026/track1/183	c stat rival sstd c o PP: P 2441 28235 0 0.074538127
+2020/track1/mc2020_track1_105	c stat machine part 4 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2020/track1/mc2020_track1_105	c stat rival sstd c o PP: V 1532 5746 1651 3.091778459
+2020/track1/mc2020_track1_105	c stat rival sstd c o Preprocessed. 3.096261799s Vars: 1532 Clauses: 5746 Free vars: 1
+2020/track1/mc2020_track1_105	c stat rival sstd c o Primal edges 9754
+2020/track1/mc2020_track1_105	c stat rival sstd c o tw finish ok
+2020/track1/mc2020_track1_105	c stat rival sstd c o width 14
+2020/track1/mc2020_track1_105	c stat rival sstd c o Now solving. 123.108698782
+2020/track1/mc2020_track1_105	c stat rival sstd c o variables (all/used/free): 1532/1532/0
+2020/track1/mc2020_track1_105	c stat rival sstd c o clauses (all/long/binary/unit): 5746/4727/1019/0
+2020/track1/mc2020_track1_105	c stat rival sstd c o COEF: 10000000 Width: 14
+2020/track1/mc2020_track1_105	c stat rival sstd c o Maximum cache size: 6668 MB
+2020/track1/mc2020_track1_105	c stat rival sstd c o decisions 82944
+2020/track1/mc2020_track1_105	c stat rival sstd c o conflicts 3049
+2020/track1/mc2020_track1_105	c stat rival sstd c o bytes cache size 28484384
+2020/track1/mc2020_track1_105	c stat rival sstd c o cache miss rate 50.49247589363982%
+2020/track1/mc2020_track1_105	c stat rival sstd c o avg. variable count (stores / hits) 392.765553602812/380.0748459921059
+2020/track1/mc2020_track1_105	c stat rival sstd c o Solved in 125.923139657 seconds.
+2021/track1/mc2021_track1_187	c stat machine part 4 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2021/track1/mc2021_track1_187	c stat rival sstd c o PP: P 2220 144916 0 2.850831858
+2023/track1/mc2023_track1_169	c stat machine part 4 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2023/track1/mc2023_track1_169	c stat rival sstd c o PP: P 1190 30893 0 0.061500225
+2020/track1/mc2020_track1_108	c stat machine part 5 cores 4 cpu Intel(R) Xeon(R) 6975P-C
+2020/track1/mc2020_track1_108	c stat rival sstd c o PP: V 885 2060 6 11.66576681
+2020/track1/mc2020_track1_108	c stat rival sstd c o Preprocessed. 11.667616287s Vars: 885 Clauses: 2060 Free vars: 547
+2020/track1/mc2020_track1_108	c stat rival sstd c o Primal edges 7089
+2020/track1/mc2020_track1_108	c stat rival sstd c o tw finish ok
+2020/track1/mc2020_track1_108	c stat rival sstd c o width 23
+2020/track1/mc2020_track1_108	c stat rival sstd c o Now solving. 131.676692319
+2020/track1/mc2020_track1_108	c stat rival sstd c o variables (all/used/free): 885/885/0
+2020/track1/mc2020_track1_108	c stat rival sstd c o clauses (all/long/binary/unit): 2060/1724/336/0
+2020/track1/mc2020_track1_108	c stat rival sstd c o COEF: 10000000 Width: 23
+2020/track1/mc2020_track1_108	c stat rival sstd c o Maximum cache size: 6668 MB
+2020/track1/mc2020_track1_108	c stat rival sstd c o decisions 7076641
+2020/track1/mc2020_track1_108	c stat rival sstd c o conflicts 4925
+2020/track1/mc2020_track1_108	c stat rival sstd c o bytes cache size 667920256
+2020/track1/mc2020_track1_108	c stat rival sstd c o cache miss rate 32.63724433784033%
+2020/track1/mc2020_track1_108	c stat rival sstd c o avg. variable count (stores / hits) 39.77877727882801/16.31887019613414
+2020/track1/mc2020_track1_108	c stat rival sstd c o Solved in 163.102389014 seconds.
+2021/track1/mc2021_track1_196	c stat machine part 5 cores 4 cpu Intel(R) Xeon(R) 6975P-C
+2021/track1/mc2021_track1_196	c stat rival sstd c o PP: P 1000 4250 0 0.006766662
+2023/track1/mc2023_track1_178	c stat machine part 5 cores 4 cpu Intel(R) Xeon(R) 6975P-C
+2023/track1/mc2023_track1_178	c stat rival sstd c o PP: P 130617 514592 0 121.483925842
+2020/track1/mc2020_track1_120	c stat machine part 6 cores 4 cpu Intel(R) Xeon(R) 6975P-C
+2020/track1/mc2020_track1_120	c stat rival sstd c o PP: V 14589 75045 38819 459.656662152
+2020/track1/mc2020_track1_120	c stat rival sstd c o Preprocessed. 459.735391998s Vars: 14589 Clauses: 75045 Free vars: 21483
+2020/track1/mc2020_track1_120	c stat rival sstd c o Primal edges 67832
+2020/track1/mc2020_track1_120	c stat rival sstd c o tw finish ok
+2020/track1/mc2020_track1_120	c stat rival sstd c o width 36
+2020/track1/mc2020_track1_120	c stat rival sstd c o Now solving. 580.905579286
+2020/track1/mc2020_track1_120	c stat rival sstd c o variables (all/used/free): 14589/14589/0
+2020/track1/mc2020_track1_120	c stat rival sstd c o clauses (all/long/binary/unit): 75045/60354/14691/0
+2020/track1/mc2020_track1_120	c stat rival sstd c o COEF: 10000000 Width: 36
+2020/track1/mc2020_track1_120	c stat rival sstd c o Maximum cache size: 6668 MB
+2020/track1/mc2020_track1_120	c stat rival sstd c o decisions 335477
+2020/track1/mc2020_track1_120	c stat rival sstd c o conflicts 276211
+2020/track1/mc2020_track1_120	c stat rival sstd c o bytes cache size 31724096
+2020/track1/mc2020_track1_120	c stat rival sstd c o cache miss rate 84.51872233520757%
+2020/track1/mc2020_track1_120	c stat rival sstd c o avg. variable count (stores / hits) 542.5489099783458/123.6636220326409
+2020/track1/mc2020_track1_120	c stat rival sstd c o Solved in 599.701957013 seconds.
+2022/track1/mc2022_track1_005	c stat machine part 6 cores 4 cpu Intel(R) Xeon(R) 6975P-C
+2022/track1/mc2022_track1_005	c stat rival sstd c o PP: G 0 0 0 5.718862627
+2022/track1/mc2022_track1_005	c stat rival sstd c o Preprocessed. 5.729006504s Vars: 0 Clauses: 0 Free vars: 1
+2025/track1/mc2025_track1_061	c stat machine part 6 cores 4 cpu Intel(R) Xeon(R) 6975P-C
+2025/track1/mc2025_track1_061	c stat rival sstd c o PP: P 85861 321113 0 831.672385071
+2020/track1/mc2020_track1_143	c stat machine part 7 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2020/track1/mc2020_track1_143	c stat rival sstd c o PP: V 1373 9196 1179 54.077312698
+2020/track1/mc2020_track1_143	c stat rival sstd c o Preprocessed. 54.140861026s Vars: 1373 Clauses: 9196 Free vars: 184249
+2020/track1/mc2020_track1_143	c stat rival sstd c o Primal edges 10679
+2020/track1/mc2020_track1_143	c stat rival sstd c o tw finish ok
+2020/track1/mc2020_track1_143	c stat rival sstd c o width 47
+2020/track1/mc2020_track1_143	c stat rival sstd c o Now solving. 174.160899593
+2020/track1/mc2020_track1_143	c stat rival sstd c o variables (all/used/free): 1373/1373/0
+2020/track1/mc2020_track1_143	c stat rival sstd c o clauses (all/long/binary/unit): 9196/7291/1905/0
+2020/track1/mc2020_track1_143	c stat rival sstd c o COEF: 10000000 Width: 47
+2020/track1/mc2020_track1_143	c stat rival sstd c o Maximum cache size: 6668 MB
+2020/track1/mc2020_track1_143	c stat rival sstd c o decisions 2024100
+2020/track1/mc2020_track1_143	c stat rival sstd c o conflicts 5945
+2020/track1/mc2020_track1_143	c stat rival sstd c o bytes cache size 202081776
+2020/track1/mc2020_track1_143	c stat rival sstd c o cache miss rate 90.31467576669981%
+2020/track1/mc2020_track1_143	c stat rival sstd c o avg. variable count (stores / hits) 11.00418179784645/47.12164154350791
+2020/track1/mc2020_track1_143	c stat rival sstd c o Solved in 178.917557426 seconds.
+2022/track1/mc2022_track1_006	c stat machine part 7 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2022/track1/mc2022_track1_006	c stat rival sstd c o PP: G 0 0 0 9.484701221
+2022/track1/mc2022_track1_006	c stat rival sstd c o Preprocessed. 9.727259375999999s Vars: 0 Clauses: 0 Free vars: 1
+2025/track1/mc2025_track1_153	c stat machine part 7 cores 4 cpu AMD EPYC 9V74 80-Core Processor
+2025/track1/mc2025_track1_153	c stat rival sstd c o PP: V 64 9632 0 0.41657812
+2025/track1/mc2025_track1_153	c stat rival sstd c o Preprocessed. 0.421008574s Vars: 64 Clauses: 9632 Free vars: 0
+2025/track1/mc2025_track1_153	c stat rival sstd c o Primal edges 2016
+2025/track1/mc2025_track1_153	c stat rival sstd c o tw finish ok
+2025/track1/mc2025_track1_153	c stat rival sstd c o width 63
+2025/track1/mc2025_track1_153	c stat rival sstd c o Now solving. 120.427453063
+2025/track1/mc2025_track1_153	c stat rival sstd c o variables (all/used/free): 64/64/0
+2025/track1/mc2025_track1_153	c stat rival sstd c o clauses (all/long/binary/unit): 9632/9632/0/0
+2025/track1/mc2025_track1_153	c stat rival sstd c o COEF: 4.315270964470859 Width: 63
+2025/track1/mc2025_track1_153	c stat rival sstd c o Maximum cache size: 6668 MB
+2025/track1/mc2025_track1_153	c stat rival sstd c o decisions 4129603
+2025/track1/mc2025_track1_153	c stat rival sstd c o conflicts 59866
+2025/track1/mc2025_track1_153	c stat rival sstd c o bytes cache size 411185632
+2025/track1/mc2025_track1_153	c stat rival sstd c o cache miss rate 81.05749570285273%
+2025/track1/mc2025_track1_153	c stat rival sstd c o avg. variable count (stores / hits) 6.532083948000825/2.341008190198289
+2025/track1/mc2025_track1_153	c stat rival sstd c o Solved in 159.029804439 seconds.
