@@ -1,0 +1,7 @@
+прогон 52795947722
+MCC-2027 dbc3a683376e57d6eba6bd513b6edb3aeb8df482
+счётчики e2
+флаги --stats --time-limit 28 --mem-mb 13000 --wall-clock --sup-grow 0 --sup-a2 --sup-a2-wgrow 16 --e2-leaf-zero-clause --e2-words --e2-words-cheap --e2-xor --e2-domain --sup-keep-domains --e2-root-search --e2-root-search-conf 1000000 --e2-root-few 4 --e2-search-modes --e2-node-search --e2-sat-first --e2-split-touched --e2-keep-units --sup-pick-width --e2-key-content --portfolio
+лимит 30 с, 14 ГиБ, по 1 задачи на машине, 20 машин, задачи:  
+перемешивание: нет
+1043 e2.csv
