@@ -23,12 +23,12 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
-        solver: [lisa, integ, ganak]
-        part: ["0", "1", "2", "3"]
+        solver: [lisa]
+        part: ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -61,7 +61,7 @@ jobs:
             ganak) chmod +x ganak-bin/ganak; B=ganak-bin/ganak ;;
           esac
           python3 mcc/tools/quokka/qcrun.py --solver ${{ matrix.solver }} --bin $B --list tasks/qc/QC.csv \
-            --root tasks --timeout ${{ inputs.timeout }} --mem-gib 2.5 --jobs 2 --part ${{ matrix.part }}/4 \
+            --root tasks --timeout ${{ inputs.timeout }} --mem-gib 14 --jobs 1 --part ${{ matrix.part }}/20 \
             --out qc_${{ matrix.solver }}_${{ matrix.part }}.csv 2> log.txt
           tail -3 log.txt
       - uses: actions/upload-artifact@v4
